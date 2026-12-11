@@ -81,7 +81,9 @@ Ne transmettez jamais la clé API.
 
 - **Changer ou retirer un code** : modifiez le secret `ACCESS_CODES`. L'effet est immédiat.
 - **Clé compromise** : révoquez-la dans platform.claude.com → API keys, créez-en une nouvelle et remplacez le secret `ANTHROPIC_API_KEY`.
-- **Changer de modèle** : ajoutez une variable `MODEL` = `claude-sonnet-5-5`. C'est environ deux fois moins cher, mais un peu moins précis sur l'écriture manuscrite. Par défaut, le relais utilise `claude-opus-5-5`.
+- **Changer de modèle** : ajoutez une variable `MODEL` (type Text). Sans elle, le relais utilise `claude-opus-5-5`, le plus précis sur l'écriture manuscrite. Valeurs possibles :
+  - `claude-sonnet-5-5` : environ deux fois moins cher, un peu moins précis ;
+  - `claude-haiku-5-5` : de loin le moins cher et le plus rapide, mais le moins précis sur les chiffres difficiles. Vérifiez soigneusement les premières lectures.
 - **Tester le site sur votre ordinateur** (fichier ouvert en local) : ajoutez temporairement `null` à `ALLOWED_ORIGINS`, par exemple `https://proabderrazak.github.io,null`, puis retirez-le ensuite.
 
 ## Messages d'erreur fréquents

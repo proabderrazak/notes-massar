@@ -77,7 +77,7 @@ export default {
       const code = checkCode(req, env);
       if (!code) return json({ error: "code d'accès invalide" }, 401, h);
       const u = await usage(env, code);
-      return json({ ok: true, model: env.MODEL || 'claude-opus-5-5', remaining: u.counted ? Math.max(0, u.limit - u.used) : null, limit: u.limit }, 200, h);
+      return json({ ok: true, model: String(env.MODEL || 'claude-opus-5-5').trim(), remaining: u.counted ? Math.max(0, u.limit - u.used) : null, limit: u.limit }, 200, h);
     }
 
     if (url.pathname !== '/read' || req.method !== 'POST') return json({ error: 'introuvable' }, 404, h);
@@ -104,11 +104,13 @@ export default {
 
     const run = (async () => {
       try {
+        const model = String(env.MODEL || 'claude-opus-5-5').trim();
+        // Haiku n'a pas de modèle de secours côté serveur : on n'envoie le paramètre qu'aux autres modèles.
+        const fb = model.includes('haiku') ? {} : { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' };
         const stream = client.beta.messages.stream({
-          model: env.MODEL || 'claude-opus-5-5',
+          model,
           max_tokens: 32000,
-          betas: ['server-side-fallback-2026-07-01'],
-          fallbacks: 'default',
+          ...fb,
           output_config: { effort: 'high', format: { type: 'json_schema', schema } },
           messages: [{ role: 'user', content: [
             { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: image } },
