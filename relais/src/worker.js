@@ -61,6 +61,34 @@ async function usage(env, code) {
   const used = parseInt((await env.QUOTA.get(k)) || '0', 10) || 0;
   return { used, limit: limitOf(env), key: k, counted: true };
 }
+// Prix publics en $ par million de tokens : [modèle, entrée, sortie, seuil d'entrée du tarif long, entrée long, sortie long]
+const PRICES = [
+  ['claude-haiku-5-5', 0.10, 0.50, 100_000, 0.50, 2.50],
+  ['claude-sonnet-5-5', 2, 10], ['claude-sonnet-5', 2, 10], ['claude-sonnet-4-6', 3, 15],
+  ['claude-opus-5-5', 4, 20], ['claude-opus-5', 5, 25], ['claude-opus-4-8', 5, 25], ['claude-opus-4-7', 5, 25], ['claude-opus-4-6', 5, 25],
+  ['claude-fable-5-2', 8, 40], ['claude-haiku-4-5', 1, 5],
+];
+function costOf(model, input, output) {
+  const m = String(model || '');
+  const p = PRICES.find(x => x[0] === m) || PRICES.filter(x => m.startsWith(x[0] + '-')).sort((a, b) => b[0].length - a[0].length)[0];
+  if (!p) return null;
+  const long = p[3] && input > p[3];
+  return (input * (long ? p[4] : p[1]) + output * (long ? p[5] : p[2])) / 1e6;
+}
+const month = () => new Date().toISOString().slice(0, 7);
+async function monthUsage(env, code) {
+  if (!env.QUOTA) return null;
+  const k = `m:${month()}:${await codeKey(code)}`;
+  let u = null; try { u = JSON.parse((await env.QUOTA.get(k)) || 'null'); } catch {}
+  return { key: k, data: u || { photos: 0, input: 0, output: 0, cost: 0 } };
+}
+async function addMonth(env, code, usage) {
+  const m = await monthUsage(env, code); if (!m) return;
+  const d = m.data;
+  d.photos++; d.input += usage.input; d.output += usage.output; d.cost = Math.round((d.cost + (usage.cost || 0)) * 1e6) / 1e6;
+  await env.QUOTA.put(m.key, JSON.stringify(d), { expirationTtl: 60 * 60 * 24 * 400 });
+}
+
 async function addUse(env, u) {
   if (u.counted) await env.QUOTA.put(u.key, String(u.used + 1), { expirationTtl: 60 * 60 * 48 });
 }
@@ -77,7 +105,8 @@ export default {
       const code = checkCode(req, env);
       if (!code) return json({ error: "code d'accès invalide" }, 401, h);
       const u = await usage(env, code);
-      return json({ ok: true, model: String(env.MODEL || 'claude-opus-5-5').trim(), remaining: u.counted ? Math.max(0, u.limit - u.used) : null, limit: u.limit }, 200, h);
+      const m = await monthUsage(env, code);
+      return json({ ok: true, model: String(env.MODEL || 'claude-opus-5-5').trim(), remaining: u.counted ? Math.max(0, u.limit - u.used) : null, limit: u.limit, month: m ? m.data : null }, 200, h);
     }
 
     if (url.pathname !== '/read' || req.method !== 'POST') return json({ error: 'introuvable' }, 404, h);
@@ -94,7 +123,7 @@ export default {
     if (typeof prompt !== 'string' || !prompt || prompt.length > MAX_PROMPT) return json({ error: 'consigne invalide' }, 400, h);
     if (!schema || typeof schema !== 'object' || JSON.stringify(schema).length > MAX_SCHEMA) return json({ error: 'schéma invalide' }, 400, h);
 
-    await addUse(env, u);
+    try { await addUse(env, u); } catch {} // limite d’écritures KV atteinte : la lecture continue
 
     const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, ...(env.ANTHROPIC_BASE_URL ? { baseURL: env.ANTHROPIC_BASE_URL } : {}) });
     const { readable, writable } = new TransformStream();
@@ -123,7 +152,12 @@ export default {
         let msg;
         try { msg = await stream.finalMessage(); } finally { clearInterval(ka); }
         const text = msg.content.filter(b => b.type === 'text').map(b => b.text).join('');
-        await line('R ' + JSON.stringify({ text, stop_reason: msg.stop_reason }));
+        const us = msg.usage || {};
+        const input = (us.input_tokens || 0) + (us.cache_creation_input_tokens || 0) + (us.cache_read_input_tokens || 0);
+        const usage = { model: msg.model || model, input, output: us.output_tokens || 0 };
+        usage.cost = costOf(usage.model, usage.input, usage.output);
+        try { await addMonth(env, code, usage); } catch {}
+        await line('R ' + JSON.stringify({ text, stop_reason: msg.stop_reason, usage }));
       } catch (e) {
         let status = 500, error = 'erreur du service Claude';
         if (e instanceof Anthropic.AuthenticationError) { status = 502; error = 'clé API du relais invalide : prévenez le responsable'; }

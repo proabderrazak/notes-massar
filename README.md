@@ -10,10 +10,14 @@ Outil pour remplir le **livret de compétences Massar** à partir de la photo d'
 4. **Vérifiez** le tableau. Une case orange est incertaine, une case rouge contient une note invalide.
 5. Téléchargez le **fichier Excel rempli** et importez-le dans Massar.
 
-Règles appliquées :
-- Notes sur 10, décimales acceptées.
-- La colonne « LC3 » des anciennes fiches est lue comme **LF1**.
-- La compétence **LF** envoyée à Massar est la **moyenne de LF1 et LF2**, sans arrondi.
+Profils et règles :
+- Le **profil** (Arabe ou Français) est choisi automatiquement d'après la matière inscrite dans le modèle Massar.
+- Les colonnes de la fiche sont reconnues par leur **code de compétence**, même si leur ordre diffère du modèle.
+- Les noms peuvent être écrits en arabe ou en français. Si l'écriture de la fiche diffère de celle de Massar, l'élève est associé seulement si le numéro de ligne concorde ; sinon, l'outil vous demande de confirmer.
+- **Règle de calcul** : au premier modèle de chaque profil, l'outil demande s'il faut calculer une moyenne de plusieurs colonnes (par exemple LF = moyenne de LF1 et LF2), et quoi faire si une note manque. Sinon, les notes sont envoyées telles quelles. Le choix est mémorisé par profil et reste modifiable.
+- Profil Arabe : la colonne « LC3 » des anciennes fiches est lue comme **LF1**.
+- Notes sur 10, décimales acceptées, sans arrondi.
+- Après chaque lecture, l'outil affiche la **consommation** (tokens et coût estimé en $), ainsi que le total du mois pour votre code.
 
 Le fichier exporté garde intactes la protection, les lignes masquées et les codes élèves. Seules les cases de notes sont écrites.
 

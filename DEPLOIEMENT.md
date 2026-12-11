@@ -52,6 +52,10 @@ Sans cette étape, `DAILY_LIMIT` n'a aucun effet.
 2. Revenez au Worker → **Settings** → **Bindings** → **Add** → **KV namespace**.
 3. Remplissez **Variable name** = `QUOTA` et **KV namespace** = `notes-massar-quota`, puis cliquez sur **Deploy**.
 
+Cet espace sert aussi au **compteur de consommation** : pour chaque code, le relais additionne chaque mois le nombre de photos, les tokens et le coût estimé en $ (prix publics d'Anthropic, inscrits dans le relais). L'enseignant voit le total de son code dans « Mon code d'accès ». Le coût exact reste celui de **Usage** sur platform.claude.com.
+
+Le plan gratuit de Cloudflare permet 1 000 écritures KV par jour. Le relais en fait deux par photo, soit environ 500 photos par jour pour l'ensemble des codes. Au-delà, le quota et le compteur cessent de s'incrémenter jusqu'au lendemain, mais la lecture continue de fonctionner.
+
 ## Étape 4 — Relier le site au relais
 
 1. Copiez l'adresse du Worker, affichée en haut de sa page, par exemple `https://notes-massar-relais.votre-nom.workers.dev`.
@@ -78,6 +82,8 @@ Envoyez seulement :
 Ne transmettez jamais la clé API.
 
 ## Gestion courante
+
+- **Mettre à jour le relais** (après une nouvelle version, par exemple le compteur de consommation) : ouvrez le Worker → **Edit code**, remplacez tout par le contenu de [`relais/worker.js`](relais/worker.js), puis cliquez sur **Deploy**. Vos variables et secrets sont conservés.
 
 - **Changer ou retirer un code** : modifiez le secret `ACCESS_CODES`. L'effet est immédiat.
 - **Clé compromise** : révoquez-la dans platform.claude.com → API keys, créez-en une nouvelle et remplacez le secret `ANTHROPIC_API_KEY`.

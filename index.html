@@ -57,7 +57,7 @@ table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}
 th,td{padding:4px;border-bottom:1px solid var(--line);text-align:center}
 thead th{background:var(--soft);font-size:12px;font-weight:600;position:sticky;top:0;z-index:1;padding:8px 4px}
 thead th small{display:block;font-weight:400;color:var(--mute)}
-tbody th{text-align:right;font-weight:500;padding:4px 10px;white-space:nowrap;position:sticky;inset-inline-start:0;background:var(--card);z-index:1}
+tbody th{text-align:start;font-weight:500;padding:4px 10px;white-space:nowrap;position:sticky;inset-inline-start:0;background:var(--card);z-index:1}
 tbody tr:last-child>*{border-bottom:0}
 td input{width:54px;min-height:36px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--ink);text-align:center;font:500 16px Inter,sans-serif}
 td input:hover{border-color:var(--line)}
@@ -65,6 +65,7 @@ td.unc input{background:var(--warn);color:var(--warn-ink);border:2px solid var(-
 td.bad input{background:var(--bad);color:var(--bad-ink);border:2px solid var(--bad-ink);font-weight:700}
 td.lf,th.lf{background:var(--acc-soft);color:var(--acc-ink);font-weight:700;min-width:70px}
 tr.empty th{color:var(--mute)}
+.rrow{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;padding:10px 0;border-bottom:1px solid var(--line)}.rrow label,.opt{display:flex;flex-direction:column;gap:4px;font-size:14px}.opt{flex-direction:row;align-items:center;gap:8px;min-height:36px}.opt input{width:20px;height:20px}.rrow input{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:15px Inter,sans-serif;padding:0 10px;min-width:160px}
 .unm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;padding:8px 0;border-bottom:1px solid var(--line)}
 select{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:15px Inter,"Noto Sans Arabic",sans-serif;padding:0 8px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
@@ -79,7 +80,7 @@ ul{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px
 #sheet table{width:100%;border-collapse:collapse;table-layout:fixed}
 #sheet th,#sheet td{border:1px solid #222;height:24px;padding:0 3px;font-size:12.5px;text-align:center;position:static;background:none;color:#111}
 #sheet thead th{background:#ECECE6;font-family:Inter,sans-serif;font-weight:700;font-size:12px;height:28px}
-#sheet td.nm{text-align:right;white-space:nowrap;overflow:hidden;font-size:13px}
+#sheet td.nm{text-align:start;white-space:nowrap;overflow:hidden;font-size:13px}
 #sheet .ft{display:flex;justify-content:space-between;font-size:10.5px;color:#444;margin-top:6px;font-family:Inter,sans-serif}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -113,6 +114,7 @@ ul{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px
       <button id="apiTest" data-i18n="checkCode">Vérifier le code</button>
     </div>
     <p class="mute" id="apiMsg" aria-live="polite"></p>
+    <p class="mute" id="useLine" hidden></p>
   </details>
   <div class="row">
     <div class="card" style="flex:1 1 340px">
@@ -135,7 +137,7 @@ ul{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px
       </label>
       <div class="thumbs" id="thumbs"></div>
       <div class="note"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
-        <p data-i18n="rule">Règle appliquée : la colonne imprimée « LC3 » est lue comme <b>LF1</b>. La compétence <b>LF</b> envoyée à Massar est la <b>moyenne de LF1 et LF2</b>, sans arrondi. Notes sur 10.</p></div>
+        <p id="ruleNote"></p></div>
       <div id="readErr" class="err" hidden></div>
       <div id="prog" hidden><p class="mute" id="progTxt"></p><div class="bar"><div id="progBar"></div></div></div>
       <div class="acts">
@@ -145,10 +147,11 @@ ul{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px
       <p class="mute" id="readHint" data-i18n="readHint">Chargez d'abord le modèle et au moins une photo.</p>
     </div>
   </div>
+  <div class="card" id="rulesCard" style="margin-top:20px" hidden></div>
   <div class="card" id="sheetPanel" style="margin-top:20px" hidden>
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end">
       <div><h2 data-i18n="sheetTitle">Fiche à remplir à la main</h2>
-      <p class="mute" data-i18n="sheetHelp">Générée à partir du modèle : mêmes élèves, même ordre, colonnes dans l'ordre de la fiche habituelle (LF1 déjà corrigé). Imprimez-la, remplissez-la, puis photographiez-la ici.</p></div>
+      <p class="mute" data-i18n="sheetHelp">Générée à partir du modèle : mêmes élèves, même ordre, une colonne par code de compétence, selon la règle de calcul choisie. Imprimez-la, remplissez-la, puis photographiez-la ici.</p></div>
       <div class="acts"><button class="pri" id="pdfBtn" data-i18n="pdfBtn">Télécharger la fiche (PDF)</button><button id="sheetClose" data-i18n="close">Fermer</button></div>
     </div>
     <p class="mute" id="pdfMsg" aria-live="polite"></p>
@@ -188,7 +191,7 @@ ul{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px
     <div id="blockers"></div>
     <ul>
       <li data-i18n="li1">Les notes sont écrites uniquement dans les cases de saisie du modèle (élèves × compétences).</li>
-      <li data-i18n="li2">LF (ligne LF2 du modèle) = moyenne de LF1 et LF2 de la fiche, décimales conservées.</li>
+      <li id="li2"></li>
       <li data-i18n="li3">Codes élèves, lignes masquées, mise en forme et protection de la feuille sont conservés.</li>
       <li data-i18n="li4">Une case laissée vide sur la fiche reste vide dans le fichier.</li>
     </ul>
@@ -209,7 +212,7 @@ ul{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px
 const $ = s => document.querySelector(s);
 let lang = (() => { try { return localStorage.getItem('massar-notes:lang') === 'ar' ? 'ar' : 'fr'; } catch { return 'fr'; } })();
 const tr = (fr, ar) => lang === 'ar' ? ar : fr;
-const AR = {"brand": "النقط بالصورة", "tagline": "ملء ملف الكفايات في مسار انطلاقا من صورة ورقة النقط", "s1": "النموذج والصور", "s2": "مراجعة النقط", "s3": "التصدير إلى مسار", "codeTitle": "رمز الولوج الخاص بي", "codeHelp": "لقراءة الصور تلقائيا، أدخل رمز الولوج الذي سُلِّم إليك. بدون رمز، يمكنك مع ذلك إنشاء الورقة بصيغة PDF وإدخال النقط يدويا.", "codeLabel": "رمز الولوج الخاص بي", "remember": "تذكّر الرمز على هذا الجهاز", "checkCode": "التحقق من الرمز", "tplTitle": "1. نموذج مسار (‎.xlsx‎)", "tplHelp": "ملف «LivretsDeCompetences» المُصدَّر من مسار، دون أي تعديل.", "tplDrop": "<b>اختر النموذج</b> أو اسحبه وأفلته هنا", "imgTitle": "2. صور ورقة النقط", "imgHelp": "صور JPG أو PNG أو WebP، ملتقطة والورقة مسطحة وفي إضاءة جيدة. إذا كانت هناك عدة صفحات، أضفها كلها.", "imgDrop": "<b>اختر الصور</b> أو اسحبها وأفلتها هنا", "rule": "القاعدة المطبقة: العمود المطبوع «LC3» يُقرأ على أنه <b>LF1</b>. الكفاية <b>LF</b> المرسلة إلى مسار هي <b>معدل LF1 وLF2</b>، دون تقريب. النقط على 10.", "readBtn": "قراءة النقط بواسطة Claude", "manualBtn": "الإدخال اليدوي", "readHint": "حمّل النموذج أولا وصورة واحدة على الأقل.", "sheetTitle": "ورقة للملء باليد", "sheetHelp": "مُنشأة انطلاقا من النموذج: نفس التلاميذ وبنفس الترتيب، والأعمدة بترتيب الورقة المعتادة (LF1 مصحح مسبقا). اطبعها واملأها ثم صوّرها هنا.", "pdfBtn": "تحميل الورقة (PDF)", "s2Title": "راجع النقط المقروءة", "s2Help": "النقط على 10. انقر على خانة لتصحيحها. البرتقالي: قراءة غير مؤكدة. الأحمر: خارج 0–10 أو غير مقروءة.", "nextBtn": "الخانة التالية للمراجعة", "toS3": "تأكيد ومتابعة", "s3Title": "النقل إلى نموذج مسار", "li1": "تُكتب النقط فقط في خانات الإدخال بالنموذج (التلاميذ × الكفايات).", "li2": "LF (سطر LF2 في النموذج) = معدل LF1 وLF2 في الورقة، مع الاحتفاظ بالكسور العشرية.", "li3": "يُحتفظ برموز التلاميذ والأسطر المخفية والتنسيق وحماية الورقة.", "li4": "الخانة الفارغة في الورقة تبقى فارغة في الملف.", "dlBtn": "تحميل ملف Excel المملوء", "back2": "الرجوع إلى المراجعة", "importHint": "استورد بعد ذلك هذا الملف في مسار، ضمن ملف الكفايات.", "close": "إغلاق", "imgAlt": "صورة ورقة النقط", "steps": "المراحل"};
+const AR = {"brand": "النقط بالصورة", "tagline": "ملء ملف الكفايات في مسار انطلاقا من صورة ورقة النقط", "s1": "النموذج والصور", "s2": "مراجعة النقط", "s3": "التصدير إلى مسار", "codeTitle": "رمز الولوج الخاص بي", "codeHelp": "لقراءة الصور تلقائيا، أدخل رمز الولوج الذي سُلِّم إليك. بدون رمز، يمكنك مع ذلك إنشاء الورقة بصيغة PDF وإدخال النقط يدويا.", "codeLabel": "رمز الولوج الخاص بي", "remember": "تذكّر الرمز على هذا الجهاز", "checkCode": "التحقق من الرمز", "tplTitle": "1. نموذج مسار (‎.xlsx‎)", "tplHelp": "ملف «LivretsDeCompetences» المُصدَّر من مسار، دون أي تعديل.", "tplDrop": "<b>اختر النموذج</b> أو اسحبه وأفلته هنا", "imgTitle": "2. صور ورقة النقط", "imgHelp": "صور JPG أو PNG أو WebP، ملتقطة والورقة مسطحة وفي إضاءة جيدة. إذا كانت هناك عدة صفحات، أضفها كلها.", "imgDrop": "<b>اختر الصور</b> أو اسحبها وأفلتها هنا", "rule": "القاعدة المطبقة: العمود المطبوع «LC3» يُقرأ على أنه <b>LF1</b>. الكفاية <b>LF</b> المرسلة إلى مسار هي <b>معدل LF1 وLF2</b>، دون تقريب. النقط على 10.", "readBtn": "قراءة النقط بواسطة Claude", "manualBtn": "الإدخال اليدوي", "readHint": "حمّل النموذج أولا وصورة واحدة على الأقل.", "sheetTitle": "ورقة للملء باليد", "sheetHelp": "مُنشأة انطلاقا من النموذج: نفس التلاميذ وبنفس الترتيب، وعمود لكل رمز كفاية حسب قاعدة الحساب المختارة. اطبعها واملأها ثم صوّرها هنا.", "pdfBtn": "تحميل الورقة (PDF)", "s2Title": "راجع النقط المقروءة", "s2Help": "النقط على 10. انقر على خانة لتصحيحها. البرتقالي: قراءة غير مؤكدة. الأحمر: خارج 0–10 أو غير مقروءة.", "nextBtn": "الخانة التالية للمراجعة", "toS3": "تأكيد ومتابعة", "s3Title": "النقل إلى نموذج مسار", "li1": "تُكتب النقط فقط في خانات الإدخال بالنموذج (التلاميذ × الكفايات).", "li2": "LF (سطر LF2 في النموذج) = معدل LF1 وLF2 في الورقة، مع الاحتفاظ بالكسور العشرية.", "li3": "يُحتفظ برموز التلاميذ والأسطر المخفية والتنسيق وحماية الورقة.", "li4": "الخانة الفارغة في الورقة تبقى فارغة في الملف.", "dlBtn": "تحميل ملف Excel المملوء", "back2": "الرجوع إلى المراجعة", "importHint": "استورد بعد ذلك هذا الملف في مسار، ضمن ملف الكفايات.", "close": "إغلاق", "imgAlt": "صورة ورقة النقط", "steps": "المراحل"};
 function applyStatic() {
   document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   document.title = tr('Notes par photo vers Massar', 'النقط بالصورة إلى مسار');
@@ -275,7 +278,7 @@ async function readImage(prompt, { images, onText }) {
   if (!out) throw fail('api', tr('réponse interrompue, réessayez', 'انقطع الرد، أعد المحاولة'));
   if (out.stop_reason === 'refusal') throw fail('api', tr("Claude a refusé de traiter cette image", 'رفض Claude معالجة هذه الصورة'));
   if (out.stop_reason === 'max_tokens') throw fail('api', tr('réponse trop longue, coupée', 'الرد طويل جدا وتم قطعه'));
-  return { text: out.text };
+  return { text: out.text, usage: out.usage || null };
 }
 readImage.limits = async () => ({ images: true });
 const localDownloads = { save: async ({ filename, data }) => {
@@ -285,6 +288,27 @@ const localDownloads = { save: async ({ filename, data }) => {
   return { status: 'saved' };
 } };
 const cap = async n => n === 'sample' ? readImage : n === 'downloads' ? localDownloads : null;
+/* ---------- consommation (tokens et $) ---------- */
+let sess = null;         // consommation de la dernière lecture : {pages, input, output, cost, known}
+let monthUse = null;     // total du mois pour ce code, renvoyé par le relais
+const nf = (n, o = {}) => new Intl.NumberFormat(lang === 'ar' ? 'ar-MA-u-nu-latn' : 'fr-FR', o).format(n);
+const usd = c => c == null ? '?' : nf(c, { style: 'currency', currency: 'USD', minimumFractionDigits: c < 1 ? 4 : 2, maximumFractionDigits: c < 1 ? 4 : 2 });
+const tokTxt = (i, o) => tr(`${nf(i + o)} tokens (entrée ${nf(i)} · sortie ${nf(o)})`, `${nf(i + o)} توكن (مدخلات ${nf(i)} · مخرجات ${nf(o)})`);
+function sessTxt() {
+  if (!sess) return '';
+  if (!sess.known) return tr('Consommation non communiquée par le service de lecture (relais à mettre à jour).', 'لم تُرسل خدمة القراءة الاستهلاك (يجب تحديث المُرحِّل).');
+  return tr(`Consommation de cette lecture (${sess.pages} page(s)) : `, `استهلاك هذه القراءة (${sess.pages} صفحة): `) + tokTxt(sess.input, sess.output) + ' ≈ ' + usd(sess.cost) + '.';
+}
+function showUsage() {
+  const el = $('#useLine'); const parts = [];
+  if (monthUse) parts.push(tr(`Ce mois-ci avec ce code : ${nf(monthUse.photos)} photo(s) · `, `هذا الشهر بهذا الرمز: ${nf(monthUse.photos)} صورة · `) + tokTxt(monthUse.input, monthUse.output) + ' ≈ ' + usd(monthUse.cost) + '.');
+  if (sess) parts.push(sessTxt());
+  el.innerHTML = parts.map(esc).join('<br>'); el.hidden = !parts.length;
+}
+async function refreshMonth() {
+  try { const j = await (await relayFetch('/check')).json(); monthUse = j.month || null; } catch {}
+  showUsage();
+}
 function apiInit() {
   const k = LS.get('massar-notes:code');
   if (k) $('#apiKey').value = k;
@@ -301,6 +325,7 @@ async function apiTest() {
   const m = $('#apiMsg'); m.textContent = tr('Vérification…', 'جارٍ التحقق…');
   try {
     const j = await (await relayFetch('/check')).json();
+    monthUse = j.month || null; showUsage();
     m.textContent = tr('Code valide.', 'الرمز صحيح.') + (j.remaining != null ? tr(` Photos restantes aujourd'hui : ${j.remaining} sur ${j.limit}.`, ` الصور المتبقية اليوم: ${j.remaining} من ${j.limit}.`) : '');
     apiSave();
   } catch (e) { m.textContent = tr('Échec : ', 'تعذر: ') + e.message + '.'; }
@@ -309,7 +334,10 @@ const NS_R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationship
 
 let tpl = null;          // {zip, name, sheetPath, sheetXml, info, students, comps}
 let photos = [];         // {name, blob, url}
-let cols = [];           // display columns: {code, label, kind:'in'|'lf'}
+let cols = [];           // display columns: {code, label, kind:'in'|'avg', rule?}
+let profile = 'ar';      // 'ar' | 'fr', from the template's subject
+let rules = null;        // null = question not answered yet; [] = no average; [{target, sources, missing, label}]
+let rEdit = false, rDraft = null;
 let G = [];              // G[i][code] = {v:'7,5', unc:bool}
 let unmatched = [];      // rows read but not matched to a student
 let step = 1, cur = 0;
@@ -373,26 +401,118 @@ async function loadTemplate(file) {
   return { zip, name: file.name, sheetPath, sheetXml, info, students, comps };
 }
 
+/* ---------- profile & calculation rules ---------- */
+const detectProfile = info => /fran[cç]ais|الفرنسي/i.test(String(info.matiere || '')) ? 'fr' : 'ar';
+const profName = (p = profile) => p === 'fr' ? tr('Français', 'الفرنسية') : tr('Arabe', 'العربية');
+const tplCodes = () => tpl.comps.map(c => c.code.trim());
+const avgLabel = r => r.sources.includes(r.target) ? (r.target.replace(/\d+$/, '') || r.target) : r.target;
+const rkey = () => 'massar-notes:rules:' + profile;
+function loadRules() {
+  let d = null; try { d = JSON.parse(LS.get(rkey()) || 'null'); } catch {}
+  if (!d || typeof d !== 'object') return null;
+  if (!d.yes) return [];
+  const codes = tplCodes();
+  const r = (d.avg || []).filter(x => codes.includes(x.target)).map(x => ({ ...x, label: avgLabel(x) }));
+  return r.length ? r : null; // averages saved for competences this template doesn't have: ask again
+}
+function presetDraft() {
+  const codes = tplCodes();
+  if (profile === 'ar' && codes.includes('LF2')) return { yes: true, avg: [{ target: 'LF2', sources: ['LF1', 'LF2'], missing: 'empty' }] };
+  return { yes: null, avg: [] };
+}
+const parseSources = t => [...new Set(String(t || '').toUpperCase().split(/[\s,;+/]+/).map(x => x.trim()).filter(Boolean))];
+function checkDraft(d) {
+  if (d.yes == null) return tr('Répondez à la question : faut-il calculer une moyenne ?', 'أجب عن السؤال: هل يجب حساب معدل؟');
+  if (!d.yes) return '';
+  if (!d.avg.length) return tr('Ajoutez au moins une moyenne, ou répondez « Non ».', 'أضف معدلا واحدا على الأقل، أو أجب بـ«لا».');
+  const codes = tplCodes(), seenT = new Set(), seenS = new Set();
+  for (const r of d.avg) {
+    if (!codes.includes(r.target)) return tr('Choisissez la compétence Massar de chaque moyenne.', 'اختر كفاية مسار لكل معدل.');
+    if (seenT.has(r.target)) return tr(`La compétence ${r.target} a deux moyennes.`, `الكفاية ${r.target} لها معدلان.`);
+    seenT.add(r.target);
+    if (r.sources.length < 2) return tr(`${r.target} : indiquez au moins deux colonnes de la fiche (ex. LF1, LF2).`, `${r.target}: أدخل عمودين على الأقل من الورقة (مثال: LF1, LF2).`);
+    for (const x of r.sources) {
+      if (x !== r.target && codes.includes(x)) return tr(`${x} est déjà une compétence du modèle : elle ne peut pas servir à la moyenne de ${r.target}.`, `${x} كفاية موجودة في النموذج: لا يمكن استعمالها في معدل ${r.target}.`);
+      if (seenS.has(x)) return tr(`La colonne ${x} sert à deux moyennes.`, `العمود ${x} مستعمل في معدلين.`);
+      if (!/^[A-Z0-9]{1,8}$/.test(x)) return tr(`Code de colonne invalide : ${x}`, `رمز عمود غير صالح: ${x}`);
+      seenS.add(x);
+    }
+  }
+  return '';
+}
+function renderRules() {
+  const box = $('#rulesCard');
+  if (!tpl) { box.hidden = true; return; }
+  box.hidden = false;
+  const title = `<h2>${tr('Règle de calcul', 'قاعدة الحساب')} · ${tr('profil', 'الصنف')} ${esc(profName())}</h2>`;
+  if (!rEdit && rules) {
+    const items = rules.length ? `<ul>${rules.map(r => `<li><b>${esc(r.label)}</b>${r.label !== r.target ? ` (${tr('ligne', 'سطر')} ${esc(r.target)} ${tr('du modèle', 'في النموذج')})` : ''} = ${tr('moyenne de', 'معدل')} ${esc(r.sources.join(tr(' et ', ' و')))} · ${r.missing === 'available' ? tr('si une note manque : moyenne des notes présentes', 'إذا نقصت نقطة: معدل النقط الموجودة') : tr('si une note manque : case vide', 'إذا نقصت نقطة: الخانة فارغة')}</li>`).join('')}</ul>`
+      : `<p>${tr('Aucune moyenne : chaque note de la fiche est envoyée telle quelle à Massar.', 'لا يوجد معدل: تُرسل كل نقطة من الورقة إلى مسار كما هي.')}</p>`;
+    box.innerHTML = title + items + `<div class="acts"><button id="rulesEdit">${tr('Modifier la règle', 'تعديل القاعدة')}</button></div>`;
+    return;
+  }
+  const d = rDraft, codes = tplCodes();
+  const row = (r, k) => `<div class="rrow">
+    <label>${tr('Compétence Massar', 'كفاية مسار')}<select data-r="${k}" data-f="target"><option value="">—</option>${codes.map(c => `<option ${c === r.target ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
+    <label>${tr('= moyenne des colonnes de la fiche', '= معدل أعمدة الورقة')}<input data-r="${k}" data-f="sources" dir="ltr" value="${esc(r.sources.join(', '))}" placeholder="${tr('ex.', 'مثال:')} LF1, LF2"></label>
+    <label>${tr('Si une note manque', 'إذا نقصت نقطة')}<select data-r="${k}" data-f="missing"><option value="empty" ${r.missing !== 'available' ? 'selected' : ''}>${tr('laisser la case vide', 'ترك الخانة فارغة')}</option><option value="available" ${r.missing === 'available' ? 'selected' : ''}>${tr('moyenne des notes présentes', 'معدل النقط الموجودة')}</option></select></label>
+    <button data-rdel="${k}">${tr('Retirer', 'حذف')}</button></div>`;
+  box.innerHTML = title + `<p class="mute">${tr(`Faut-il calculer une moyenne de plusieurs colonnes de la fiche avant l'envoi à Massar ? Ce choix est mémorisé pour le profil ${profName()} sur cet appareil.`, `هل يجب حساب معدل عدة أعمدة من الورقة قبل الإرسال إلى مسار؟ يُحفظ هذا الاختيار لصنف ${profName()} على هذا الجهاز.`)}</p>
+    <label class="opt"><input type="radio" name="avgYN" value="no" ${d.yes === false ? 'checked' : ''}>${tr('Non : chaque note est envoyée telle quelle', 'لا: تُرسل كل نقطة كما هي')}</label>
+    <label class="opt"><input type="radio" name="avgYN" value="yes" ${d.yes === true ? 'checked' : ''}>${tr('Oui : calculer une moyenne', 'نعم: حساب معدل')}</label>
+    ${d.yes ? `<div>${d.avg.map(row).join('')}<div class="acts" style="margin-top:8px"><button id="avgAdd">${tr('+ Ajouter une moyenne', '+ إضافة معدل')}</button></div></div>` : ''}
+    <div class="err" id="rulesErr" hidden></div>
+    <div class="acts"><button class="pri" id="rulesOk">${tr('Valider la règle', 'تأكيد القاعدة')}</button>${rules ? `<button id="rulesCancel">${tr('Annuler', 'إلغاء')}</button>` : ''}</div>`;
+}
+function saveRules() {
+  const err = checkDraft(rDraft);
+  if (err) { const e = $('#rulesErr'); e.textContent = err; e.hidden = false; return; }
+  LS.set(rkey(), JSON.stringify({ yes: rDraft.yes, avg: rDraft.yes ? rDraft.avg.map(({ target, sources, missing }) => ({ target, sources, missing })) : [] }));
+  rules = loadRules() || []; rEdit = false;
+  applyRules();
+}
+function applyRules() {
+  buildCols(); renderRules(); renderRuleNote(); refreshS1();
+  if (!$('#sheetPanel').hidden) renderSheet();
+}
+function renderRuleNote() {
+  const parts = [];
+  if (!tpl) parts.push(tr('Notes sur 10, décimales acceptées. Les colonnes sont reconnues par leur code de compétence.', 'النقط على 10، والكسور العشرية مقبولة. يتم التعرف على الأعمدة برمز الكفاية.'));
+  else {
+    parts.push(tr(`Profil <b>${esc(profName())}</b> (d'après la matière du modèle). Notes sur 10, décimales acceptées. Les colonnes de la fiche sont reconnues par leur code de compétence.`, `الصنف <b>${esc(profName())}</b> (حسب مادة النموذج). النقط على 10، والكسور العشرية مقبولة. يتم التعرف على أعمدة الورقة برمز الكفاية.`));
+    if (lcAlias()) parts.push(tr('La colonne imprimée « LC3 » est lue comme <b>LF1</b>.', 'العمود المطبوع «LC3» يُقرأ على أنه <b>LF1</b>.'));
+    if (rules) for (const r of rules) parts.push(tr(`<b>${esc(r.label)}</b> envoyé à Massar = <b>moyenne de ${esc(r.sources.join(' et '))}</b>, sans arrondi.`, `<b>${esc(r.label)}</b> المرسلة إلى مسار = <b>معدل ${esc(r.sources.join(' و'))}</b>، دون تقريب.`));
+    else parts.push(tr('<b>Répondez d\'abord à la question sur la règle de calcul</b> (sous les photos).', '<b>أجب أولا عن سؤال قاعدة الحساب</b> (أسفل الصور).'));
+  }
+  $('#ruleNote').innerHTML = parts.join(' ');
+  const li = $('#li2');
+  if (li) { const r = rules || []; li.innerHTML = r.length ? r.map(x => tr(`${esc(x.label)}${x.label !== x.target ? ` (ligne ${esc(x.target)} du modèle)` : ''} = moyenne de ${esc(x.sources.join(' et '))} de la fiche, décimales conservées.`, `${esc(x.label)}${x.label !== x.target ? ` (سطر ${esc(x.target)} في النموذج)` : ''} = معدل ${esc(x.sources.join(' و'))} في الورقة، مع الاحتفاظ بالكسور العشرية.`)).join('<br>') : tr('Aucune moyenne : les notes de la fiche sont reportées telles quelles.', 'لا يوجد معدل: تُنقل نقط الورقة كما هي.'); }
+}
+const lcAlias = () => profile === 'ar' && inCodes().includes('LF1') && !inCodes().includes('LC3');
+
 function buildCols() {
   cols = [];
   for (const c of tpl.comps) {
-    if (c.code.toUpperCase() === 'LF2') {
-      cols.push({ code: 'LF1', label: 'LF1', sub: '« LC3 »', kind: 'in' });
-      cols.push({ code: 'LF2', label: 'LF2', kind: 'in' });
-      cols.push({ code: 'LF', label: 'LF', sub: 'moyenne → Massar', subAr: 'المعدل ← مسار', kind: 'lf' });
-    } else cols.push({ code: c.code, label: c.code, kind: 'in' });
+    const code = c.code.trim(), r = (rules || []).find(x => x.target === code);
+    if (r) {
+      for (const x of r.sources) cols.push({ code: x, label: x, sub: profile === 'ar' && x === 'LF1' && lcAlias() ? '« LC3 »' : '', kind: 'in' });
+      cols.push({ code: '=' + code, label: r.label, sub: 'moyenne → Massar', subAr: 'المعدل ← مسار', kind: 'avg', rule: r });
+    } else cols.push({ code, label: code, kind: 'in' });
   }
 }
 const inCodes = () => cols.filter(c => c.kind === 'in').map(c => c.code);
 
 function resetGrid() { G = tpl.students.map(() => ({})); unmatched = []; readStats = { rows: 0, matched: 0, classes: [] }; }
 
-function lfOf(i) {
-  const a = num(G[i].LF1?.v), b = num(G[i].LF2?.v);
-  if (a == null && b == null) return { v: null };
-  if (a == null || b == null || Number.isNaN(a) || Number.isNaN(b)) return { v: null, warn: true };
-  return { v: (a + b) / 2 };
+function avgOf(i, r) {
+  const vals = r.sources.map(x => num(G[i][x]?.v));
+  if (vals.some(v => Number.isNaN(v))) return { v: null, warn: true };
+  const have = vals.filter(v => v != null);
+  if (!have.length) return { v: null };
+  if (have.length < vals.length && r.missing !== 'available') return { v: null, warn: true };
+  return { v: have.reduce((a, b) => a + b, 0) / have.length };
 }
+const avgCell = (i, r) => { const l = avgOf(i, r); return l.warn ? `<span title="${tr('note manquante ou invalide', 'نقطة ناقصة أو غير صالحة')}: ${esc(r.sources.join(', '))}">?</span>` : esc(fmt(l.v)); };
 
 /* ---------- photos ---------- */
 async function shrink(blob, max = 2400) {
@@ -421,32 +541,33 @@ function renderThumbs() {
 function buildPrompt() {
   const list = tpl.students.map((s, i) => `${i}: ${s.name}`).join('\n');
   const codes = inCodes();
-  return `Tu lis la photo d'une fiche de notes papier d'une classe de primaire marocaine (matière : ${tpl.info.matiere || ''}, classe : ${tpl.info.classe || ''}).
-La fiche est un tableau : une ligne par élève (nom en arabe), une colonne par compétence, notes sur 10 (décimales possibles, ex. 7,5 ou 7.5).
+  const fr = profile === 'fr';
+  return `Tu lis la photo d'une fiche de notes papier d'une classe de primaire marocaine (matière : ${tpl.info.matiere || ''}, classe : ${tpl.info.classe || ''}, profil ${fr ? 'français' : 'arabe'}).
+La fiche est un tableau : une ligne par élève, une colonne par compétence, notes sur 10 (décimales possibles, ex. 7,5 ou 7.5).
+Les noms peuvent être écrits en arabe ou en français (lettres latines). En général ${fr ? 'en français' : 'en arabe'}, mais la fiche et la liste officielle ne sont pas forcément dans la même écriture.
 
-RÈGLE IMPORTANTE : la colonne dont l'en-tête imprimé est « LC3 » a été corrigée au crayon : c'est en réalité LF1. Mets ses notes dans "LF1", jamais dans "LC3".
-
-Disposition habituelle de la fiche : numéro (رت) et nom de l'élève à droite, puis les colonnes de droite à gauche : PO1, PO2, CO1, CO2, V2, V1, LC1, LC2, LC3 (= LF1), LF2, PE1, OL1. L'en-tête « O11 » ou « 0L1 » signifie OL1. Si la fiche porte déjà l'en-tête LF1 (fiche générée par cet outil), utilise-le tel quel. Lis quand même les en-têtes imprimés pour vérifier l'ordre.
+COLONNES : reconnais chaque colonne par le CODE DE COMPÉTENCE écrit dans son en-tête (imprimé ou à la main), jamais par sa seule position : l'ordre, le nombre et la disposition des colonnes peuvent différer de la liste ci-dessous. Associe chaque en-tête au code le plus proche de la liste (espaces, majuscules, confusions O/0, I/1, l/1 tolérées : « O11 » ou « 0L1 » = OL1). Ignore les colonnes dont le code n'est pas dans la liste (totaux, moyennes, observations…). Un code de la liste absent de la fiche : null pour tous les élèves.
+${lcAlias() ? `RÈGLE IMPORTANTE : si une colonne porte l'en-tête imprimé « LC3 », elle a été corrigée au crayon : c'est en réalité LF1. Mets ses notes dans "LF1", jamais ailleurs. Si la fiche porte déjà l'en-tête LF1, utilise-le tel quel.\n` : ''}Ordre le plus fréquent (fiche générée par l'outil, ${fr ? 'de gauche à droite' : 'de droite à gauche'}) : numéro, nom, puis ${codes.join(', ')}. Vérifie toujours avec les en-têtes.
 Écriture manuscrite : le chiffre 2 est souvent écrit avec une boucle (forme proche de « ꝸ » ou d'un 2 cursif) : c'est bien 2, pas 9 ni une lettre. Les décimales s'écrivent avec une virgule (2,5 ; 3,75 ; 6,25 ; 8,25 ; 9,25). Une note ne dépasse jamais 10. Une barre ou un tiret seul = case vide.
-Lis chaque ligne en suivant bien la même ligne horizontale du nom jusqu'à OL1, sans glisser vers la ligne voisine.
+Lis chaque ligne en suivant bien la même ligne horizontale du nom jusqu'à la dernière colonne, sans glisser vers la ligne voisine.
 
 Codes de colonnes à renvoyer (exactement ceux-ci) : ${codes.join(', ')}
 Compétences du modèle (code : intitulé) :
-${tpl.comps.map(c => `${c.code} : ${c.label}`).join('\n')}
+${tpl.comps.map(c => `${c.code.trim()} : ${c.label}`).join('\n')}
 
-Liste officielle des élèves (index : nom) :
+Liste officielle des élèves (index : nom), dans l'ordre de Massar :
 ${list}
 
 Pour chaque ligne d'élève visible sur la photo :
-- "name_read" : le nom tel que tu le lis ;
-- "num" : le numéro de ligne imprimé (رت) ;
-- "student" : l'index de l'élève correspondant dans la liste officielle, ou null. Associe UNIQUEMENT si le nom de famille ET le prénom correspondent (petites fautes de lecture tolérées, ordre indifférent). Même nom de famille mais prénom différent = autre élève = null. Si la fiche concerne visiblement une autre classe, mets null partout : n'invente jamais d'association ;
+- "name_read" : le nom tel que tu le lis, dans l'écriture de la fiche ;
+- "num" : le numéro de ligne imprimé (N° / رت), ou null ;
+- "student" : l'index de l'élève correspondant dans la liste officielle, ou null. Associe UNIQUEMENT si le nom de famille ET le prénom correspondent (petites fautes de lecture tolérées, ordre indifférent). Si les deux noms sont dans des écritures différentes (arabe / latin), compare leur prononciation (ex. « Benali Youssef » = « بنعلي يوسف »). Même nom de famille mais prénom différent = autre élève = null. Si la fiche concerne visiblement une autre classe, mets null partout : n'invente jamais d'association ;
 - "grades" : un objet code -> note (nombre) ou null si la case est vide ou illisible ;
 - "uncertain" : la liste des codes dont la lecture est douteuse.
 Ne devine jamais une note illisible : mets null et ajoute le code dans "uncertain".
 
 Réponds UNIQUEMENT par un JSON valide, sans texte autour :
-{"class_on_sheet":"classe/section/école imprimées sur la fiche si visibles","columns_seen":["en-têtes lus de gauche à droite ou de droite à gauche tels qu'imprimés"],"rows":[{"num":1,"name_read":"...","student":0,"grades":{"PO1":7.5},"uncertain":["PO2"]}],"remarks":"problèmes éventuels de lecture"}
+{"class_on_sheet":"classe/section/école imprimées sur la fiche si visibles","columns_seen":["en-têtes lus tels qu'imprimés, dans l'ordre de la fiche"],"rows":[{"num":1,"name_read":"...","student":0,"grades":{"${codes[0] || 'PO1'}":7.5},"uncertain":[]}],"remarks":"problèmes éventuels de lecture (colonnes non reconnues, lignes douteuses)"}
 
 Langue du champ "remarks" : ${lang === 'ar' ? "rédige-le en arabe (العربية الفصحى, phrases courtes et claires), en gardant les codes de colonnes (PO1, LF1…) en caractères latins" : "rédige-le en français"}.`;
 }
@@ -462,13 +583,15 @@ function lev(a, b) {
   for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } }
   return d[b.length];
 }
-const toks = s => norm(s).replace(/[^\u0600-\u06FFa-zA-Z ]/g, ' ').split(' ').map(t => t.replace(/^ال/, '')).filter(t => t.length > 1);
+const toks = s => norm(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\u0600-\u06FFa-z ]/g, ' ').split(' ').map(t => t.replace(/^ال/, '')).filter(t => t.length > 1);
 // a read name matches an official one only if (almost) every part of the official name is found
+const scriptOf = s => { const a = /[\u0600-\u06FF]/.test(s), l = /[a-z]/i.test(s); return a && !l ? 'ar' : l && !a ? 'lat' : 'mix'; };
+const crossScript = (a, b) => { const x = scriptOf(a), y = scriptOf(b); return x !== y && x !== 'mix' && y !== 'mix'; };
 function nameOk(read, official) {
   const A = toks(read), B = toks(official);
   if (!A.length || !B.length) return false;
   const near = b => A.some(a => 1 - lev(a, b) / Math.max(a.length, b.length) >= 0.7);
-  const fam = B.find(t => !['ابن', 'بن', 'ايت', 'اولاد', 'ولد'].includes(t)) || B[0]; // Massar lists the family name first
+  const fam = B.find(t => !['ابن', 'بن', 'ايت', 'اولاد', 'ولد', 'el', 'al', 'ben', 'ibn', 'ait', 'ould', 'ouled'].includes(t)) || B[0]; // Massar lists the family name first
   return near(fam) && B.filter(near).length >= Math.min(2, B.length);
 }
 let readStats = { rows: 0, matched: 0, classes: [] };
@@ -480,14 +603,15 @@ function mergeRead(res, page) {
     readStats.rows++;
     const grades = {};
     for (const [k0, v] of Object.entries(row.grades || {})) {
-      const k = k0.trim().toUpperCase() === 'LC3' ? 'LF1' : k0.trim();
+      const k = lcAlias() && k0.trim().toUpperCase() === 'LC3' ? 'LF1' : k0.trim();
       const code = codes.find(c => c.toUpperCase() === k.toUpperCase());
       if (code) grades[code] = v;
     }
-    const unc = new Set((row.uncertain || []).map(k => { k = String(k).trim(); return k.toUpperCase() === 'LC3' ? 'LF1' : k; }));
+    const unc = new Set((row.uncertain || []).map(k => { k = String(k).trim(); return lcAlias() && k.toUpperCase() === 'LC3' ? 'LF1' : k; }));
     let i = Number.isInteger(row.student) && row.student >= 0 && row.student < tpl.students.length ? row.student : null;
     let hint = null;
-    if (i != null && !nameOk(row.name_read, tpl.students[i].name)) { hint = i; i = null; }
+    // other script (French name vs Arabic list): trust Claude only if the row number also agrees (sheet in Massar order)
+    if (i != null && (crossScript(row.name_read, tpl.students[i].name) ? row.num !== i + 1 : !nameOk(row.name_read, tpl.students[i].name))) { hint = i; i = null; }
     if (i == null && row.name_read) { const j = tpl.students.findIndex((s, k) => !taken.has(k) && nameOk(row.name_read, s.name)); if (j >= 0) i = j; }
     if (i != null && taken.has(i)) { hint = i; i = null; }
     if (i == null) { unmatched.push({ name: row.name_read || '(nom illisible)', num: row.num, grades, unc, page, hint }); continue; }
@@ -517,6 +641,7 @@ async function readAll() {
   $('#readBtn').disabled = true; $('#prog').hidden = false;
   resetGrid();
   const remarks = [];
+  sess = { pages: 0, input: 0, output: 0, cost: 0, known: true };
   try {
     for (let p = 0; p < photos.length; p++) {
       setProg(tr(`Lecture de la page ${p + 1} sur ${photos.length}…`, `قراءة الصفحة ${p + 1} من ${photos.length}…`), p / photos.length);
@@ -525,6 +650,9 @@ async function readAll() {
       for (let attempt = 0; attempt < 2 && !res; attempt++) {
         try {
           const out = await sample(buildPrompt(), { images: [img], modelTier: 'complex', onText: ({ text, secs }) => setProg(tr(`Lecture de la page ${p + 1} sur ${photos.length}… ${secs != null ? secs + ' s' : ''}${text.length ? ` · ${text.length} caractères reçus` : ''} (1 à 3 minutes par page)`, `قراءة الصفحة ${p + 1} من ${photos.length}… ${secs != null ? secs + ' ث' : ''}${text.length ? ` · ${text.length} حرفا` : ''} (من دقيقة إلى 3 دقائق لكل صفحة)`), p / photos.length) });
+          const u = out.usage;
+          sess.pages++;
+          if (u) { sess.input += u.input || 0; sess.output += u.output || 0; if (u.cost == null) sess.known = false; else sess.cost += u.cost; } else sess.known = false;
           res = parseJson(out.text);
         } catch (e) { last = e; if (e && ['not_granted', 'rate_limited', 'auth', 'net', 'bad', 'config'].includes(e.code)) break; }
       }
@@ -532,7 +660,7 @@ async function readAll() {
       mergeRead(res, p);
       if (res.remarks) remarks.push(`${tr("Page", "الصفحة")} ${p + 1} : ${res.remarks}`);
     }
-    setProg(tr('Lecture terminée.', 'انتهت القراءة.'), 1);
+    setProg(tr('Lecture terminée.', 'انتهت القراءة.') + ' ' + sessTxt(), 1);
     window._remarks = remarks;
     go(2);
   } catch (e) {
@@ -544,7 +672,7 @@ async function readAll() {
       : code === 'not_granted' ? "Vous n'avez pas autorisé la lecture par Claude. Vous pouvez saisir les notes manuellement."
       : code === 'rate_limited' ? `Lecture impossible : ${e.message}. Réessayez plus tard.`
       : `La lecture a échoué (${e && e.message || e}). Réessayez avec une photo plus nette, ou saisissez manuellement.`);
-  } finally { $('#readBtn').disabled = false; }
+  } finally { $('#readBtn').disabled = false; if (sess && sess.pages) refreshMonth(); }
 }
 function setProg(t, f) { $('#progTxt').textContent = t; $('#progBar').style.width = Math.round(f * 100) + '%'; }
 function showErr(m) { const e = $('#readErr'); e.textContent = m; e.hidden = false; }
@@ -559,11 +687,11 @@ function cellState(i, code) {
   return '';
 }
 function renderGrid() {
-  const head = `<thead><tr><th scope="col" style="text-align:right;padding-inline:10px">${tr('Élève', 'التلميذ(ة)')}</th>${cols.map(c => `<th scope="col" class="${c.kind === 'lf' ? 'lf' : ''}">${esc(c.label)}${c.sub ? `<small>${esc(lang === 'ar' && c.subAr ? c.subAr : c.sub)}</small>` : ''}</th>`).join('')}</tr></thead>`;
+  const head = `<thead><tr><th scope="col" style="text-align:start;padding-inline:10px">${tr('Élève', 'التلميذ(ة)')}</th>${cols.map(c => `<th scope="col" class="${c.kind === 'avg' ? 'lf' : ''}">${esc(c.label)}${c.sub ? `<small>${esc(lang === 'ar' && c.subAr ? c.subAr : c.sub)}</small>` : ''}</th>`).join('')}</tr></thead>`;
   const body = tpl.students.map((s, i) => {
     const empty = inCodes().every(k => !G[i][k] || G[i][k].v === '');
-    return `<tr class="${empty ? 'empty' : ''}"><th scope="row" dir="rtl">${esc(s.name)}</th>${cols.map(c => {
-      if (c.kind === 'lf') { const l = lfOf(i); return `<td class="lf" data-lf="${i}">${l.warn ? `<span title="${tr('LF1 ou LF2 manquant', 'LF1 أو LF2 ناقص')}">?</span>` : esc(fmt(l.v))}</td>`; }
+    return `<tr class="${empty ? 'empty' : ''}"><th scope="row" dir="auto">${esc(s.name)}</th>${cols.map(c => {
+      if (c.kind === 'avg') return `<td class="lf" data-avg="${i}" data-t="${esc(c.rule.target)}">${avgCell(i, c.rule)}</td>`;
       const st = cellState(i, c.code);
       return `<td class="${st}"><input inputmode="decimal" aria-label="${esc(s.name)} ${esc(c.code)}" data-i="${i}" data-k="${esc(c.code)}" value="${esc(G[i][c.code]?.v || '')}"></td>`;
     }).join('')}</tr>`;
@@ -575,7 +703,7 @@ function counts() {
   let filled = 0, unc = 0, bad = 0, missing = 0, lfWarn = 0;
   tpl.students.forEach((s, i) => {
     for (const k of inCodes()) { const st = cellState(i, k); if (G[i][k]?.v) filled++; else missing++; if (st === 'unc') unc++; if (st === 'bad') bad++; }
-    if (lfOf(i).warn) lfWarn++;
+    if ((rules || []).some(r => avgOf(i, r).warn)) lfWarn++;
   });
   return { filled, unc, bad, missing, lfWarn };
 }
@@ -588,17 +716,17 @@ function renderUnmatched() {
   const rem = (window._remarks || []).filter(Boolean);
   let h = '';
   if (readStats.rows && readStats.matched / readStats.rows < 0.5) h += lang === 'ar' ? `<div class="err" style="margin-bottom:8px"><b>يبدو أن هذه الورقة لا تطابق النموذج المحمَّل.</b> فقط ${readStats.matched} سطر(ا) من ${readStats.rows} يطابق تلميذا من القسم ${esc(tpl.info.classe || '')}${readStats.classes.length ? ` (الورقة: ${esc(readStats.classes.join(' ؛ '))})` : ''}. تأكد أن نموذج مسار والصورة يخصان نفس القسم.</div>` : `<div class="err" style="margin-bottom:8px"><b>Cette fiche ne semble pas correspondre au modèle chargé.</b> Seulement ${readStats.matched} ligne(s) sur ${readStats.rows} correspondent à un élève de la classe ${esc(tpl.info.classe || '')}${readStats.classes.length ? ` (fiche : ${esc(readStats.classes.join(' ; '))})` : ''}. Vérifiez que le modèle Massar et la photo concernent la même classe.</div>`;
+  if (sess && sess.pages) h += `<p class="mute" style="margin:0 0 8px">${esc(sessTxt())}</p>`;
   h += rem.length ? `<div class="note" style="margin-bottom:8px"><p>${rem.map(esc).join('<br>')}</p></div>` : '';
   if (unmatched.length) {
     const opts = tpl.students.map((s, i) => `<option value="${i}">${esc(s.name)}</option>`).join('');
     h += `<div class="card" style="padding:14px;gap:6px;border-color:var(--warn-line)"><h2>${tr('Lignes non associées à un élève', 'أسطر غير مرتبطة بتلميذ')} (${unmatched.length})</h2><p class="mute">${tr("Choisissez l'élève correspondant pour reporter ses notes.", 'اختر التلميذ المطابق لنقل نقطه.')}</p>` +
-      unmatched.map((u, j) => `<div class="unm"><span dir="rtl">${u.num != null ? esc(u.num) + '. ' : ''}<b>${esc(u.name)}</b></span>${u.hint != null ? `<span class="mute" dir="rtl">${tr('proche de :', 'قريب من:')} ${esc(tpl.students[u.hint].name)} ؟</span>` : ''}<span class="mute">${tr('page', 'الصفحة')} ${u.page + 1} · ${esc(Object.entries(u.grades).map(([k, v]) => k + ' ' + fmt(num(v))).join(' · '))}</span><select data-um="${j}" aria-label="${tr('Élève pour', 'التلميذ المطابق لـ')} ${esc(u.name)}"><option value="">${tr('— choisir —', '— اختر —')}</option>${opts}</select><button data-umx="${j}">${tr('Ignorer', 'تجاهل')}</button></div>`).join('') + '</div>';
+      unmatched.map((u, j) => `<div class="unm"><span dir="auto">${u.num != null ? esc(u.num) + '. ' : ''}<b>${esc(u.name)}</b></span>${u.hint != null ? `<span class="mute" dir="auto">${tr('proche de :', 'قريب من:')} ${esc(tpl.students[u.hint].name)} ؟</span>` : ''}<span class="mute">${tr('page', 'الصفحة')} ${u.page + 1} · ${esc(Object.entries(u.grades).map(([k, v]) => k + ' ' + fmt(num(v))).join(' · '))}</span><select data-um="${j}" aria-label="${tr('Élève pour', 'التلميذ المطابق لـ')} ${esc(u.name)}"><option value="">${tr('— choisir —', '— اختر —')}</option>${opts}</select><button data-umx="${j}">${tr('Ignorer', 'تجاهل')}</button></div>`).join('') + '</div>';
   }
   box.innerHTML = h;
 }
 function updateRow(i) {
-  const td = document.querySelector(`[data-lf="${i}"]`);
-  if (td) { const l = lfOf(i); td.innerHTML = l.warn ? `<span title="${tr('LF1 ou LF2 manquant', 'LF1 أو LF2 ناقص')}">?</span>` : esc(fmt(l.v)); }
+  for (const td of document.querySelectorAll(`[data-avg="${i}"]`)) { const r = (rules || []).find(x => x.target === td.dataset.t); if (r) td.innerHTML = avgCell(i, r); }
 }
 function showPhoto(n) {
   if (!photos.length) { $('#viewer').hidden = true; return; }
@@ -619,14 +747,15 @@ function renderS3() {
   if (c.bad) bl.push(tr(`${c.bad} note(s) invalide(s) ou hors de 0–10 : corrigez-les avant l'export.`, `${c.bad} نقطة غير صالحة أو خارج 0–10: صحّحها قبل التصدير.`));
   const warn = [];
   if (c.unc) warn.push(tr(`${c.unc} case(s) encore marquée(s) incertaine(s).`, `${c.unc} خانة ما زالت مُعلَّمة كغير مؤكدة.`));
-  if (c.lfWarn) warn.push(tr(`${c.lfWarn} élève(s) avec LF1 ou LF2 manquant : LF restera vide.`, `${c.lfWarn} تلميذ(ة) ينقصه LF1 أو LF2: ستبقى LF فارغة.`));
+  if (c.lfWarn) warn.push(tr(`${c.lfWarn} élève(s) avec une note manquante ou invalide pour une moyenne : la case Massar restera vide.`, `${c.lfWarn} تلميذ(ة) تنقصه نقطة أو بها نقطة غير صالحة في معدل: ستبقى خانة مسار فارغة.`));
   if (written < sent) warn.push(tr(`${sent - written} case(s) resteront vides.`, `${sent - written} خانة ستبقى فارغة.`));
   $('#blockers').innerHTML = (bl.length ? `<div class="err">${bl.map(esc).join('<br>')}</div>` : '') + (warn.length ? `<div class="note" style="background:var(--warn);color:var(--warn-ink)"><p>${warn.map(esc).join('<br>')}</p></div>` : '');
   $('#dlBtn').disabled = !!bl.length;
 }
 function valueFor(i, cp) {
-  if (cp.code.toUpperCase() === 'LF2') return lfOf(i).v;
-  const n = num(G[i][cp.code]?.v);
+  const r = (rules || []).find(x => x.target === cp.code.trim());
+  if (r) return avgOf(i, r).v;
+  const n = num(G[i][cp.code.trim()]?.v);
   return n == null || Number.isNaN(n) ? null : n;
 }
 async function buildXlsx() {
@@ -681,16 +810,18 @@ async function download() {
 
 /* ---------- blank sheet ---------- */
 function renderSheet() {
-  const i = tpl.info, codes = inCodes();
+  const i = tpl.info, codes = inCodes(), fr = profile === 'fr';
   const rh = Math.max(18, Math.min(30, Math.floor(930 / tpl.students.length)));
-  const row = (s, k) => `<tr style="height:${rh}px"><td>${k + 1}</td><td class="nm">${esc(s.name)}</td>${codes.map(() => '<td></td>').join('')}</tr>`;
-  $('#sheet').innerHTML = `<div dir="rtl">
-    <div class="sh"><b>شبكة تتبع الكفايات — ${esc(i.matiere || '')}</b>
-      <div class="meta"><span>المؤسسة: ${esc(i.etab || '')}</span><span>المستوى: ${esc(i.niveau || '')}</span><span>القسم: ${esc(i.classe || '')}</span><span>${esc(i.etape || '')}</span><span>السنة الدراسية: ${esc(i.annee || '')}</span></div></div>
+  const row = (s, k) => `<tr style="height:${rh}px"><td>${k + 1}</td><td class="nm" dir="auto">${esc(s.name)}</td>${codes.map(() => '<td></td>').join('')}</tr>`;
+  const avg = (rules || []).map(r => fr ? `${r.label} = moyenne de ${r.sources.join(' et ')}` : `${r.label} = معدل ${r.sources.join(' و')}`).join(' · ');
+  $('#sheet').innerHTML = `<div dir="${fr ? 'ltr' : 'rtl'}" style="${fr ? "font-family:Inter,'Noto Sans Arabic',sans-serif" : ''}">
+    <div class="sh"><b>${fr ? 'Grille de suivi des compétences' : 'شبكة تتبع الكفايات'} — ${esc(i.matiere || '')}</b>
+      <div class="meta">${fr ? `<span>Établissement : ${esc(i.etab || '')}</span><span>Niveau : ${esc(i.niveau || '')}</span><span>Classe : ${esc(i.classe || '')}</span><span>${esc(i.etape || '')}</span><span>Année scolaire : ${esc(i.annee || '')}</span>` : `<span>المؤسسة: ${esc(i.etab || '')}</span><span>المستوى: ${esc(i.niveau || '')}</span><span>القسم: ${esc(i.classe || '')}</span><span>${esc(i.etape || '')}</span><span>السنة الدراسية: ${esc(i.annee || '')}</span>`}</div></div>
     <table><colgroup><col style="width:30px"><col style="width:190px">${codes.map(() => '<col>').join('')}</colgroup>
-      <thead><tr><th>ر.ت</th><th>اسم التلميذ(ة)</th>${codes.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>
+      <thead><tr><th>${fr ? 'N°' : 'ر.ت'}</th><th>${fr ? "Nom de l'élève" : 'اسم التلميذ(ة)'}</th>${codes.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>
       <tbody>${tpl.students.map(row).join('')}</tbody></table>
-    ${lang === 'ar' ? `<div class="ft" dir="rtl" style="font-family:'Noto Sans Arabic',sans-serif"><span>النقط على 10 · الكسور بفاصلة (مثال: 7,5) · LF = معدل LF1 وLF2</span><span>${esc(i.classe || '')} · ${tpl.students.length} تلميذا</span></div>` : `<div class="ft" dir="ltr"><span>Notes sur 10 · décimales avec une virgule (ex. 7,5) · LF = moyenne de LF1 et LF2</span><span>${esc(i.classe || '')} · ${tpl.students.length} élèves</span></div>`}
+    ${fr ? `<div class="ft" dir="ltr"><span>Notes sur 10 · décimales avec une virgule (ex. 7,5)${avg ? ' · ' + esc(avg) : ''}</span><span>${esc(i.classe || '')} · ${tpl.students.length} élèves</span></div>`
+      : `<div class="ft" dir="rtl" style="font-family:'Noto Sans Arabic',sans-serif"><span>النقط على 10 · الكسور بفاصلة (مثال: 7,5)${avg ? ' · ' + esc(avg) : ''}</span><span>${esc(i.classe || '')} · ${tpl.students.length} تلميذا</span></div>`}
   </div>`;
 }
 const loadScript = src => new Promise((ok, ko) => { const x = document.createElement('script'); x.src = src; x.onload = ok; x.onerror = () => ko(new Error('chargement impossible : ' + src)); document.head.appendChild(x); });
@@ -738,9 +869,11 @@ function go(n) {
   window.scrollTo(0, 0);
 }
 function refreshS1() {
-  const ready = tpl && photos.length;
-  $('#readBtn').disabled = !ready; $('#manualBtn').disabled = !tpl;
+  const ready = tpl && rules && photos.length;
+  $('#readBtn').disabled = !ready; $('#manualBtn').disabled = !(tpl && rules);
   $('#readHint').hidden = !!ready;
+  $('#readHint').textContent = tpl && !rules ? tr('Répondez d\'abord à la question sur la règle de calcul (sous les photos).', 'أجب أولا عن سؤال قاعدة الحساب (أسفل الصور).') : tr("Chargez d'abord le modèle et au moins une photo.", 'حمّل النموذج أولا وصورة واحدة على الأقل.');
+  const sb = $('#sheetBtn'); if (sb) sb.disabled = !(tpl && rules);
 }
 
 /* ---------- draft (this browser only) ---------- */
@@ -754,14 +887,14 @@ function renderTplInfo() {
   if (!tpl) return;
   const box = $('#tplInfo'), i = tpl.info, d = loadDraft();
   box.innerHTML = `<div class="ok"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none"><path d="M5 12l4 4 10-10"/></svg>${esc(tplFile)}</div>
-    <dl><dt>${tr('Classe', 'القسم')}</dt><dd>${esc(i.classe)}</dd><dt>${tr('Matière', 'المادة')}</dt><dd dir="rtl">${esc(i.matiere)}</dd><dt>${tr('Étape', 'المرحلة')}</dt><dd dir="rtl">${esc(i.etape)}</dd><dt>${tr('Élèves', 'التلاميذ')}</dt><dd>${tpl.students.length}</dd><dt>${tr('Compétences', 'الكفايات')}</dt><dd>${tpl.comps.length} <span dir="ltr">(${esc(tpl.comps.map(c => c.code).join(', '))})</span></dd><dt>${tr('Établissement', 'المؤسسة')}</dt><dd dir="rtl">${esc(i.etab)}</dd></dl>
+    <dl><dt>${tr('Classe', 'القسم')}</dt><dd>${esc(i.classe)}</dd><dt>${tr('Matière', 'المادة')}</dt><dd dir="rtl">${esc(i.matiere)}</dd><dt>${tr('Étape', 'المرحلة')}</dt><dd dir="rtl">${esc(i.etape)}</dd><dt>${tr('Élèves', 'التلاميذ')}</dt><dd>${tpl.students.length}</dd><dt>${tr('Compétences', 'الكفايات')}</dt><dd>${tpl.comps.length} <span dir="ltr">(${esc(tpl.comps.map(c => c.code).join(', '))})</span></dd><dt>${tr('Établissement', 'المؤسسة')}</dt><dd dir="rtl">${esc(i.etab)}</dd><dt>${tr('Profil', 'الصنف')}</dt><dd><b>${esc(profName())}</b></dd></dl>
     <div class="acts"><button id="sheetBtn">${tr('Créer une fiche à remplir', 'إنشاء ورقة للملء')}</button></div>` +
     (d ? `<div class="acts"><button id="resume">${tr('Reprendre la saisie enregistrée', 'استئناف الإدخال المحفوظ')} (${new Date(d.at).toLocaleString(lang === 'ar' ? 'ar-MA' : 'fr-FR')})</button></div>` : '');
   $('#chips').innerHTML = [i.classe, i.matiere, [i.etape, i.annee].filter(Boolean).join(' · ')].filter(Boolean).map(t => `<span class="chip" dir="auto">${esc(t)}</span>`).join('');
 }
 function setLang(l) {
   lang = l; try { localStorage.setItem('massar-notes:lang', l); } catch {}
-  applyStatic(); apiState(); renderThumbs(); renderTplInfo();
+  applyStatic(); apiState(); renderThumbs(); renderTplInfo(); renderRules(); renderRuleNote(); refreshS1(); showUsage();
   if (!$('#sheetPanel').hidden) renderSheet();
   $('#zoomBtn').textContent = $('#viewer').classList.contains('zoom') ? tr('Réduire', 'تصغير') : tr('Agrandir', 'تكبير');
   if (step === 2) { renderGrid(); showPhoto(cur); }
@@ -776,7 +909,10 @@ async function onTemplate(f) {
     if (!window.JSZip) throw new Error(tr('bibliothèque de lecture Excel non chargée, rechargez la page', 'مكتبة قراءة Excel غير محملة، أعد تحميل الصفحة'));
     tpl = await loadTemplate(f); buildCols(); resetGrid();
     tplFile = f.name;
-    renderTplInfo();
+    profile = detectProfile(tpl.info);
+    rules = loadRules(); rEdit = !rules; rDraft = rules ? null : presetDraft();
+    buildCols(); resetGrid();
+    renderTplInfo(); renderRules(); renderRuleNote();
     go(1);
   } catch (e) { tpl = null; box.innerHTML = `<div class="err">${esc(e.message || e)}</div>`; }
   refreshS1();
@@ -792,11 +928,27 @@ wireDrop($('#tplDrop'), fs => onTemplate(fs[0]));
 wireDrop($('#imgDrop'), addPhotos);
 document.addEventListener('paste', e => { if (step !== 1) return; const fs = [...(e.clipboardData?.files || [])]; if (fs.length) addPhotos(fs); });
 $('#readBtn').addEventListener('click', readAll);
+$('#rulesCard').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.id === 'rulesEdit') { rEdit = true; rDraft = { yes: rules.length > 0, avg: rules.length ? rules.map(r => ({ ...r, sources: [...r.sources] })) : [] }; renderRules(); }
+  else if (t.id === 'rulesCancel') { rEdit = false; renderRules(); }
+  else if (t.id === 'rulesOk') saveRules();
+  else if (t.id === 'avgAdd') { rDraft.avg.push({ target: '', sources: [], missing: 'empty' }); renderRules(); }
+  else if (t.dataset.rdel != null) { rDraft.avg.splice(+t.dataset.rdel, 1); renderRules(); }
+});
+$('#rulesCard').addEventListener('change', e => {
+  const t = e.target;
+  if (t.name === 'avgYN') { rDraft.yes = t.value === 'yes'; if (rDraft.yes && !rDraft.avg.length) rDraft.avg.push({ target: '', sources: [], missing: 'empty' }); renderRules(); return; }
+  const k = t.dataset.r; if (k == null) return;
+  const r = rDraft.avg[+k];
+  if (t.dataset.f === 'sources') r.sources = parseSources(t.value); else r[t.dataset.f] = t.value;
+});
+$('#rulesCard').addEventListener('input', e => { const t = e.target; if (t.dataset.f === 'sources') rDraft.avg[+t.dataset.r].sources = parseSources(t.value); });
 $('#langBtn').addEventListener('click', () => setLang(lang === 'ar' ? 'fr' : 'ar'));
 ['#apiKey', '#apiRemember'].forEach(x => $(x).addEventListener('change', apiSave));
 $('#apiKey').addEventListener('input', apiState);
 $('#apiTest').addEventListener('click', apiTest);
-apiInit();
+apiInit(); renderRuleNote();
 $('#manualBtn').addEventListener('click', () => { if (!G.length) resetGrid(); go(2); });
 $('#toS3').addEventListener('click', () => go(3));
 $('#dlBtn').addEventListener('click', download);
