@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiches de cours à partir des modules</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;600&family=Comfortaa:wght@500;700&family=Kalam:wght@400;700&family=Chewy&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6F6F3,#121413);--card:light-dark(#fff,#1B1E1D);--ink:light-dark(#1E1E1B,#ECECE7);--mute:light-dark(#5C5C55,#A6A69E);--line:light-dark(#E2E2DC,#2E3331);--soft:light-dark(#F1F1EC,#242827);--acc:light-dark(#0F6E64,#4CC2B2);--acc-ink:light-dark(#0A4F48,#8FE0D3);--acc-soft:light-dark(#E3F1EE,#16312D);--on-acc:light-dark(#fff,#0B1A18);--bad:light-dark(#FBE0DD,#3B1714);--bad-ink:light-dark(#8A1C12,#F3A59C)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+:lang(ar) body,body:lang(ar){font-family:"Noto Sans Arabic",Inter,system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:14px max(16px,calc((100% - 1376px)/2));background:var(--card);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;border-radius:10px;background:var(--acc);display:grid;place-items:center;flex:none}
+.brand b{display:block;font-size:17px}.brand small{color:var(--mute);font-size:13px}
+.htools{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.htools a{color:var(--acc-ink);font-weight:600;font-size:15px}
+#langBtn{min-height:40px;padding:0 14px;border-radius:999px;font-size:15px}
+main{max-width:1376px;margin:0 auto;padding:18px 16px 48px;display:flex;flex-direction:column;gap:20px}
+h1{font-size:clamp(22px,3vw,30px);line-height:1.1;margin:0}h2{font-size:17px;margin:0}h3{font-size:15px;margin:0}
+p{margin:0}.mute{color:var(--mute);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:14px}
+button,.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid light-dark(#C9C9C0,#3E4441);background:var(--card);color:var(--ink);font:600 15px Inter,"Noto Sans Arabic",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+button.sm{min-height:36px;padding:0 12px;font-size:14px}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.err{padding:12px 14px;border-radius:10px;background:var(--bad);color:var(--bad-ink);font-size:14px}
+.note{padding:12px 14px;border-radius:10px;background:var(--acc-soft);color:var(--acc-ink);font-size:14px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+input[type=text],input[type=date],input[type=number],input[type=password],textarea{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:15px Inter,"Noto Sans Arabic",sans-serif;padding:6px 10px;width:100%}
+textarea{resize:vertical;min-height:64px;line-height:1.4}
+.grid{display:grid;gap:12px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button[aria-current=true]{border-color:var(--acc);background:var(--acc-soft);color:var(--acc-ink)}
+.blk{border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--soft)}
+.blk .card{padding:14px}
+.line{display:grid;grid-template-columns:1fr 1fr 1.3fr auto;gap:8px;align-items:end}
+.actl{display:grid;grid-template-columns:1.2fr 2fr 90px auto;gap:8px;align-items:start}
+.drop{border:2px dashed light-dark(#B9B9B0,#4A504D);border-radius:12px;padding:16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;background:var(--card)}
+.drop.over{background:var(--acc-soft);border-color:var(--acc)}
+.bar{height:8px;border-radius:99px;background:var(--card);overflow:hidden}.bar div{height:100%;background:var(--acc);width:0;transition:width .3s}
+#prevWrap{overflow:auto;background:#d9d9d4;border-radius:12px;padding:16px}
+#prevScale{transform-origin:0 0}
+@media(max-width:720px){.line,.actl{grid-template-columns:1fr 1fr}}
+[hidden]{display:none!important}
+
+/* ---------- fiche (A4 paysage, 1123 × 794 px) ---------- */
+.fs{width:1123px;height:794px;background:#fff;color:#1d1d1d;padding:22px 30px 20px;font-family:Comfortaa,Inter,sans-serif;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
+.fs .lbl{font-family:Chewy,Comfortaa,sans-serif;color:#2bb673;font-size:21px;letter-spacing:.5px;text-shadow:-1px -1px 0 #ff4fa3,1px -1px 0 #ff4fa3,-1px 1px 0 #ff4fa3,1px 1px 0 #ff4fa3;white-space:nowrap}
+.fs .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
+.fs .datep{border:3px solid #ff4fa3;border-radius:22px;padding:4px 36px;font:700 26px Kalam,cursive;text-align:center;min-width:330px}
+.fs .per{justify-self:end}
+.fs .th{display:grid;grid-template-columns:150px 1fr;align-items:start;column-gap:10px}
+.fs .th .tv{font-family:Chewy,Comfortaa,sans-serif;color:#ff4fa3;font-size:20px;line-height:1.25;text-shadow:-1px -1px 0 #2bb673,1px -1px 0 #2bb673,-1px 1px 0 #2bb673,1px 1px 0 #2bb673}
+.fs .blocks{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0}
+.fs .fb{flex:1;display:grid;grid-template-columns:62px 62px 38px 1fr;column-gap:8px;min-height:0;position:relative;padding-top:26px}
+.fs .fb .lh{position:absolute;top:0;left:0;display:flex;gap:6px}
+.fs .fb .lh .lbl{font-size:15px}
+.fs .pillv{border:3px solid #ff4fa3;border-radius:24px;display:flex;flex-direction:column;justify-content:space-around;align-items:center;padding:6px 2px;font:700 14px Kalam,cursive;text-align:center;line-height:1.15}
+.fs .pillv .sl{display:flex;flex-direction:column}
+.fs .tab{background:#2bc07a;border-radius:14px 0 0 14px;display:flex;align-items:center;justify-content:center}
+.fs .tab span{transform:rotate(-90deg);white-space:nowrap;font:700 18px Kalam,cursive;color:#1d1d1d}
+.fs .fa{display:grid;gap:22px;min-height:0;margin-top:-26px}
+.fs .act{display:flex;flex-direction:column;min-height:0}
+.fs .act .at{font:italic 700 17px Kalam,cursive;text-align:center;line-height:1.05;min-height:26px;display:flex;align-items:flex-end;justify-content:center;padding:0 6px 2px}
+.fs .act .ab{flex:1;border:3px solid #ff4fa3;border-radius:24px;position:relative;display:flex;align-items:center;justify-content:center;padding:8px 34px 8px 14px;min-height:0;overflow:hidden}
+.fs .act .ac{text-align:center;white-space:pre-line;font-size:14px;line-height:1.3}
+.fs .timer{position:absolute;right:6px;bottom:6px;width:30px;height:30px;border-radius:50%;border:3px solid #13a4b6;background:conic-gradient(#7fdcea var(--p,0%),#fff 0);display:grid;place-items:center;font:700 11px Inter,sans-serif;color:#13324f}
+.fs .timer b{background:#fff;border-radius:50%;width:18px;height:18px;display:grid;place-items:center;font-size:10px}
+.fs .recre{display:flex;justify-content:center;gap:120px;margin-top:-4px}
+.fs .obs{height:66px;border:3px solid #ff4fa3;border-radius:22px;padding:4px 16px;display:flex;gap:12px;align-items:flex-start}
+.fs .obs .ot{font-size:13px;white-space:pre-line;padding-top:6px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6M9 18h3"/></svg></div>
+    <div><b data-i18n="brand">Fiches de cours</b><small data-i18n="tagline">Préparer les fiches journalières à partir des modules (.pptx)</small></div>
+  </div>
+  <div class="htools"><a href="./" data-i18n="back">← Notes vers Massar</a><button id="langBtn" type="button" lang="ar">العربية</button></div>
+</header>
+
+<main>
+  <details class="card" id="apiCard">
+    <summary style="cursor:pointer;font-weight:700;font-size:17px"><span data-i18n="codeTitle">Mon code d'accès</span> <span class="mute" id="apiState" style="font-weight:500"></span></summary>
+    <p class="mute" data-i18n="codeHelp">Nécessaire pour l'analyse automatique des modules par Claude. Sans code, vous pouvez quand même remplir les fiches à la main.</p>
+    <div class="acts" style="align-items:flex-end">
+      <label class="f" style="flex:1 1 240px"><span data-i18n="codeLabel">Mon code d'accès</span><input id="apiKey" type="password" autocomplete="off" spellcheck="false"></label>
+      <button id="apiTest" data-i18n="checkCode">Vérifier le code</button>
+    </div>
+    <p class="mute" id="apiMsg" aria-live="polite"></p>
+  </details>
+
+  <section class="card">
+    <div class="acts" style="justify-content:space-between">
+      <div><h1 data-i18n="title">Fiches de la semaine</h1>
+      <p class="mute" data-i18n="help">Une fiche par jour. Pour chaque niveau, chargez le module de la séance (.pptx) : les activités, leurs contenus et leurs durées sont remplis automatiquement. Tout reste modifiable.</p></div>
+      <div class="acts"><button class="pri" id="pdfAll" data-i18n="pdfAll">Télécharger toutes les fiches (PDF)</button></div>
+    </div>
+    <div class="tabs" id="dayTabs"></div>
+    <p class="mute" id="pdfMsg" aria-live="polite"></p>
+  </section>
+
+  <section class="card" id="dayCard"></section>
+
+  <section class="card">
+    <div class="acts" style="justify-content:space-between"><h2 data-i18n="preview">Aperçu de la fiche</h2>
+      <div class="acts"><button id="pdfOne" data-i18n="pdfOne">Télécharger cette fiche (PDF)</button></div></div>
+    <div id="prevWrap"><div id="prevScale"><div id="prev"></div></div></div>
+  </section>
+</main>
+
+<script src="lib/jszip.min.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const LS = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
+let lang = LS.get('massar-notes:lang') === 'ar' ? 'ar' : 'fr';
+const tr = (fr, ar) => lang === 'ar' ? ar : fr;
+const AR = { brand: 'جذاذات الدروس', tagline: 'إعداد الجذاذات اليومية انطلاقا من الوحدات (‎.pptx‎)', back: '→ النقط إلى مسار', codeTitle: 'رمز الولوج الخاص بي', codeHelp: 'ضروري لتحليل الوحدات تلقائيا بواسطة Claude. بدون رمز، يمكنك ملء الجذاذات يدويا.', codeLabel: 'رمز الولوج الخاص بي', checkCode: 'التحقق من الرمز', title: 'جذاذات الأسبوع', help: 'جذاذة لكل يوم. لكل مستوى، حمّل وحدة الحصة (‎.pptx‎): تُملأ الأنشطة ومحتوياتها ومدتها تلقائيا. يبقى كل شيء قابلا للتعديل.', pdfAll: 'تحميل كل الجذاذات (PDF)', preview: 'معاينة الجذاذة', pdfOne: 'تحميل هذه الجذاذة (PDF)' };
+function applyStatic() {
+  document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.title = tr('Fiches de cours à partir des modules', 'جذاذات الدروس انطلاقا من الوحدات');
+  for (const el of document.querySelectorAll('[data-i18n]')) { if (el.dataset.fr == null) el.dataset.fr = el.innerHTML; el.innerHTML = lang === 'ar' ? (AR[el.dataset.i18n] ?? el.dataset.fr) : el.dataset.fr; }
+  const b = $('#langBtn'); b.textContent = lang === 'ar' ? 'Français' : 'العربية'; b.lang = lang === 'ar' ? 'fr' : 'ar';
+}
+
+/* ---------- relais (même code d'accès que la page des notes) ---------- */
+const relay = () => String((window.NOTES_CONFIG && NOTES_CONFIG.relayUrl) || '').replace(/\/+$/, '');
+const apiKey = () => ($('#apiKey').value || '').trim();
+const fail = (code, message) => Object.assign(new Error(message), { code });
+const b64 = blob => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = ko; r.readAsDataURL(blob); });
+async function relayFetch(path, opts = {}) {
+  if (!relay()) throw fail('config', tr("le service d'analyse n'est pas encore configuré (fichier config.js)", 'خدمة التحليل غير مهيأة بعد (ملف config.js)'));
+  if (!apiKey()) throw fail('auth', tr("saisissez votre code dans « Mon code d'accès »", 'أدخل رمزك في «رمز الولوج الخاص بي»'));
+  let res;
+  try { res = await fetch(relay() + path, { ...opts, headers: { ...(opts.headers || {}), 'x-access-code': apiKey() } }); }
+  catch { throw fail('net', tr('pas de connexion au service', 'لا يوجد اتصال بالخدمة')); }
+  if (!res.ok) {
+    let m = ''; try { m = (await res.json()).error || ''; } catch {}
+    if (res.status === 401) throw fail('auth', tr("code d'accès invalide", 'رمز الولوج غير صحيح'));
+    if (res.status === 429) throw fail('rate_limited', tr(m || 'limite atteinte', 'تم بلوغ الحد المسموح به لهذا اليوم'));
+    throw fail('api', tr(m || `erreur du service (${res.status})`, `خطأ في الخدمة (${res.status})`));
+  }
+  return res;
+}
+async function askClaude(prompt, image, schema, onTick) {
+  const res = await relayFetch('/read', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prompt, schema, image: await b64(image) }) });
+  const reader = res.body.getReader(), dec = new TextDecoder();
+  let buf = '', out = null; const t0 = Date.now();
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (value) buf += dec.decode(value, { stream: true });
+    let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const ln = buf.slice(0, i); buf = buf.slice(i + 1);
+      if (ln.startsWith('R ')) out = JSON.parse(ln.slice(2));
+      else if (ln.startsWith('E ')) { const e = JSON.parse(ln.slice(2)); throw fail('api', e.error); }
+      else if (onTick) onTick(Math.round((Date.now() - t0) / 1000));
+    }
+    if (done) break;
+  }
+  if (!out) throw fail('api', tr('réponse interrompue, réessayez', 'انقطع الرد، أعد المحاولة'));
+  if (out.stop_reason === 'refusal') throw fail('api', tr('Claude a refusé de traiter ce module', 'رفض Claude معالجة هذه الوحدة'));
+  const a = out.text.indexOf('{'), b = out.text.lastIndexOf('}');
+  if (a < 0) throw fail('api', tr('réponse illisible', 'رد غير مقروء'));
+  return { data: JSON.parse(out.text.slice(a, b + 1)), usage: out.usage || null };
+}
+const nf = (n, o = {}) => new Intl.NumberFormat(lang === 'ar' ? 'ar-MA-u-nu-latn' : 'fr-FR', o).format(n);
+const usd = c => c == null ? '?' : nf(c, { style: 'currency', currency: 'USD', minimumFractionDigits: c < 1 ? 4 : 2, maximumFractionDigits: c < 1 ? 4 : 2 });
+const useTxt = u => u ? tr(`Consommation : ${nf(u.input + u.output)} tokens (entrée ${nf(u.input)} · sortie ${nf(u.output)}) ≈ ${usd(u.cost)}.`, `الاستهلاك: ${nf(u.input + u.output)} توكن (مدخلات ${nf(u.input)} · مخرجات ${nf(u.output)}) ≈ ${usd(u.cost)}.`) : '';
+
+/* ---------- lecture du module .pptx ---------- */
+const NS = { p: 'http://schemas.openxmlformats.org/presentationml/2006/main', a: 'http://schemas.openxmlformats.org/drawingml/2006/main', r: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships' };
+const P = new DOMParser();
+const xml = async (zip, path) => { const f = zip.file(path); return f ? P.parseFromString(await f.async('string'), 'application/xml') : null; };
+const kids = (el, ns, name) => [...el.children].filter(c => c.namespaceURI === ns && c.localName === name);
+const kid = (el, ns, name) => kids(el, ns, name)[0] || null;
+const resolve = (base, t) => { const parts = (base.replace(/[^/]*$/, '') + t).split('/'); const out = []; for (const p of parts) { if (p === '..') out.pop(); else if (p !== '.') out.push(p); } return out.join('/'); };
+function xfrmOf(el) {
+  const sp = kid(el, NS.p, 'spPr') || kid(el, NS.p, 'grpSpPr'); const x = sp && kid(sp, NS.a, 'xfrm'); if (!x) return null;
+  const g = (n, a, b) => { const e = kid(x, NS.a, n); return e ? [+e.getAttribute(a), +e.getAttribute(b)] : null; };
+  return { off: g('off', 'x', 'y'), ext: g('ext', 'cx', 'cy'), chOff: g('chOff', 'x', 'y'), chExt: g('chExt', 'cx', 'cy') };
+}
+// parcourt l'arbre d'une diapositive : textes et images avec leurs positions réelles (groupes compris)
+const phOf = el => { const ph = el.getElementsByTagNameNS(NS.p, 'ph')[0]; return ph ? { idx: ph.getAttribute('idx'), type: ph.getAttribute('type') || (ph.hasAttribute('idx') ? 'body' : '') } : null; };
+// positions des espaces réservés d'une mise en page (et de son masque), par numéro et par type
+async function phBoxes(zip, layoutPath) {
+  const maps = [];
+  for (let path = layoutPath, depth = 0; path && depth < 2; depth++) {
+    const doc = await xml(zip, path); if (!doc) break;
+    const m = { idx: {}, type: {} };
+    for (const el of doc.getElementsByTagNameNS(NS.p, '*')) {
+      if (el.localName !== 'sp' && el.localName !== 'pic') continue;
+      const ph = phOf(el), x = xfrmOf(el);
+      if (!ph || !x || !x.off || !x.ext) continue;
+      const b = { x: x.off[0], y: x.off[1], w: x.ext[0], h: x.ext[1] };
+      if (ph.idx != null) m.idx[ph.idx] ??= b;
+      if (ph.type) m.type[ph.type] ??= b;
+    }
+    maps.push(m);
+    const r = await xml(zip, path.replace(/([^/]+)$/, '_rels/$1.rels'));
+    const next = r && [...r.getElementsByTagName('Relationship')].find(x => /slideMaster$/.test(x.getAttribute('Type')));
+    path = next ? resolve(path, next.getAttribute('Target')) : null;
+  }
+  return ph => { for (const m of maps) { if (ph.idx != null && m.idx[ph.idx]) return m.idx[ph.idx]; if (ph.type && m.type[ph.type]) return m.type[ph.type]; } return null; };
+}
+function walk(tree, rels, slidePath, tf, out, phLook) {
+  for (const el of tree.children) {
+    if (el.namespaceURI !== NS.p) continue;
+    if (el.localName === 'grpSp') {
+      const x = xfrmOf(el);
+      let t2 = tf;
+      if (x && x.off && x.ext && x.chOff && x.chExt && x.chExt[0] && x.chExt[1]) {
+        const sx = x.ext[0] / x.chExt[0], sy = x.ext[1] / x.chExt[1];
+        t2 = (px, py, w, h) => tf(x.off[0] + (px - x.chOff[0]) * sx, x.off[1] + (py - x.chOff[1]) * sy, w * sx, h * sy);
+      }
+      walk(el, rels, slidePath, t2, out, phLook);
+    } else if (el.localName === 'sp' || el.localName === 'pic') {
+      const x = xfrmOf(el);
+      let box = x && x.off && x.ext ? tf(x.off[0], x.off[1], x.ext[0], x.ext[1]) : null;
+      if (!box && phLook) { const ph = phOf(el), b = ph && phLook(ph); if (b) box = { ...b }; } // espace réservé : position héritée de la mise en page
+      if (el.localName === 'sp') {
+        const paras = [...el.getElementsByTagNameNS(NS.a, 'p')].map(p => [...p.getElementsByTagNameNS(NS.a, 't')].map(t => t.textContent).join('').replace(/\s+/g, ' ').trim()).filter(Boolean);
+        if (paras.length) out.push({ kind: 'text', text: paras.join('\n'), box });
+      } else {
+        const bl = el.getElementsByTagNameNS(NS.a, 'blip')[0];
+        const rid = bl && (bl.getAttributeNS(NS.r, 'embed') || bl.getAttribute('r:embed'));
+        if (rid && rels[rid]) out.push({ kind: 'pic', media: resolve(slidePath, rels[rid]), box });
+      }
+    }
+  }
+}
+async function readPptx(file) {
+  const zip = await JSZip.loadAsync(file);
+  const pres = await xml(zip, 'ppt/presentation.xml');
+  const sz = pres.getElementsByTagNameNS(NS.p, 'sldSz')[0];
+  const W = +sz.getAttribute('cx'), H = +sz.getAttribute('cy');
+  const prels = await xml(zip, 'ppt/_rels/presentation.xml.rels');
+  const relMap = Object.fromEntries([...prels.getElementsByTagName('Relationship')].map(r => [r.getAttribute('Id'), r.getAttribute('Target')]));
+  const ids = [...pres.getElementsByTagNameNS(NS.p, 'sldId')].map(s => s.getAttributeNS(NS.r, 'id') || s.getAttribute('r:id'));
+  const slides = [];
+  for (const id of ids) {
+    const path = resolve('ppt/', relMap[id]);
+    const doc = await xml(zip, path); if (!doc) continue;
+    const rdoc = await xml(zip, path.replace(/([^/]+)$/, '_rels/$1.rels'));
+    const rels = rdoc ? Object.fromEntries([...rdoc.getElementsByTagName('Relationship')].map(r => [r.getAttribute('Id'), r.getAttribute('Target')])) : {};
+    const lay = rdoc && [...rdoc.getElementsByTagName('Relationship')].find(r => /slideLayout$/.test(r.getAttribute('Type')));
+    const phLook = lay ? await phBoxes(zip, resolve(path, lay.getAttribute('Target'))) : null;
+    const items = [];
+    const tree = doc.getElementsByTagNameNS(NS.p, 'spTree')[0];
+    if (tree) walk(tree, rels, path, (x, y, w, h) => ({ x, y, w, h }), items, phLook);
+    slides.push({ n: slides.length + 1, items });
+  }
+  return { zip, W, H, slides };
+}
+const pct = (v, t) => Math.round(v / t * 100);
+async function loadImg(zip, path) {
+  const f = zip.file(path); if (!f) return null;
+  try { return await createImageBitmap(await f.async('blob')); } catch { return null; }
+}
+// image unique envoyée à Claude : couverture + page du livret + chronomètres numérotés
+async function composite(pp, timers) {
+  const s1 = pp.slides[0];
+  const big = it => it.box ? it.box.w * it.box.h : 0;
+  const cover = s1 && s1.items.filter(i => i.kind === 'pic').sort((a, b) => big(b) - big(a))[0];
+  const wk = pp.slides.find(s => s.items.some(i => i.kind === 'text' && /contenu de la semaine/i.test(i.text)));
+  const page = wk && wk.items.filter(i => i.kind === 'pic' && i.box).sort((a, b) => a.box.x - b.box.x)[0];
+  const imC = cover && await loadImg(pp.zip, cover.media), imP = page && await loadImg(pp.zip, page.media);
+  const imT = []; for (const t of timers) imT.push(await loadImg(pp.zip, t.media));
+  const cv = document.createElement('canvas'); cv.width = 1500; cv.height = 1150;
+  const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+  g.fillStyle = '#000'; g.font = 'bold 26px sans-serif';
+  const fit = (im, x, y, w, h) => { if (!im) return; const k = Math.min(w / im.width, h / im.height); g.drawImage(im, x, y, im.width * k, im.height * k); };
+  g.fillText('COUVERTURE', 10, 30); fit(imC, 10, 40, 560, 460);
+  g.fillText('PAGE DU LIVRET', 600, 30); fit(imP, 600, 40, 880, 1100);
+  g.fillText('CHRONOMÈTRES', 10, 540);
+  imT.forEach((im, k) => { const x = 10 + (k % 4) * 140, y = 560 + Math.floor(k / 4) * 170; g.fillStyle = '#000'; g.fillText('T' + (k + 1), x, y + 26); fit(im, x, y + 34, 120, 120); });
+  return await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.85));
+}
+const modSchema = { type: 'object', additionalProperties: false, required: ['niveau', 'unite', 'periode', 'semaine', 'seance', 'theme', 'sous_theme', 'activites', 'remarques'], properties: {
+  niveau: { type: ['integer', 'null'] }, unite: { type: 'string' }, periode: { type: 'string' }, semaine: { type: 'string' }, seance: { type: 'string' },
+  theme: { type: 'string' }, sous_theme: { type: 'string' }, remarques: { type: 'string' },
+  activites: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['titre', 'contenu', 'duree_min'], properties: { titre: { type: 'string' }, contenu: { type: 'string' }, duree_min: { type: ['integer', 'null'] } } } } } };
+function modPrompt(name, pp, plans, timers) {
+  const all = pp.slides.map(s => { const t = s.items.filter(i => i.kind === 'text').map(i => i.text.replace(/\n/g, ' / ')).join(' | '); return t ? `D${s.n} : ${t.slice(0, 600)}` : ''; }).filter(Boolean).join('\n').slice(0, 16000); // le relais limite la consigne à 30 000 caractères
+  const plan = plans.map(s => `Diapositive ${s.n} (Plan de la séance) :\n` + s.items.filter(i => i.box && (i.kind === 'text' || timers.some(t => t.media === i.media))).sort((a, b) => a.box.y - b.box.y || a.box.x - b.box.x)
+    .map(i => i.kind === 'text' ? `  texte à x=${pct(i.box.x, pp.W)}%, y=${pct(i.box.y, pp.H)}% : « ${i.text.replace(/\n/g, ' / ')} »` : `  chronomètre T${timers.findIndex(t => t.media === i.media) + 1} à x=${pct(i.box.x, pp.W)}%, y=${pct(i.box.y, pp.H)}%`).join('\n')).join('\n\n');
+  return `Tu prépares la fiche de cours journalière d'un enseignant de français du primaire marocain à partir d'un module officiel (diaporama PowerPoint d'une séance). Nom du fichier : « ${name} » (souvent NE_FR_N<niveau>_..._SEM<semaine>_S<séance>).
+
+L'image jointe contient : la COUVERTURE du module (niveau, unité, semaine, séance), une PAGE DU LIVRET de la semaine (son titre est la question ou le sous-thème de la semaine ; le bandeau latéral indique la période et le thème, ex. « Période 2 - Mon école »), et les CHRONOMÈTRES T1, T2… utilisés dans le plan de la séance (chacun affiche une durée en minutes).
+
+Plan de la séance (textes et chronomètres avec leur position sur la diapositive, en % de la largeur et de la hauteur) :
+${plan || '(aucune diapositive « Plan de la séance » trouvée)'}
+
+Texte de toutes les diapositives (Dn = numéro) :
+${all}
+
+Renvoie :
+- "niveau" : le numéro du niveau (ex. 3), ou null ;
+- "unite", "periode", "semaine", "seance" : tels qu'indiqués (chiffres seulement, ex. "2") ;
+- "theme" : le thème de la période ou de l'unité (ex. « Mon école ») ;
+- "sous_theme" : le titre de la semaine sur la page du livret (ex. « Qu'est-ce qu'il y a dans ta classe ? ») ;
+- "activites" : les activités de la séance dans l'ordre du plan (numérotées 1., 2., 3. dans le plan). Pour chacune :
+  - "titre" : le nom de l'activité sans son numéro (ex. « Présentation du vocabulaire », « Oral – Acte de parole 1 », « Lecture – Graphèmes et mots ») ;
+  - "contenu" : le contenu court à écrire dans la case de la fiche (2 à 5 lignes, retours à la ligne avec \\n) : la liste des mots, l'acte de parole, le point de langue, le graphème… tel qu'il apparaît dans le plan ou dans les diapositives de l'activité. Pas de consignes de classe ni de « Réservé à l'enseignant » ;
+  - "duree_min" : la durée en minutes lue sur le chronomètre placé à la même hauteur que l'activité (ou à côté de son titre) dans le plan ; null si aucun chronomètre ne lui correspond ;
+- "remarques" : en français, ce qui est incertain (sinon chaîne vide).
+N'invente rien qui ne figure pas dans le module.`;
+}
+async function analyzeModule(file, onStep) {
+  onStep(tr('Ouverture du module…', 'فتح الوحدة…'));
+  const pp = await readPptx(file);
+  const plans = pp.slides.filter(s => s.items.some(i => i.kind === 'text' && /plan de la s[ée]ance/i.test(i.text)));
+  const seen = new Map();
+  for (const s of plans) for (const i of s.items) if (i.kind === 'pic' && i.box) {
+    const r = i.box.w / i.box.h;
+    if (r > 0.75 && r < 1.33 && i.box.w < pp.W * 0.15 && !seen.has(i.media)) seen.set(i.media, i);
+  }
+  const timers = [...seen.values()].slice(0, 12);
+  onStep(tr('Préparation de l\'image…', 'تحضير الصورة…'));
+  const img = await composite(pp, timers);
+  onStep(tr('Analyse par Claude…', 'التحليل بواسطة Claude…'));
+  return await askClaude(modPrompt(file.name, pp, plans, timers), img, modSchema, s => onStep(tr(`Analyse par Claude… ${s} s`, `التحليل بواسطة Claude… ${s} ث`)));
+}
+
+/* ---------- données ---------- */
+const KEY = 'massar-fiches:v1';
+const levelName = n => ({ 1: 'CP', 2: 'CE1', 3: 'CE2', 4: 'CM1', 5: 'CM2', 6: '6e' })[n] || '';
+const newBlock = () => ({ niveau: '', ordinal: '', theme: '', sousTheme: '', source: '', slots: [{ de: '8h:00', a: '9h:05', classe: '' }, { de: '9h:10', a: '10h:15', classe: '' }], acts: [{ titre: '', contenu: '', duree: '' }] });
+const newDay = () => ({ date: '', periode: '', semaine: '', jour: '1', recre: '', obs: '', blocks: [newBlock(), newBlock()] });
+let S = (() => { try { const d = JSON.parse(LS.get(KEY) || 'null'); if (d && Array.isArray(d.days) && d.days.length) return d; } catch {} return { days: [newDay()], cur: 0 }; })();
+const save = () => LS.set(KEY, JSON.stringify(S));
+const day = () => S.days[S.cur];
+function frDate(iso) {
+  if (!iso) return '';
+  const [y, m, d] = iso.split('-').map(Number);
+  const s = new Date(y, m - 1, d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+function nextSchoolDay(iso) {
+  if (!iso) return '';
+  const [y, m, d] = iso.split('-').map(Number); const t = new Date(y, m - 1, d);
+  do t.setDate(t.getDate() + 1); while (t.getDay() === 0);
+  return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+}
+
+/* ---------- formulaire ---------- */
+function renderTabs() {
+  $('#dayTabs').innerHTML = S.days.map((d, i) => `<button class="sm" data-day="${i}" aria-current="${i === S.cur}">${tr('Jour', 'اليوم')} ${esc(d.jour || i + 1)}${d.date ? ' · ' + esc(frDate(d.date).split(' ').slice(0, 3).join(' ')) : ''}</button>`).join('') +
+    `<button class="sm" id="addDay">${tr('+ Ajouter un jour', '+ إضافة يوم')}</button>`;
+}
+const fld = (label, path, val, type = 'text', extra = '') => `<label class="f">${label}<input type="${type}" data-p="${path}" value="${esc(val)}" ${extra}></label>`;
+function renderDay() {
+  const d = day();
+  const blk = (b, k) => `<div class="blk">
+    <div class="acts" style="justify-content:space-between"><h3>${tr('Niveau', 'المستوى')} ${k + 1}${b.source ? ` <span class="mute" style="font-weight:400">· ${esc(b.source)}</span>` : ''}</h3>
+      <button class="sm" data-rmblk="${k}">${tr('Retirer ce niveau', 'حذف هذا المستوى')}</button></div>
+    <label class="drop" data-drop="${k}"><span><b>${tr('Charger le module de la séance (.pptx)', 'تحميل وحدة الحصة (‎.pptx‎)')}</b> ${tr('ou le déposer ici', 'أو أفلته هنا')}</span><span class="mute">${tr('Les activités, contenus, durées, thème et sous-thème seront remplis.', 'ستُملأ الأنشطة والمحتويات والمدد والموضوع والموضوع الفرعي.')}</span><input type="file" accept=".pptx" data-mod="${k}" hidden></label>
+    <div data-prog="${k}" hidden><p class="mute" data-progtxt="${k}"></p><div class="bar"><div style="width:30%"></div></div></div>
+    <div class="err" data-err="${k}" hidden></div><div class="note" data-info="${k}" hidden></div>
+    <div class="grid g4">
+      ${fld(tr('Niveau (affiché sur l\'onglet)', 'المستوى (يظهر على الشريط)'), `b.${k}.niveau`, b.niveau, 'text', 'placeholder="CE2"')}
+      ${fld(tr('Niveau dans le thème', 'المستوى في الموضوع'), `b.${k}.ordinal`, b.ordinal, 'text', 'placeholder="3ième"')}
+      ${fld(tr('Thème', 'الموضوع'), `b.${k}.theme`, b.theme)}
+      ${fld(tr('Sous-thème', 'الموضوع الفرعي'), `b.${k}.sousTheme`, b.sousTheme)}
+    </div>
+    <div class="card"><h3>${tr('Horaire et classes', 'التوقيت والأقسام')}</h3>
+      ${b.slots.map((s, j) => `<div class="line">${fld(tr('De', 'من'), `s.${k}.${j}.de`, s.de, 'text', 'placeholder="8h:00"')}${fld(tr('À', 'إلى'), `s.${k}.${j}.a`, s.a, 'text', 'placeholder="9h:05"')}${fld(tr('Classe', 'القسم'), `s.${k}.${j}.classe`, s.classe, 'text', 'placeholder="CE2/A"')}<button class="sm" data-rmslot="${k}.${j}" aria-label="${tr('Retirer', 'حذف')}">✕</button></div>`).join('')}
+      <div><button class="sm" data-addslot="${k}">${tr('+ Ajouter un horaire', '+ إضافة توقيت')}</button></div></div>
+    <div class="card"><h3>${tr('Activités', 'الأنشطة')}</h3>
+      ${b.acts.map((a, j) => `<div class="actl"><label class="f">${tr('Titre', 'العنوان')}<input type="text" data-p="a.${k}.${j}.titre" value="${esc(a.titre)}"></label><label class="f">${tr('Contenu', 'المحتوى')}<textarea data-p="a.${k}.${j}.contenu" rows="3">${esc(a.contenu)}</textarea></label>${fld(tr('Durée (min)', 'المدة (دقيقة)'), `a.${k}.${j}.duree`, a.duree, 'number', 'min="0" max="120"')}<button class="sm" data-rmact="${k}.${j}" aria-label="${tr('Retirer', 'حذف')}" style="margin-top:22px">✕</button></div>`).join('')}
+      <div><button class="sm" data-addact="${k}" ${b.acts.length >= 4 ? 'disabled' : ''}>${tr('+ Ajouter une activité', '+ إضافة نشاط')}</button></div></div>
+  </div>`;
+  $('#dayCard').innerHTML = `<div class="acts" style="justify-content:space-between"><h2>${tr('Fiche du jour', 'جذاذة اليوم')} ${esc(d.jour || S.cur + 1)}</h2>
+      <div class="acts"><button class="sm" id="dupDay">${tr('Créer le jour suivant', 'إنشاء اليوم الموالي')}</button><button class="sm" id="rmDay" ${S.days.length < 2 ? 'disabled' : ''}>${tr('Supprimer ce jour', 'حذف هذا اليوم')}</button></div></div>
+    <div class="grid g4">
+      ${fld(tr('Date', 'التاريخ'), 'date', d.date, 'date')}
+      ${fld(tr('Période', 'الفترة'), 'periode', d.periode, 'text', 'placeholder="2"')}
+      ${fld(tr('Semaine', 'الأسبوع'), 'semaine', d.semaine, 'text', 'placeholder="1"')}
+      ${fld(tr('Jour (J)', 'اليوم (J)'), 'jour', d.jour, 'text', 'placeholder="1"')}
+      ${fld(tr('Ligne entre les niveaux (ex. Récréation 10min)', 'سطر بين المستويات (مثال: Récréation 10min)'), 'recre', d.recre, 'text', 'placeholder="Récréation 10min"')}
+    </div>
+    <label class="f">${tr('Observations (facultatif)', 'ملاحظات (اختياري)')}<textarea data-p="obs" rows="2">${esc(d.obs)}</textarea></label>
+    ${d.blocks.map(blk).join('')}
+    <div><button id="addBlk" ${d.blocks.length >= 3 ? 'disabled' : ''}>${tr('+ Ajouter un niveau', '+ إضافة مستوى')}</button></div>`;
+}
+function setPath(p, v) {
+  const d = day(), q = p.split('.');
+  if (q[0] === 'b') d.blocks[+q[1]][q[2]] = v;
+  else if (q[0] === 's') d.blocks[+q[1]].slots[+q[2]][q[3]] = v;
+  else if (q[0] === 'a') d.blocks[+q[1]].acts[+q[2]][q[3]] = v;
+  else d[p] = v;
+}
+
+/* ---------- fiche ---------- */
+function sheetHTML(d) {
+  const bl = d.blocks.filter(b => b.niveau || b.acts.some(a => a.titre || a.contenu));
+  const lv = b => b.ordinal ? b.ordinal + ' ' : '';
+  const themes = bl.filter(b => b.theme).map(b => `${lv(b)}: ${esc(b.theme)}`).join(' / ');
+  const subs = bl.filter(b => b.sousTheme).map(b => `${lv(b)}: ${esc(b.sousTheme)}`).join('<br>');
+  const timer = m => { const n = parseInt(m, 10); return n > 0 ? `<div class="timer" style="--p:${Math.min(100, n / 60 * 100)}%"><b>${n}</b></div>` : ''; };
+  const block = b => { const acts = b.acts.length ? b.acts : [{ titre: '', contenu: '', duree: '' }]; const n = acts.length;
+    return `<div class="fb"><div class="lh"><span class="lbl">HORAIRE</span><span class="lbl" style="margin-left:8px">NIVEAU</span></div>
+      <div class="pillv">${b.slots.map(s => `<div class="sl"><span>${esc(s.de)}</span><span>${esc(s.a)}</span></div>`).join('')}</div>
+      <div class="pillv">${b.slots.map(s => `<div class="sl"><span>${esc(s.classe)}</span></div>`).join('')}</div>
+      <div class="tab"><span>${esc(b.niveau)}</span></div>
+      <div class="fa" style="grid-template-columns:repeat(${n},1fr)">${acts.map(a => `<div class="act"><div class="at">${esc(a.titre)}</div><div class="ab"><div class="ac">${esc(a.contenu)}</div>${timer(a.duree)}</div></div>`).join('')}</div></div>`; };
+  const blocks = bl.map(block);
+  const recre = d.recre ? `<div class="recre"><span class="lbl">${esc(d.recre.replace(/\s*\d+\s*min.*$/i, ''))}</span><span class="lbl">${esc((d.recre.match(/\d+\s*min\S*/i) || [''])[0])}</span></div>` : '';
+  return `<div class="fs">
+    <div class="top"><span class="lbl">Date:</span><div class="datep">${esc(frDate(d.date)) || '&nbsp;'}</div><span class="lbl per">période: ${esc(d.periode)}&nbsp; Sem:${esc(d.semaine)}&nbsp;&nbsp; J: ${esc(d.jour)}</span></div>
+    <div class="th"><span class="lbl">Thème:</span><span class="tv">${themes}</span></div>
+    <div class="th"><span class="lbl">sous thème:</span><span class="tv">${subs}</span></div>
+    <div class="blocks">${blocks.length > 1 ? blocks[0] + recre + blocks.slice(1).join('') : blocks.join('') + recre}</div>
+    <div class="obs"><span class="lbl">Observations:</span><div class="ot">${esc(d.obs)}</div></div>
+  </div>`;
+}
+// réduit la taille du texte des cases trop pleines
+function fitText(root) {
+  for (const ac of root.querySelectorAll('.ac')) { let fs = 14; ac.style.fontSize = fs + 'px'; const box = ac.parentElement; while (fs > 8 && ac.scrollHeight > box.clientHeight - 12) { fs -= 0.5; ac.style.fontSize = fs + 'px'; } }
+  for (const tv of root.querySelectorAll('.tv')) { let fs = 20; tv.style.fontSize = fs + 'px'; while (fs > 11 && tv.scrollHeight > 54) { fs -= 1; tv.style.fontSize = fs + 'px'; } }
+}
+function renderPreview() {
+  $('#prev').innerHTML = sheetHTML(day());
+  fitText($('#prev'));
+  const w = $('#prevWrap').clientWidth - 32, k = Math.min(1, w / 1123);
+  $('#prevScale').style.transform = `scale(${k})`; $('#prevScale').style.height = 794 * k + 'px'; $('#prevScale').style.width = 1123 * k + 'px';
+}
+let tPrev = 0; const prevSoon = () => { clearTimeout(tPrev); tPrev = setTimeout(renderPreview, 150); };
+const loadScript = src => new Promise((ok, ko) => { const x = document.createElement('script'); x.src = src; x.onload = ok; x.onerror = () => ko(new Error('chargement impossible : ' + src)); document.head.appendChild(x); });
+async function makePdf(days) {
+  if (!window.html2canvas) await loadScript('lib/html2canvas.min.js');
+  if (!window.jspdf) await loadScript('lib/jspdf.umd.min.js');
+  try { await Promise.all(['700 26px Kalam', '21px Chewy', '14px Comfortaa', 'italic 700 17px Kalam'].map(f => document.fonts.load(f))); await document.fonts.ready; } catch {}
+  const pdf = new jspdf.jsPDF({ orientation: 'l', unit: 'mm', format: 'a4' });
+  const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-20000px;top:0'; document.body.appendChild(host);
+  try {
+    for (let i = 0; i < days.length; i++) {
+      host.innerHTML = sheetHTML(days[i]); fitText(host);
+      const cv = await html2canvas(host.firstElementChild, { scale: 2, backgroundColor: '#ffffff' });
+      if (i) pdf.addPage('a4', 'l');
+      pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 297, 210);
+    }
+  } finally { host.remove(); }
+  return pdf.output('blob');
+}
+async function downloadPdf(days, name) {
+  const m = $('#pdfMsg'); m.textContent = tr('Création du PDF…', 'جارٍ إنشاء ملف PDF…');
+  try {
+    const blob = await makePdf(days); window._lastPdf = blob;
+    const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+    m.textContent = tr(`« ${name} » enregistré (${days.length} page(s), A4 paysage).`, `تم حفظ «${name}» (${days.length} صفحة، A4 أفقي).`);
+  } catch (e) { m.textContent = tr('Échec : ', 'تعذر: ') + (e.message || e); }
+}
+const fileName = d => `Fiche_${(d.date || 'jour' + (d.jour || '')).replace(/[^\w-]+/g, '_')}.pdf`;
+
+/* ---------- module → niveau ---------- */
+async function onModule(k, file) {
+  if (!file) return;
+  const q = s => document.querySelector(`[data-${s}="${k}"]`);
+  q('err').hidden = true; q('info').hidden = true; q('prog').hidden = false;
+  try {
+    if (!/\.pptx$/i.test(file.name)) throw fail('bad', tr('choisissez un fichier PowerPoint (.pptx)', 'اختر ملف PowerPoint (‎.pptx‎)'));
+    const { data, usage } = await analyzeModule(file, t => { const e = q('progtxt'); if (e) e.textContent = t; });
+    const d = day(), b = d.blocks[k];
+    b.source = file.name;
+    if (data.niveau) { b.ordinal = b.ordinal || `${data.niveau}ième`; b.niveau = b.niveau || levelName(data.niveau); }
+    b.theme = data.theme || b.theme; b.sousTheme = data.sous_theme || b.sousTheme;
+    b.acts = (data.activites || []).slice(0, 4).map(a => ({ titre: a.titre || '', contenu: a.contenu || '', duree: a.duree_min == null ? '' : String(a.duree_min) }));
+    if (!b.acts.length) b.acts = [{ titre: '', contenu: '', duree: '' }];
+    if (!d.periode && data.periode) d.periode = data.periode;
+    if (!d.semaine && data.semaine) d.semaine = data.semaine;
+    if (data.seance && (!d.jour || d.jour === '1')) d.jour = data.seance;
+    save(); renderTabs(); renderDay(); renderPreview();
+    const info = document.querySelector(`[data-info="${k}"]`);
+    info.textContent = tr('Module analysé : vérifiez et complétez les champs. ', 'تم تحليل الوحدة: راجع الحقول وأكملها. ') + (data.remarques ? data.remarques + ' ' : '') + useTxt(usage);
+    info.hidden = false;
+  } catch (e) {
+    const el = q('err'); if (el) { el.textContent = tr('Analyse impossible : ', 'تعذر التحليل: ') + (e.message || e) + (e.code === 'config' || e.code === 'auth' ? '' : tr('. Vous pouvez remplir la fiche à la main.', '. يمكنك ملء الجذاذة يدويا.')); el.hidden = false; }
+  } finally { const p = q('prog'); if (p) p.hidden = true; }
+}
+
+/* ---------- événements ---------- */
+function rerender() { save(); renderTabs(); renderDay(); renderPreview(); }
+$('#dayCard').addEventListener('input', e => { const p = e.target.dataset.p ?? (e.target.matches('input[data-p],textarea[data-p]') ? e.target.dataset.p : null); if (p == null) return; setPath(p, e.target.value); save(); prevSoon(); if (p === 'date' || p === 'jour') renderTabs(); });
+$('#dayCard').addEventListener('change', e => { const k = e.target.dataset.mod; if (k != null) { onModule(+k, e.target.files[0]); e.target.value = ''; } });
+$('#dayCard').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  const d = day(), ds = t.dataset;
+  if (t.id === 'addBlk') d.blocks.push(newBlock());
+  else if (ds.rmblk != null) { if (!confirm(tr('Retirer ce niveau de la fiche ?', 'حذف هذا المستوى من الجذاذة؟'))) return; d.blocks.splice(+ds.rmblk, 1); }
+  else if (ds.addslot != null) d.blocks[+ds.addslot].slots.push({ de: '', a: '', classe: '' });
+  else if (ds.rmslot != null) { const [k, j] = ds.rmslot.split('.').map(Number); d.blocks[k].slots.splice(j, 1); }
+  else if (ds.addact != null) d.blocks[+ds.addact].acts.push({ titre: '', contenu: '', duree: '' });
+  else if (ds.rmact != null) { const [k, j] = ds.rmact.split('.').map(Number); d.blocks[k].acts.splice(j, 1); }
+  else if (t.id === 'dupDay') {
+    const n = JSON.parse(JSON.stringify(d));
+    n.date = nextSchoolDay(d.date); n.jour = String((parseInt(d.jour, 10) || S.cur + 1) + 1); n.obs = '';
+    for (const b of n.blocks) { b.source = ''; b.acts = [{ titre: '', contenu: '', duree: '' }]; }
+    S.days.splice(S.cur + 1, 0, n); S.cur++;
+  } else if (t.id === 'rmDay') { if (!confirm(tr('Supprimer la fiche de ce jour ?', 'حذف جذاذة هذا اليوم؟'))) return; S.days.splice(S.cur, 1); S.cur = Math.max(0, S.cur - 1); }
+  else return;
+  rerender();
+});
+for (const ev of ['dragover', 'dragenter']) $('#dayCard').addEventListener(ev, e => { const z = e.target.closest('[data-drop]'); if (z) { e.preventDefault(); z.classList.add('over'); } });
+for (const ev of ['dragleave', 'drop']) $('#dayCard').addEventListener(ev, e => { const z = e.target.closest('[data-drop]'); if (z) z.classList.remove('over'); });
+$('#dayCard').addEventListener('drop', e => { const z = e.target.closest('[data-drop]'); if (!z) return; e.preventDefault(); onModule(+z.dataset.drop, e.dataTransfer.files[0]); });
+$('#dayTabs').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.id === 'addDay') { S.days.push(newDay()); S.cur = S.days.length - 1; }
+  else if (t.dataset.day != null) S.cur = +t.dataset.day;
+  rerender();
+});
+$('#pdfOne').addEventListener('click', () => downloadPdf([day()], fileName(day())));
+$('#pdfAll').addEventListener('click', () => downloadPdf(S.days, `Fiches_semaine${(S.days[0].semaine || '').replace(/\W+/g, '')}.pdf`));
+$('#langBtn').addEventListener('click', () => { lang = lang === 'ar' ? 'fr' : 'ar'; LS.set('massar-notes:lang', lang); applyStatic(); apiState(); rerender(); });
+function apiState() { $('#apiState').textContent = apiKey() ? tr('· code renseigné', '· تم إدخال الرمز') : tr('· aucun code', '· لا يوجد رمز'); }
+$('#apiKey').addEventListener('input', () => { apiState(); if (LS.get('massar-notes:remember') !== '0') LS.set('massar-notes:code', apiKey() || null); });
+$('#apiTest').addEventListener('click', async () => {
+  const m = $('#apiMsg'); m.textContent = tr('Vérification…', 'جارٍ التحقق…');
+  try { const j = await (await relayFetch('/check')).json(); m.textContent = tr('Code valide.', 'الرمز صحيح.') + (j.remaining != null ? tr(` Analyses restantes aujourd'hui : ${j.remaining} sur ${j.limit}.`, ` المتبقي اليوم: ${j.remaining} من ${j.limit}.`) : ''); }
+  catch (e) { m.textContent = tr('Échec : ', 'تعذر: ') + e.message + '.'; }
+});
+window.addEventListener('resize', () => renderPreview());
+
+applyStatic();
+$('#apiKey').value = LS.get('massar-notes:code') || ''; apiState(); if (!apiKey()) $('#apiCard').open = true;
+renderTabs(); renderDay(); renderPreview();
+if (document.fonts) document.fonts.ready.then(renderPreview);
+}
+</script>
+</body>
+</html>

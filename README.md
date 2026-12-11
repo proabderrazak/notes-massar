@@ -23,6 +23,18 @@ Le fichier exporté garde intactes la protection, les lignes masquées et les co
 
 Sans code d'accès ou sans Internet, la fiche PDF, la saisie manuelle et l'export Excel fonctionnent quand même.
 
+## Fiches de cours (page « Fiches de cours »)
+
+**https://proabderrazak.github.io/notes-massar/fiches.html**
+
+Prépare les fiches journalières (A4 paysage, une page par jour) à partir des modules officiels de français (.pptx, une séance par fichier) :
+1. Pour chaque jour, saisissez la **date**, la période, la semaine et le jour (J).
+2. Pour chaque niveau de la fiche, renseignez les **horaires**, les **classes** et le **niveau**, puis chargez le **module de la séance**. Claude remplit le thème, le sous-thème, les activités, leurs contenus et leurs durées (lues sur les chronomètres du plan de la séance).
+3. Tout reste modifiable. « Créer le jour suivant » recopie les horaires, les classes et les thèmes en avançant la date.
+4. Téléchargez une fiche ou toute la semaine en PDF.
+
+L'analyse d'un module compte comme une photo dans la limite quotidienne du code d'accès. Les fiches sont enregistrées dans le navigateur.
+
 ## Pour le responsable
 
 La lecture des photos passe par un petit relais (Cloudflare Worker) qui garde la clé API Anthropic. Les enseignants n'ont besoin que d'un code d'accès. Mise en place : **[DEPLOIEMENT.md](DEPLOIEMENT.md)**.
