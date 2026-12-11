@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carte mentale à partir des modules</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;600&family=Cairo:wght@700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6F6F3,#121413);--card:light-dark(#fff,#1B1E1D);--ink:light-dark(#1E1E1B,#ECECE7);--mute:light-dark(#5C5C55,#A6A69E);--line:light-dark(#E2E2DC,#2E3331);--soft:light-dark(#F1F1EC,#242827);--acc:light-dark(#0F6E64,#4CC2B2);--acc-ink:light-dark(#0A4F48,#8FE0D3);--acc-soft:light-dark(#E3F1EE,#16312D);--on-acc:light-dark(#fff,#0B1A18);--bad:light-dark(#FBE0DD,#3B1714);--bad-ink:light-dark(#8A1C12,#F3A59C)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+:lang(ar) body,body:lang(ar){font-family:"Noto Sans Arabic",Inter,system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:14px max(16px,calc((100% - 1376px)/2));background:var(--card);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;border-radius:10px;background:var(--acc);display:grid;place-items:center;flex:none}
+.brand b{display:block;font-size:17px}.brand small{color:var(--mute);font-size:13px}
+.htools{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.htools a{color:var(--acc-ink);font-weight:600;font-size:15px}
+#langBtn{min-height:40px;padding:0 14px;border-radius:999px;font-size:15px}
+main{max-width:1376px;margin:0 auto;padding:18px 16px 48px;display:flex;flex-direction:column;gap:20px}
+h1{font-size:clamp(22px,3vw,30px);line-height:1.1;margin:0}h2{font-size:17px;margin:0}h3{font-size:15px;margin:0}
+p{margin:0}.mute{color:var(--mute);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:14px}
+button,.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid light-dark(#C9C9C0,#3E4441);background:var(--card);color:var(--ink);font:600 15px Inter,"Noto Sans Arabic",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+button.sm{min-height:36px;padding:0 12px;font-size:14px}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.err{padding:12px 14px;border-radius:10px;background:var(--bad);color:var(--bad-ink);font-size:14px}
+.note{padding:12px 14px;border-radius:10px;background:var(--acc-soft);color:var(--acc-ink);font-size:14px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+input[type=text],input[type=date],input[type=number],input[type=password],textarea{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:15px Inter,"Noto Sans Arabic",sans-serif;padding:6px 10px;width:100%}
+textarea{resize:vertical;min-height:64px;line-height:1.4}
+.grid{display:grid;gap:12px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button[aria-current=true]{border-color:var(--acc);background:var(--acc-soft);color:var(--acc-ink)}
+.blk{border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--soft)}
+.blk .card{padding:14px}
+.line{display:grid;grid-template-columns:1fr 1fr 1.3fr auto;gap:8px;align-items:end}
+.actl{display:grid;grid-template-columns:1.2fr 2fr 90px auto;gap:8px;align-items:start}
+.drop{border:2px dashed light-dark(#B9B9B0,#4A504D);border-radius:12px;padding:16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;background:var(--card)}
+.drop.over{background:var(--acc-soft);border-color:var(--acc)}
+.bar{height:8px;border-radius:99px;background:var(--card);overflow:hidden}.bar div{height:100%;background:var(--acc);width:0;transition:width .3s}
+#prevWrap{overflow:auto;background:#d9d9d4;border-radius:12px;padding:16px}
+#prevScale{transform-origin:0 0}
+@media(max-width:720px){.line,.actl{grid-template-columns:1fr 1fr}}
+[hidden]{display:none!important}
+.secl{display:grid;grid-template-columns:1fr 110px auto;gap:8px;align-items:end}
+@media(max-width:720px){.secl{grid-template-columns:1fr 1fr}}
+
+/* ---------- carte mentale (A4 portrait, 794 × 1123 px) — reprend le modèle de l'enseignant ---------- */
+.mm{--t:#3f8790;--td:#1f5560;--tl:#e3f0f1;--fs:15px;width:794px;height:1123px;background:#fff;color:#111;position:relative;overflow:hidden;font-family:Cairo,"Noto Sans Arabic",sans-serif;font-weight:800;direction:rtl;text-align:right}
+.mm .in{position:absolute;inset:0;padding:12px 24px 10px;display:flex;flex-direction:column}
+.mm .top{position:relative;height:112px;flex:none}
+.mm .hex{position:absolute;right:0;top:0;width:116px;height:108px;z-index:2}
+.mm .hex svg{position:absolute;left:0;top:0}
+.mm .hex .ht{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14.5px;line-height:1.25;color:var(--td);direction:rtl}
+.mm .date{position:absolute;left:30px;top:2px;font-size:20px;white-space:nowrap}
+.mm .bar{position:absolute;left:0;right:74px;top:50px;height:46px;background:var(--td);border-radius:12px;color:#fff;font-size:25px;display:flex;align-items:center;justify-content:center;padding-right:40px;white-space:nowrap}
+.mm .secs{display:flex;flex-direction:column;flex:none}
+.mm .sec{position:relative;margin-top:calc(var(--fs) * 1.25)}
+.mm .box{border:3px solid var(--t);border-radius:22px;padding:calc(var(--fs) * 1.3) 18px calc(var(--fs) * .35);font-size:var(--fs);line-height:1.38;background:#fff}
+.mm .ttw{position:absolute;left:0;right:0;top:calc(var(--fs) * -1.25);display:flex;justify-content:center;z-index:1}
+.mm .tt{position:relative;padding:0 calc(var(--fs) * 2);font-size:calc(var(--fs) * 1.4);line-height:calc(var(--fs) * 2.35);height:calc(var(--fs) * 2.4);white-space:nowrap;display:flex;align-items:center;gap:8px}
+.mm .tt svg.rb{position:absolute;left:0;top:0}
+.mm .tt span,.mm .tt svg.tri{position:relative}
+.mm .dur{position:absolute;left:14px;top:calc(var(--fs) * -1.6);width:calc(var(--fs) * 3.2);height:calc(var(--fs) * 3.2);border-radius:50%;background:var(--td);color:#fff;font-size:calc(var(--fs) * 1.15);display:flex;align-items:center;justify-content:center;z-index:2;white-space:nowrap}
+.mm .li{position:relative;padding-right:16px}
+.mm .li .b{position:absolute;right:1px;top:calc(var(--fs) * .55);width:calc(var(--fs) * .4);height:calc(var(--fs) * .4);border-radius:50%;background:#111}
+.mm .sub{position:relative;padding-right:30px}
+.mm .sub .b{position:absolute;right:16px;top:0}
+.mm .arr{height:calc(var(--fs) * 1.2);position:relative;flex:none;z-index:3;display:flex;justify-content:center;align-items:flex-start}
+.mm .arr svg{flex:none;margin-top:-2px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="5" rx="1.5"/><rect x="8" y="10" width="8" height="5" rx="1.5"/><rect x="8" y="18" width="8" height="4" rx="1.5"/><path d="M12 7v3M12 15v3"/></svg></div>
+    <div><b data-i18n="brand">Carte mentale (arabe)</b><small data-i18n="tagline">Transformer le module d'une séance (.pptx) en خطاطة ذهنية</small></div>
+  </div>
+  <div class="htools"><a href="fiches.html" data-i18n="fiches">← Fiches de cours</a><a href="./" data-i18n="back">Notes vers Massar</a><button id="langBtn" type="button" lang="ar">العربية</button></div>
+</header>
+
+<main>
+  <details class="card" id="apiCard">
+    <summary style="cursor:pointer;font-weight:700;font-size:17px"><span data-i18n="codeTitle">Mon code d'accès</span> <span class="mute" id="apiState" style="font-weight:500"></span></summary>
+    <p class="mute" data-i18n="codeHelp">Nécessaire pour l'analyse automatique des modules par Claude. Sans code, vous pouvez quand même remplir la carte à la main.</p>
+    <div class="acts" style="align-items:flex-end">
+      <label class="f" style="flex:1 1 240px"><span data-i18n="codeLabel">Mon code d'accès</span><input id="apiKey" type="password" autocomplete="off" spellcheck="false"></label>
+      <button id="apiTest" data-i18n="checkCode">Vérifier le code</button>
+    </div>
+    <p class="mute" id="apiMsg" aria-live="polite"></p>
+  </details>
+
+  <section class="card">
+    <div><h1 data-i18n="title">Carte mentale de la séance</h1>
+    <p class="mute" data-i18n="help">Chargez le module de la séance : Claude le résume en rubriques (ouverture, activités avec leur durée, clôture), sur une page A4 comme votre modèle. Tout reste modifiable avant l'export.</p></div>
+    <div id="form" style="display:flex;flex-direction:column;gap:14px"></div>
+  </section>
+
+  <section class="card">
+    <div class="acts" style="justify-content:space-between"><h2 data-i18n="preview">Aperçu de la carte</h2>
+      <div class="acts"><button class="pri" id="pdfOne" data-i18n="pdfOne">Télécharger la carte (PDF)</button></div></div>
+    <p class="mute" id="pdfMsg" aria-live="polite"></p>
+    <div id="prevWrap"><div id="prevScale"><div id="prev"></div></div></div>
+  </section>
+</main>
+
+<script src="lib/jszip.min.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const LS = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
+let lang = LS.get('massar-notes:lang') === 'ar' ? 'ar' : 'fr';
+const tr = (fr, ar) => lang === 'ar' ? ar : fr;
+const AR = { brand: 'الخطاطة الذهنية', tagline: 'تحويل وحدة الحصة (‎.pptx‎) إلى خطاطة ذهنية', fiches: '→ جذاذات الدروس', back: 'النقط إلى مسار', codeTitle: 'رمز الولوج الخاص بي', codeHelp: 'ضروري لتحليل الوحدات تلقائيا بواسطة Claude. بدون رمز، يمكنك ملء الخطاطة يدويا.', codeLabel: 'رمز الولوج الخاص بي', checkCode: 'التحقق من الرمز', title: 'الخطاطة الذهنية للحصة', help: 'حمّل وحدة الحصة: يلخصها Claude في محاور (الافتتاح، الأنشطة ومدتها، الاختتام) على صفحة A4 مثل نموذجك. يبقى كل شيء قابلا للتعديل قبل التصدير.', preview: 'معاينة الخطاطة', pdfOne: 'تحميل الخطاطة (PDF)' };
+function applyStatic() {
+  document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.title = tr('Carte mentale à partir des modules', 'الخطاطة الذهنية انطلاقا من الوحدات');
+  for (const el of document.querySelectorAll('[data-i18n]')) { if (el.dataset.fr == null) el.dataset.fr = el.innerHTML; el.innerHTML = lang === 'ar' ? (AR[el.dataset.i18n] ?? el.dataset.fr) : el.dataset.fr; }
+  const b = $('#langBtn'); b.textContent = lang === 'ar' ? 'Français' : 'العربية'; b.lang = lang === 'ar' ? 'fr' : 'ar';
+}
+
+/* ---------- relais (même code d'accès que la page des notes) ---------- */
+const relay = () => String((window.NOTES_CONFIG && NOTES_CONFIG.relayUrl) || '').replace(/\/+$/, '');
+const apiKey = () => ($('#apiKey').value || '').trim();
+const fail = (code, message) => Object.assign(new Error(message), { code });
+const b64 = blob => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = ko; r.readAsDataURL(blob); });
+async function relayFetch(path, opts = {}) {
+  if (!relay()) throw fail('config', tr("le service d'analyse n'est pas encore configuré (fichier config.js)", 'خدمة التحليل غير مهيأة بعد (ملف config.js)'));
+  if (!apiKey()) throw fail('auth', tr("saisissez votre code dans « Mon code d'accès »", 'أدخل رمزك في «رمز الولوج الخاص بي»'));
+  let res;
+  try { res = await fetch(relay() + path, { ...opts, headers: { ...(opts.headers || {}), 'x-access-code': apiKey() } }); }
+  catch { throw fail('net', tr('pas de connexion au service', 'لا يوجد اتصال بالخدمة')); }
+  if (!res.ok) {
+    let m = ''; try { m = (await res.json()).error || ''; } catch {}
+    if (res.status === 401) throw fail('auth', tr("code d'accès invalide", 'رمز الولوج غير صحيح'));
+    if (res.status === 429) throw fail('rate_limited', tr(m || 'limite atteinte', 'تم بلوغ الحد المسموح به لهذا اليوم'));
+    throw fail('api', tr(m || `erreur du service (${res.status})`, `خطأ في الخدمة (${res.status})`));
+  }
+  return res;
+}
+async function askClaude(prompt, image, schema, onTick) {
+  const res = await relayFetch('/read', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prompt, schema, image: await b64(image) }) });
+  const reader = res.body.getReader(), dec = new TextDecoder();
+  let buf = '', out = null; const t0 = Date.now();
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (value) buf += dec.decode(value, { stream: true });
+    let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const ln = buf.slice(0, i); buf = buf.slice(i + 1);
+      if (ln.startsWith('R ')) out = JSON.parse(ln.slice(2));
+      else if (ln.startsWith('E ')) { const e = JSON.parse(ln.slice(2)); throw fail('api', e.error); }
+      else if (onTick) onTick(Math.round((Date.now() - t0) / 1000));
+    }
+    if (done) break;
+  }
+  if (!out) throw fail('api', tr('réponse interrompue, réessayez', 'انقطع الرد، أعد المحاولة'));
+  if (out.stop_reason === 'refusal') throw fail('api', tr('Claude a refusé de traiter ce module', 'رفض Claude معالجة هذه الوحدة'));
+  const a = out.text.indexOf('{'), b = out.text.lastIndexOf('}');
+  if (a < 0) throw fail('api', tr('réponse illisible', 'رد غير مقروء'));
+  return { data: JSON.parse(out.text.slice(a, b + 1)), usage: out.usage || null };
+}
+const nf = (n, o = {}) => new Intl.NumberFormat(lang === 'ar' ? 'ar-MA-u-nu-latn' : 'fr-FR', o).format(n);
+const usd = c => c == null ? '?' : nf(c, { style: 'currency', currency: 'USD', minimumFractionDigits: c < 1 ? 4 : 2, maximumFractionDigits: c < 1 ? 4 : 2 });
+const useTxt = u => u ? tr(`Consommation : ${nf(u.input + u.output)} tokens (entrée ${nf(u.input)} · sortie ${nf(u.output)}) ≈ ${usd(u.cost)}.`, `الاستهلاك: ${nf(u.input + u.output)} توكن (مدخلات ${nf(u.input)} · مخرجات ${nf(u.output)}) ≈ ${usd(u.cost)}.`) : '';
+
+/* ---------- lecture du module .pptx ---------- */
+const NS = { p: 'http://schemas.openxmlformats.org/presentationml/2006/main', a: 'http://schemas.openxmlformats.org/drawingml/2006/main', r: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships' };
+const P = new DOMParser();
+const xml = async (zip, path) => { const f = zip.file(path); return f ? P.parseFromString(await f.async('string'), 'application/xml') : null; };
+const kids = (el, ns, name) => [...el.children].filter(c => c.namespaceURI === ns && c.localName === name);
+const kid = (el, ns, name) => kids(el, ns, name)[0] || null;
+const resolve = (base, t) => { const parts = (base.replace(/[^/]*$/, '') + t).split('/'); const out = []; for (const p of parts) { if (p === '..') out.pop(); else if (p !== '.') out.push(p); } return out.join('/'); };
+function xfrmOf(el) {
+  const sp = kid(el, NS.p, 'spPr') || kid(el, NS.p, 'grpSpPr'); const x = sp && kid(sp, NS.a, 'xfrm'); if (!x) return null;
+  const g = (n, a, b) => { const e = kid(x, NS.a, n); return e ? [+e.getAttribute(a), +e.getAttribute(b)] : null; };
+  return { off: g('off', 'x', 'y'), ext: g('ext', 'cx', 'cy'), chOff: g('chOff', 'x', 'y'), chExt: g('chExt', 'cx', 'cy') };
+}
+// parcourt l'arbre d'une diapositive : textes et images avec leurs positions réelles (groupes compris)
+const phOf = el => { const ph = el.getElementsByTagNameNS(NS.p, 'ph')[0]; return ph ? { idx: ph.getAttribute('idx'), type: ph.getAttribute('type') || (ph.hasAttribute('idx') ? 'body' : '') } : null; };
+// positions des espaces réservés d'une mise en page (et de son masque), par numéro et par type
+async function phBoxes(zip, layoutPath) {
+  const maps = [];
+  for (let path = layoutPath, depth = 0; path && depth < 2; depth++) {
+    const doc = await xml(zip, path); if (!doc) break;
+    const m = { idx: {}, type: {} };
+    for (const el of doc.getElementsByTagNameNS(NS.p, '*')) {
+      if (el.localName !== 'sp' && el.localName !== 'pic') continue;
+      const ph = phOf(el), x = xfrmOf(el);
+      if (!ph || !x || !x.off || !x.ext) continue;
+      const b = { x: x.off[0], y: x.off[1], w: x.ext[0], h: x.ext[1] };
+      if (ph.idx != null) m.idx[ph.idx] ??= b;
+      if (ph.type) m.type[ph.type] ??= b;
+    }
+    maps.push(m);
+    const r = await xml(zip, path.replace(/([^/]+)$/, '_rels/$1.rels'));
+    const next = r && [...r.getElementsByTagName('Relationship')].find(x => /slideMaster$/.test(x.getAttribute('Type')));
+    path = next ? resolve(path, next.getAttribute('Target')) : null;
+  }
+  return ph => { for (const m of maps) { if (ph.idx != null && m.idx[ph.idx]) return m.idx[ph.idx]; if (ph.type && m.type[ph.type]) return m.type[ph.type]; } return null; };
+}
+function walk(tree, rels, slidePath, tf, out, phLook) {
+  for (const el of tree.children) {
+    if (el.namespaceURI !== NS.p) continue;
+    if (el.localName === 'grpSp') {
+      const x = xfrmOf(el);
+      let t2 = tf;
+      if (x && x.off && x.ext && x.chOff && x.chExt && x.chExt[0] && x.chExt[1]) {
+        const sx = x.ext[0] / x.chExt[0], sy = x.ext[1] / x.chExt[1];
+        t2 = (px, py, w, h) => tf(x.off[0] + (px - x.chOff[0]) * sx, x.off[1] + (py - x.chOff[1]) * sy, w * sx, h * sy);
+      }
+      walk(el, rels, slidePath, t2, out, phLook);
+    } else if (el.localName === 'sp' || el.localName === 'pic') {
+      const x = xfrmOf(el);
+      let box = x && x.off && x.ext ? tf(x.off[0], x.off[1], x.ext[0], x.ext[1]) : null;
+      if (!box && phLook) { const ph = phOf(el), b = ph && phLook(ph); if (b) box = { ...b }; } // espace réservé : position héritée de la mise en page
+      if (el.localName === 'sp') {
+        const paras = [...el.getElementsByTagNameNS(NS.a, 'p')].map(p => [...p.getElementsByTagNameNS(NS.a, 't')].map(t => t.textContent).join('').replace(/\s+/g, ' ').trim()).filter(Boolean);
+        if (paras.length) out.push({ kind: 'text', text: paras.join('\n'), box });
+      } else {
+        const bl = el.getElementsByTagNameNS(NS.a, 'blip')[0];
+        const rid = bl && (bl.getAttributeNS(NS.r, 'embed') || bl.getAttribute('r:embed'));
+        if (rid && rels[rid]) out.push({ kind: 'pic', media: resolve(slidePath, rels[rid]), box });
+      }
+    }
+  }
+}
+async function readPptx(file) {
+  const zip = await JSZip.loadAsync(file);
+  const pres = await xml(zip, 'ppt/presentation.xml');
+  const sz = pres.getElementsByTagNameNS(NS.p, 'sldSz')[0];
+  const W = +sz.getAttribute('cx'), H = +sz.getAttribute('cy');
+  const prels = await xml(zip, 'ppt/_rels/presentation.xml.rels');
+  const relMap = Object.fromEntries([...prels.getElementsByTagName('Relationship')].map(r => [r.getAttribute('Id'), r.getAttribute('Target')]));
+  const ids = [...pres.getElementsByTagNameNS(NS.p, 'sldId')].map(s => s.getAttributeNS(NS.r, 'id') || s.getAttribute('r:id'));
+  const slides = [];
+  for (const id of ids) {
+    const path = resolve('ppt/', relMap[id]);
+    const doc = await xml(zip, path); if (!doc) continue;
+    const rdoc = await xml(zip, path.replace(/([^/]+)$/, '_rels/$1.rels'));
+    const rels = rdoc ? Object.fromEntries([...rdoc.getElementsByTagName('Relationship')].map(r => [r.getAttribute('Id'), r.getAttribute('Target')])) : {};
+    const lay = rdoc && [...rdoc.getElementsByTagName('Relationship')].find(r => /slideLayout$/.test(r.getAttribute('Type')));
+    const phLook = lay ? await phBoxes(zip, resolve(path, lay.getAttribute('Target'))) : null;
+    const items = [];
+    const tree = doc.getElementsByTagNameNS(NS.p, 'spTree')[0];
+    if (tree) walk(tree, rels, path, (x, y, w, h) => ({ x, y, w, h }), items, phLook);
+    slides.push({ n: slides.length + 1, items });
+  }
+  return { zip, W, H, slides };
+}
+async function loadImg(zip, path) {
+  const f = zip.file(path); if (!f) return null;
+  try { return await createImageBitmap(await f.async('blob')); } catch { return null; }
+}
+/* ---------- module → carte mentale ---------- */
+const HARAKAT = /[ً-ْٰـ]/g;
+const clean = s => s.replace(HARAKAT, '').replace(/\s+/g, ' ').trim();
+const mapSchema = { type: 'object', additionalProperties: false, required: ['matiere', 'niveau', 'unite', 'semaine', 'seance', 'sections', 'remarques'], properties: {
+  matiere: { type: 'string' }, niveau: { type: 'string' }, unite: { type: 'string' }, semaine: { type: 'string' }, seance: { type: 'string' }, remarques: { type: 'string' },
+  sections: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['titre', 'duree_min', 'points'], properties: {
+    titre: { type: 'string' }, duree_min: { type: ['integer', 'null'] },
+    points: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['texte', 'sous_points'], properties: { texte: { type: 'string' }, sous_points: { type: 'array', items: { type: 'string' } } } } } } } } } };
+function mapPrompt(name, pp) {
+  // les libellés de navigation répétés sur presque toutes les diapositives sont retirés
+  const cnt = new Map();
+  for (const s of pp.slides) for (const t of new Set(s.items.filter(i => i.kind === 'text').map(i => clean(i.text)))) cnt.set(t, (cnt.get(t) || 0) + 1);
+  const nav = t => pp.slides.length > 8 && cnt.get(t) >= pp.slides.length * 0.25;
+  const all = pp.slides.map(s => { const t = s.items.filter(i => i.kind === 'text').map(i => clean(i.text)).filter(t => t && !nav(t)).join(' | '); return t ? `D${s.n} : ${t.slice(0, 450)}` : ''; }).filter(Boolean).join('\n').slice(0, 22000); // le relais limite la consigne à 30 000 caractères
+  return `Tu prépares la « خطاطة ذهنية » (carte mentale d'une séance) d'un enseignant du primaire marocain, à partir du module officiel de la séance (diaporama PowerPoint). Nom du fichier : « ${name} » (souvent NE_AR_N<niveau>_P<période>_SEM<semaine>_S<séance>).
+
+L'image jointe est la couverture du module : matière, niveau (المستوى), unité (الوحدة), semaine (الأسبوع) et la séance en cours (الحصة, mise en évidence parmi les séances).
+
+Texte des diapositives (Dn = numéro ; les diapositives « هيكلة » donnent la structure de la semaine ou de la séance, avec les durées en minutes, ex. « 25د ») :
+${all}
+
+La carte tient sur UNE page A4 : elle résume la séance en rubriques successives, en arabe, comme ce modèle :
+- première rubrique « افتتاح الحصة » sans durée, avec des points du type « الترحيب: … », « تدبير السلوك: … », « تهيئة الأدوات: … » ;
+- puis une rubrique par activité de la séance, dans l'ordre, titre au format « نوع النشاط: موضوعه » (ex. « النشاط الاعتيادي: رائز التحقق », « قراءة: تحدي الطلاقة », « فهم المسموع: … », « تقويم الطلاقة والتحدث (PO / LF) »), avec sa durée en minutes lue dans la structure de la séance (null si absente). Ses points : d'abord « الهدف التعلمي: … » (l'objectif, déduit des diapositives « عند نهاية الحصة » ou de l'activité), puis « المراحل: » avec en sous-points les étapes principales (consignes, textes ou pages utilisés, exercices, correction), et si utile d'autres points (« الوضعية التدريبية: … », « التمرير الفردي: … ») ;
+- dernière rubrique « اختتام الحصة » sans durée : « ماذا تعلمنا اليوم: … », « الواجب المنزلي: … », et ce que le module prévoit d'autre (أبطال الحصة…).
+
+Renvoie :
+- "matiere" : la matière (ex. « اللغة العربية ») ;
+- "niveau", "unite", "semaine", "seance" : les numéros en chiffres (ex. "3"), chaîne vide si inconnu ;
+- "sections" : les rubriques ; pour chacune "titre", "duree_min" et "points" (chacun avec "texte" et "sous_points", liste vide si aucun) ;
+- "remarques" : en français, ce qui est incertain (sinon chaîne vide).
+Phrases courtes, sans voyelles (sans تشكيل), sans les répliques détaillées de l'enseignant : au plus 7 rubriques, 4 points par rubrique, 4 sous-points par point, 120 caractères par ligne. N'invente rien qui ne figure pas dans le module.`;
+}
+async function coverImage(pp) {
+  const s1 = pp.slides[0]; const big = it => it.box ? it.box.w * it.box.h : 0;
+  const cover = s1 && s1.items.filter(i => i.kind === 'pic').sort((a, b) => big(b) - big(a))[0];
+  const im = cover && await loadImg(pp.zip, cover.media);
+  const cv = document.createElement('canvas'); const k = im ? Math.min(1, 1100 / Math.max(im.width, im.height)) : 1;
+  cv.width = im ? Math.round(im.width * k) : 400; cv.height = im ? Math.round(im.height * k) : 300;
+  const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+  if (im) g.drawImage(im, 0, 0, cv.width, cv.height); else { g.fillStyle = '#000'; g.font = '24px sans-serif'; g.fillText('(pas de couverture)', 20, 150); }
+  return await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.85));
+}
+async function analyzeModule(file, onStep) {
+  onStep(tr('Ouverture du module…', 'فتح الوحدة…'));
+  const pp = await readPptx(file);
+  onStep(tr('Préparation de l\'image…', 'تحضير الصورة…'));
+  const img = await coverImage(pp);
+  onStep(tr('Analyse par Claude…', 'التحليل بواسطة Claude…'));
+  return await askClaude(mapPrompt(file.name, pp), img, mapSchema, s => onStep(tr(`Analyse par Claude… ${s} s`, `التحليل بواسطة Claude… ${s} ث`)));
+}
+
+/* ---------- données ---------- */
+const KEY = 'massar-carte:v1';
+const newMap = () => ({ date: '', matiere: 'اللغة العربية', niveau: '', unite: '', semaine: '', seance: '', source: '', sections: [{ titre: 'افتتاح الحصة', duree: '', texte: '' }, { titre: '', duree: '', texte: '' }, { titre: 'اختتام الحصة', duree: '', texte: '' }] });
+let S = (() => { try { const d = JSON.parse(LS.get(KEY) || 'null'); if (d && Array.isArray(d.sections)) return d; } catch {} return newMap(); })();
+const save = () => LS.set(KEY, JSON.stringify(S));
+const arDate = iso => { if (!iso) return ''; const d = new Date(iso + 'T12:00:00'); return isNaN(d) ? '' : new Intl.DateTimeFormat('ar-MA-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d); };
+const fromData = data => ({
+  date: S.date, source: S.source, matiere: data.matiere || S.matiere || 'اللغة العربية',
+  niveau: data.niveau || '', unite: data.unite || '', semaine: data.semaine || '', seance: data.seance || '',
+  sections: (data.sections || []).map(s => ({ titre: s.titre || '', duree: s.duree_min == null ? '' : String(s.duree_min),
+    texte: (s.points || []).map(p => [p.texte, ...(p.sous_points || []).map(x => '- ' + x)].join('\n')).join('\n') }))
+});
+
+/* ---------- formulaire ---------- */
+const fld = (label, path, val, type = 'text', extra = '') => `<label class="f">${label}<input type="${type}" data-p="${path}" value="${esc(val)}" ${extra}></label>`;
+function renderForm() {
+  const m = S, n = m.sections.length;
+  $('#form').innerHTML = `
+    <div class="drop" data-drop tabindex="0" role="button">
+      <b>${tr('Charger le module de la séance (.pptx)', 'تحميل وحدة الحصة (‎.pptx‎)')}</b>
+      <span class="mute">${m.source ? tr('Dernier module : ', 'آخر وحدة: ') + esc(m.source) : tr('Glissez le fichier ici ou cliquez. La carte est remplie automatiquement, puis tout reste modifiable.', 'اسحب الملف هنا أو انقر. تُملأ الخطاطة تلقائيا، ويبقى كل شيء قابلا للتعديل.')}</span>
+    </div>
+    <input type="file" id="modFile" accept=".pptx" hidden>
+    <div id="prog" class="note" hidden><span id="progtxt"></span></div>
+    <p id="info" class="note" hidden></p><p id="err" class="err" hidden></p>
+    <div class="grid g4">
+      ${fld(tr('Date', 'التاريخ'), 'date', m.date, 'date')}
+      ${fld(tr('Matière', 'المادة'), 'matiere', m.matiere, 'text', 'dir="rtl"')}
+      ${fld(tr('Niveau', 'المستوى'), 'niveau', m.niveau)}
+      ${fld(tr('Unité', 'الوحدة'), 'unite', m.unite)}
+      ${fld(tr('Semaine', 'الأسبوع'), 'semaine', m.semaine)}
+      ${fld(tr('Séance', 'الحصة'), 'seance', m.seance)}
+    </div>
+    <h2>${tr('Rubriques', 'المحاور')}</h2>
+    <p class="mute">${tr('Une ligne par point. Commencez une ligne par « - » pour une étape (sous-point).', 'سطر لكل نقطة. ابدأ السطر بـ « - » لكتابة مرحلة (نقطة فرعية).')}</p>
+    ${m.sections.map((s, i) => `<div class="blk">
+      <div class="secl">
+        ${fld(tr('Titre', 'العنوان') + ` ${i + 1}`, `sections.${i}.titre`, s.titre, 'text', 'dir="rtl"')}
+        ${fld(tr('Durée (min)', 'المدة (د)'), `sections.${i}.duree`, s.duree, 'number', 'min="0" max="240"')}
+        <div class="acts">
+          <button class="sm" data-up="${i}" ${i ? '' : 'disabled'} aria-label="${tr('Monter', 'إلى الأعلى')}">↑</button>
+          <button class="sm" data-down="${i}" ${i < n - 1 ? '' : 'disabled'} aria-label="${tr('Descendre', 'إلى الأسفل')}">↓</button>
+          <button class="sm" data-rm="${i}">${tr('Retirer', 'حذف')}</button>
+        </div>
+      </div>
+      <label class="f">${tr('Contenu', 'المحتوى')}<textarea data-p="sections.${i}.texte" dir="rtl" rows="${Math.min(10, Math.max(3, s.texte.split('\n').length + 1))}">${esc(s.texte)}</textarea></label>
+    </div>`).join('')}
+    <div class="acts"><button id="addSec">${tr('+ Ajouter une rubrique', '+ إضافة محور')}</button><button id="newMap">${tr('Nouvelle carte (vider)', 'خطاطة جديدة (إفراغ)')}</button></div>`;
+}
+function setPath(p, v) { const ks = p.split('.'); let o = S; for (const k of ks.slice(0, -1)) o = o[k]; o[ks.at(-1)] = v; }
+
+/* ---------- carte ---------- */
+const hexSvg = () => `<svg width="116" height="108" viewBox="0 0 116 108"><polygon points="29,3 87,3 113,54 87,105 29,105 3,54" fill="#e3f0f1" stroke="#1f5560" stroke-width="3.5" stroke-linejoin="round"/></svg>`;
+const arrSvg = () => `<svg width="18" height="22" viewBox="0 0 18 22"><line x1="9" y1="0" x2="9" y2="13" stroke="#3f8790" stroke-width="3"/><polygon points="1,11 17,11 9,21" fill="#3f8790"/></svg>`;
+const triSvg = `<svg class="tri" width="13" height="14" viewBox="0 0 13 14"><polygon points="12,1 12,13 1,7" fill="#3f8790"/></svg>`;
+function lines(t) {
+  return String(t || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+    const m = l.match(/^[-–—*+]\s*(.*)$/);
+    return m ? `<div class="sub"><span class="b">-</span>${esc(m[1])}</div>` : `<div class="li"><span class="b"></span>${esc(l.replace(/^[•·]\s*/, ''))}</div>`;
+  }).join('');
+}
+function mapHTML(m) {
+  const info = [['المستوى', m.niveau], ['الوحدة', m.unite], ['الأسبوع', m.semaine], ['الحصة', m.seance]].filter(x => String(x[1]).trim()).map(([k, v]) => `<div>${k} ${esc(v)}</div>`).join('');
+  const secs = m.sections.filter(s => s.titre.trim() || s.texte.trim());
+  return `<div class="mm"><div class="in">
+    <div class="top">
+      <div class="hex">${hexSvg()}<div class="ht">${info}</div></div>
+      <div class="date">تاريخ اليوم: ${esc(arDate(m.date)) || '.....................'}</div>
+      <div class="bar">خطاطة ذهنية: ${esc(m.matiere)}</div>
+    </div>
+    <div class="secs">${secs.map((s, i) => `${i ? `<div class="arr">${arrSvg()}</div>` : ''}<div class="sec">
+      <div class="ttw"><div class="tt"><svg class="rb"></svg>${s.duree ? '' : triSvg}<span>${esc(s.titre)}</span></div></div>
+      ${s.duree ? `<div class="dur">${esc(s.duree)} د</div>` : ''}
+      <div class="box">${lines(s.texte) || '&nbsp;'}</div>
+    </div>`).join('')}</div>
+  </div></div>`;
+}
+// ajuste la taille du texte pour que la carte tienne sur une page, puis dessine les bandeaux des titres
+function fitMap(root) {
+  const mm = root.querySelector('.mm'); if (!mm) return;
+  const inner = mm.querySelector('.in'), secs = mm.querySelector('.secs'), avail = () => inner.clientHeight - 10 - secs.offsetTop;
+  let fs = 17; mm.style.setProperty('--fs', fs + 'px');
+  while (fs > 8 && secs.offsetHeight > avail()) { fs -= 0.25; mm.style.setProperty('--fs', fs + 'px'); }
+  for (const tt of mm.querySelectorAll('.tt')) {
+    const w = tt.offsetWidth, h = tt.offsetHeight, d = Math.round(h * 0.42), sw = 3;
+    const svg = tt.querySelector('svg.rb'); svg.setAttribute('width', w); svg.setAttribute('height', h); svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    svg.innerHTML = `<polygon points="${d},${sw / 2} ${w - d},${sw / 2} ${w - sw / 2},${h / 2} ${w - d},${h - sw / 2} ${d},${h - sw / 2} ${sw / 2},${h / 2}" fill="#fff" stroke="#3f8790" stroke-width="${sw}" stroke-linejoin="round"/>`;
+  }
+}
+function renderPreview() {
+  $('#prev').innerHTML = mapHTML(S); fitMap($('#prev'));
+  const w = $('#prevWrap').clientWidth - 32, k = Math.min(1, w / 794);
+  $('#prevScale').style.transform = `scale(${k})`; $('#prevScale').style.height = 1123 * k + 'px'; $('#prevScale').style.width = 794 * k + 'px';
+}
+let tPrev = 0; const prevSoon = () => { clearTimeout(tPrev); tPrev = setTimeout(renderPreview, 150); };
+const loadScript = src => new Promise((ok, ko) => { const x = document.createElement('script'); x.src = src; x.onload = ok; x.onerror = () => ko(new Error('chargement impossible : ' + src)); document.head.appendChild(x); });
+async function makePdf() {
+  if (!window.html2canvas) await loadScript('lib/html2canvas.min.js');
+  if (!window.jspdf) await loadScript('lib/jspdf.umd.min.js');
+  try { await Promise.all(['700 15px Cairo', '700 15px "Noto Sans Arabic"'].map(f => document.fonts.load(f, 'خطاطة'))); await document.fonts.ready; } catch {}
+  const pdf = new jspdf.jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+  const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-20000px;top:0'; document.body.appendChild(host);
+  try {
+    host.innerHTML = mapHTML(S); fitMap(host);
+    const cv = await html2canvas(host.firstElementChild, { scale: 2, backgroundColor: '#ffffff' });
+    pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 210, 297);
+  } finally { host.remove(); }
+  return pdf.output('blob');
+}
+const pdfName = () => 'Khatata_' + ([['N', S.niveau], ['U', S.unite], ['SEM', S.semaine], ['S', S.seance]].filter(x => x[1]).map(x => x[0] + String(x[1]).replace(/\W+/g, '')).join('_') || 'seance') + '.pdf';
+async function downloadPdf() {
+  const m = $('#pdfMsg'); m.textContent = tr('Création du PDF…', 'جارٍ إنشاء ملف PDF…');
+  try {
+    const blob = await makePdf(); window._lastPdf = blob;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = pdfName(); document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000); m.textContent = tr('PDF téléchargé.', 'تم تحميل ملف PDF.');
+  } catch (e) { m.textContent = tr('Échec du PDF : ', 'تعذر إنشاء PDF: ') + (e.message || e); }
+}
+
+async function onModule(file) {
+  if (!file) return;
+  $('#err').hidden = true; $('#info').hidden = true; $('#prog').hidden = false;
+  try {
+    if (!/\.pptx$/i.test(file.name)) throw fail('bad', tr('choisissez un fichier PowerPoint (.pptx)', 'اختر ملف PowerPoint (‎.pptx‎)'));
+    const { data, usage } = await analyzeModule(file, t => { $('#progtxt').textContent = t; });
+    S = fromData(data); S.source = file.name;
+    if (!S.sections.length) S.sections = newMap().sections;
+    save(); renderForm(); renderPreview();
+    const info = $('#info');
+    info.textContent = tr('Module analysé : vérifiez et complétez la carte. ', 'تم تحليل الوحدة: راجع الخطاطة وأكملها. ') + (data.remarques ? data.remarques + ' ' : '') + useTxt(usage);
+    info.hidden = false;
+  } catch (e) {
+    const el = $('#err'); el.textContent = tr('Analyse impossible : ', 'تعذر التحليل: ') + (e.message || e) + (e.code === 'config' || e.code === 'auth' ? '' : tr('. Vous pouvez remplir la carte à la main.', '. يمكنك ملء الخطاطة يدويا.')); el.hidden = false;
+  } finally { $('#prog').hidden = true; }
+}
+
+/* ---------- événements ---------- */
+const F = $('#form');
+F.addEventListener('input', e => { const p = e.target.dataset.p; if (p == null) return; setPath(p, e.target.value); save(); prevSoon(); });
+F.addEventListener('change', e => { if (e.target.id === 'modFile') { onModule(e.target.files[0]); e.target.value = ''; } });
+F.addEventListener('click', e => {
+  if (e.target.closest('[data-drop]')) { $('#modFile').click(); return; }
+  const t = e.target.closest('button'); if (!t) return; const ds = t.dataset, L = S.sections;
+  if (ds.up != null) { const i = +ds.up; [L[i - 1], L[i]] = [L[i], L[i - 1]]; }
+  else if (ds.down != null) { const i = +ds.down; [L[i + 1], L[i]] = [L[i], L[i + 1]]; }
+  else if (ds.rm != null) { if (L[+ds.rm].texte.trim() && !confirm(tr('Retirer cette rubrique ?', 'حذف هذا المحور؟'))) return; L.splice(+ds.rm, 1); }
+  else if (t.id === 'addSec') L.splice(Math.max(0, L.length - 1), 0, { titre: '', duree: '', texte: '' });
+  else if (t.id === 'newMap') { if (!confirm(tr('Vider la carte actuelle ?', 'إفراغ الخطاطة الحالية؟'))) return; S = newMap(); }
+  else return;
+  save(); renderForm(); renderPreview();
+});
+F.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-drop]')) { e.preventDefault(); $('#modFile').click(); } });
+for (const ev of ['dragover', 'dragenter']) F.addEventListener(ev, e => { const z = e.target.closest('[data-drop]'); if (z) { e.preventDefault(); z.classList.add('over'); } });
+for (const ev of ['dragleave', 'drop']) F.addEventListener(ev, e => { const z = e.target.closest('[data-drop]'); if (z) z.classList.remove('over'); });
+F.addEventListener('drop', e => { if (!e.target.closest('[data-drop]')) return; e.preventDefault(); onModule(e.dataTransfer.files[0]); });
+$('#pdfOne').addEventListener('click', downloadPdf);
+$('#langBtn').addEventListener('click', () => { lang = lang === 'ar' ? 'fr' : 'ar'; LS.set('massar-notes:lang', lang); applyStatic(); apiState(); renderForm(); renderPreview(); });
+function apiState() { $('#apiState').textContent = apiKey() ? tr('· code renseigné', '· تم إدخال الرمز') : tr('· aucun code', '· لا يوجد رمز'); }
+$('#apiKey').addEventListener('input', () => { apiState(); if (LS.get('massar-notes:remember') !== '0') LS.set('massar-notes:code', apiKey() || null); });
+$('#apiTest').addEventListener('click', async () => {
+  const m = $('#apiMsg'); m.textContent = tr('Vérification…', 'جارٍ التحقق…');
+  try { const j = await (await relayFetch('/check')).json(); m.textContent = tr('Code valide.', 'الرمز صحيح.') + (j.remaining != null ? tr(` Analyses restantes aujourd'hui : ${j.remaining} sur ${j.limit}.`, ` المتبقي اليوم: ${j.remaining} من ${j.limit}.`) : ''); }
+  catch (e) { m.textContent = tr('Échec : ', 'تعذر: ') + e.message + '.'; }
+});
+window.addEventListener('resize', () => renderPreview());
+
+applyStatic();
+$('#apiKey').value = LS.get('massar-notes:code') || ''; apiState(); if (!apiKey()) $('#apiCard').open = true;
+renderForm(); renderPreview();
+if (document.fonts) document.fonts.ready.then(renderPreview);
+}
+</script>
+</body>
+</html>

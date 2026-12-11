@@ -82,7 +82,7 @@ textarea{resize:vertical;min-height:64px;line-height:1.4}
     <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6M9 18h3"/></svg></div>
     <div><b data-i18n="brand">Fiches de cours</b><small data-i18n="tagline">Préparer les fiches journalières à partir des modules (.pptx)</small></div>
   </div>
-  <div class="htools"><a href="./" data-i18n="back">← Notes vers Massar</a><button id="langBtn" type="button" lang="ar">العربية</button></div>
+  <div class="htools"><a href="./" data-i18n="back">← Notes vers Massar</a><a href="carte.html" data-i18n="carte">Carte mentale →</a><button id="langBtn" type="button" lang="ar">العربية</button></div>
 </header>
 
 <main>
@@ -124,7 +124,7 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const LS = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
 let lang = LS.get('massar-notes:lang') === 'ar' ? 'ar' : 'fr';
 const tr = (fr, ar) => lang === 'ar' ? ar : fr;
-const AR = { brand: 'جذاذات الدروس', tagline: 'إعداد الجذاذات اليومية انطلاقا من الوحدات (‎.pptx‎)', back: '→ النقط إلى مسار', codeTitle: 'رمز الولوج الخاص بي', codeHelp: 'ضروري لتحليل الوحدات تلقائيا بواسطة Claude. بدون رمز، يمكنك ملء الجذاذات يدويا.', codeLabel: 'رمز الولوج الخاص بي', checkCode: 'التحقق من الرمز', title: 'جذاذات الأسبوع', help: 'جذاذة لكل يوم. لكل مستوى، حمّل وحدة الحصة (‎.pptx‎): تُملأ الأنشطة ومحتوياتها ومدتها تلقائيا. يبقى كل شيء قابلا للتعديل.', pdfAll: 'تحميل كل الجذاذات (PDF)', preview: 'معاينة الجذاذة', pdfOne: 'تحميل هذه الجذاذة (PDF)' };
+const AR = { brand: 'جذاذات الدروس', tagline: 'إعداد الجذاذات اليومية انطلاقا من الوحدات (‎.pptx‎)', back: '→ النقط إلى مسار', carte: '← الخطاطة الذهنية', codeTitle: 'رمز الولوج الخاص بي', codeHelp: 'ضروري لتحليل الوحدات تلقائيا بواسطة Claude. بدون رمز، يمكنك ملء الجذاذات يدويا.', codeLabel: 'رمز الولوج الخاص بي', checkCode: 'التحقق من الرمز', title: 'جذاذات الأسبوع', help: 'جذاذة لكل يوم. لكل مستوى، حمّل وحدة الحصة (‎.pptx‎): تُملأ الأنشطة ومحتوياتها ومدتها تلقائيا. يبقى كل شيء قابلا للتعديل.', pdfAll: 'تحميل كل الجذاذات (PDF)', preview: 'معاينة الجذاذة', pdfOne: 'تحميل هذه الجذاذة (PDF)' };
 function applyStatic() {
   document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   document.title = tr('Fiches de cours à partir des modules', 'جذاذات الدروس انطلاقا من الوحدات');

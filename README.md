@@ -35,6 +35,17 @@ Prépare les fiches journalières (A4 paysage, une page par jour) à partir des 
 
 L'analyse d'un module compte comme une photo dans la limite quotidienne du code d'accès. Les fiches sont enregistrées dans le navigateur.
 
+## Carte mentale en arabe (page « Carte mentale »)
+
+**https://proabderrazak.github.io/notes-massar/carte.html**
+
+Transforme le module d'une séance (.pptx, par exemple NE_AR_N3_P2_SEM5_S2) en « خطاطة ذهنية » sur une page A4 portrait :
+1. Chargez le module : Claude lit la couverture (niveau, unité, semaine, séance) et les diapositives, puis propose les rubriques « افتتاح الحصة », une rubrique par activité avec sa durée, et « اختتام الحصة ».
+2. Vérifiez et modifiez la date, l'en-tête et chaque rubrique (une ligne par point ; une ligne qui commence par « - » devient une étape).
+3. Téléchargez la carte en PDF. La taille du texte s'ajuste pour tout faire tenir sur une page.
+
+L'analyse compte comme une photo dans la limite quotidienne du code d'accès. La carte en cours est enregistrée dans le navigateur.
+
 ## Pour le responsable
 
 La lecture des photos passe par un petit relais (Cloudflare Worker) qui garde la clé API Anthropic. Les enseignants n'ont besoin que d'un code d'accès. Mise en place : **[DEPLOIEMENT.md](DEPLOIEMENT.md)**.
@@ -43,7 +54,9 @@ La lecture des photos passe par un petit relais (Cloudflare Worker) qui garde la
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` | l'application, entièrement dans le navigateur |
+| `index.html` | l'application des notes, entièrement dans le navigateur |
+| `fiches.html` | les fiches de cours |
+| `carte.html` | la carte mentale en arabe |
 | `config.js` | adresse du relais |
 | `lib/` | lecture/écriture Excel (JSZip), création de PDF (html2canvas, jsPDF) |
 | `relais/worker.js` | relais à coller dans Cloudflare (version groupée) |
