@@ -101,15 +101,13 @@ ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-si
 <!-- STEP 1 -->
 <section id="s1">
   <details class="card" id="apiCard" style="margin-bottom:20px">
-    <summary style="cursor:pointer;font-weight:700;font-size:17px;min-height:28px">Connexion à Claude (clé API) <span class="mute" id="apiState" style="font-weight:500"></span></summary>
-    <p class="mute">La lecture des photos utilise l'API Claude d'Anthropic avec <b>votre propre clé</b> (créée sur platform.claude.com, rubrique API keys). La clé reste dans ce navigateur : elle n'est envoyée qu'à api.anthropic.com. N'utilisez pas cette page sur un ordinateur partagé avec « Mémoriser » coché.</p>
+    <summary style="cursor:pointer;font-weight:700;font-size:17px;min-height:28px">Code d'accès de l'établissement <span class="mute" id="apiState" style="font-weight:500"></span></summary>
+    <p class="mute">La lecture des photos passe par le service de l'établissement. Saisissez le code d'accès que votre responsable vous a communiqué. Sans code, vous pouvez quand même créer la fiche PDF et saisir les notes à la main.</p>
     <div class="row" style="gap:12px;align-items:flex-end">
-      <label style="flex:3 1 280px;display:flex;flex-direction:column;gap:4px;font-size:14px">Clé API
-        <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-..." style="min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:16px Inter,sans-serif;padding:0 12px"></label>
-      <label style="flex:1 1 200px;display:flex;flex-direction:column;gap:4px;font-size:14px">Modèle
-        <select id="apiModel" style="min-height:44px"><option value="claude-opus-5-5">Claude Opus 5.5 (le plus précis)</option><option value="claude-sonnet-5-5">Claude Sonnet 5.5 (moins cher)</option></select></label>
-      <label style="display:flex;gap:8px;align-items:center;font-size:14px;min-height:44px"><input type="checkbox" id="apiRemember" checked style="width:20px;height:20px">Mémoriser</label>
-      <button id="apiTest">Vérifier la clé</button>
+      <label style="flex:3 1 260px;display:flex;flex-direction:column;gap:4px;font-size:14px">Code d'accès
+        <input id="apiKey" type="password" autocomplete="off" spellcheck="false" style="min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:16px Inter,sans-serif;padding:0 12px"></label>
+      <label style="display:flex;gap:8px;align-items:center;font-size:14px;min-height:44px"><input type="checkbox" id="apiRemember" checked style="width:20px;height:20px">Mémoriser sur cet appareil</label>
+      <button id="apiTest">Vérifier le code</button>
     </div>
     <p class="mute" id="apiMsg" aria-live="polite"></p>
   </details>
@@ -202,25 +200,16 @@ ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-si
 </main>
 
 <script src="lib/jszip.min.js"></script>
-<script src="lib/anthropic-sdk.js"></script>
+<script src="config.js"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-/* ---------- Claude API (standalone) ---------- */
+/* ---------- lecture via le relais de l'établissement ---------- */
 const LS = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
+const relay = () => String((window.NOTES_CONFIG && NOTES_CONFIG.relayUrl) || '').replace(/\/+$/, '');
 const apiKey = () => ($('#apiKey').value || '').trim();
-function client() { return new Anthropic({ apiKey: apiKey(), dangerouslyAllowBrowser: true, maxRetries: 2 }); }
-function friendly(e) {
-  const A = window.Anthropic;
-  if (A && e instanceof A.AuthenticationError) return Object.assign(new Error('clé API invalide ou révoquée'), { code: 'auth' });
-  if (A && e instanceof A.PermissionDeniedError) return Object.assign(new Error("cette clé n'a pas accès à ce modèle"), { code: 'auth' });
-  if (A && e instanceof A.RateLimitError) return Object.assign(new Error('limite de requêtes atteinte'), { code: 'rate_limited' });
-  if (A && e instanceof A.BadRequestError) return Object.assign(new Error('requête refusée : ' + e.message), { code: 'bad' });
-  if (A && e instanceof A.APIConnectionError) return Object.assign(new Error('pas de connexion à api.anthropic.com'), { code: 'net' });
-  if (A && e instanceof A.APIError) return Object.assign(new Error(`erreur du service (${e.status})`), { code: 'api' });
-  return e;
-}
+const fail = (code, message) => Object.assign(new Error(message), { code });
 const b64 = blob => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = ko; r.readAsDataURL(blob); });
 function gradeSchema() {
   const g = {}; for (const c of inCodes()) g[c] = { type: ['number', 'null'] };
@@ -231,26 +220,43 @@ function gradeSchema() {
       grades: { type: 'object', additionalProperties: false, required: Object.keys(g), properties: g },
       uncertain: { type: 'array', items: { type: 'string' } } } } } } };
 }
+async function relayFetch(path, opts = {}) {
+  if (!relay()) throw fail('config', "le service de lecture n'est pas encore configuré (fichier config.js)");
+  if (!apiKey()) throw fail('auth', "saisissez le code d'accès de l'établissement");
+  let res;
+  try { res = await fetch(relay() + path, { ...opts, headers: { ...(opts.headers || {}), 'x-access-code': apiKey() } }); }
+  catch { throw fail('net', 'pas de connexion au service de lecture'); }
+  if (!res.ok) {
+    let m = ''; try { m = (await res.json()).error || ''; } catch {}
+    if (res.status === 401) throw fail('auth', "code d'accès invalide");
+    if (res.status === 429) throw fail('rate_limited', m || 'limite atteinte');
+    if (res.status === 403) throw fail('auth', m || 'site non autorisé par le service');
+    if (res.status === 413) throw fail('bad', m || 'image trop grande');
+    throw fail('api', m || `erreur du service (${res.status})`);
+  }
+  return res;
+}
 async function readImage(prompt, { images, onText }) {
-  if (!apiKey()) throw Object.assign(new Error('aucune clé API : ouvrez « Connexion à Claude »'), { code: 'auth' });
-  const content = [];
-  for (const im of images) content.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: await b64(im) } });
-  content.push({ type: 'text', text: prompt });
-  let text = '';
-  try {
-    const stream = client().beta.messages.stream({
-      model: $('#apiModel').value, max_tokens: 32000,
-      betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
-      output_config: { effort: 'high', format: { type: 'json_schema', schema: gradeSchema() } },
-      messages: [{ role: 'user', content }],
-    });
-    stream.on('text', d => { text += d; onText && onText({ text }); });
-    const msg = await stream.finalMessage();
-    if (msg.stop_reason === 'refusal') throw new Error('Claude a refusé de traiter cette image');
-    if (msg.stop_reason === 'max_tokens') throw new Error('réponse trop longue, coupée');
-    text = msg.content.filter(b => b.type === 'text').map(b => b.text).join('');
-    return { text };
-  } catch (e) { throw friendly(e); }
+  const res = await relayFetch('/read', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prompt, schema: gradeSchema(), image: await b64(images[0]) }) });
+  const reader = res.body.getReader(), dec = new TextDecoder();
+  let buf = '', out = null;
+  const t0 = Date.now();
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (value) buf += dec.decode(value, { stream: true });
+    let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const ln = buf.slice(0, i); buf = buf.slice(i + 1);
+      if (ln.startsWith('R ')) out = JSON.parse(ln.slice(2));
+      else if (ln.startsWith('E ')) { const e = JSON.parse(ln.slice(2)); throw fail(e.status === 429 ? 'rate_limited' : e.status === 400 ? 'bad' : 'api', e.error); }
+      else if (onText) onText({ text: { length: ln.startsWith('P ') ? +ln.slice(2) : 0 }, secs: Math.round((Date.now() - t0) / 1000) });
+    }
+    if (done) break;
+  }
+  if (!out) throw fail('api', 'réponse interrompue, réessayez');
+  if (out.stop_reason === 'refusal') throw fail('api', "Claude a refusé de traiter cette image");
+  if (out.stop_reason === 'max_tokens') throw fail('api', 'réponse trop longue, coupée');
+  return { text: out.text };
 }
 readImage.limits = async () => ({ images: true });
 const localDownloads = { save: async ({ filename, data }) => {
@@ -259,22 +265,26 @@ const localDownloads = { save: async ({ filename, data }) => {
   setTimeout(() => URL.revokeObjectURL(url), 30000);
   return { status: 'saved' };
 } };
-const cap = async n => n === 'sample' ? (window.Anthropic ? readImage : null) : n === 'downloads' ? localDownloads : null;
+const cap = async n => n === 'sample' ? readImage : n === 'downloads' ? localDownloads : null;
 function apiInit() {
-  const k = LS.get('massar-notes:key'), m = LS.get('massar-notes:model');
-  if (k) $('#apiKey').value = k; if (m) $('#apiModel').value = m;
+  const k = LS.get('massar-notes:code');
+  if (k) $('#apiKey').value = k;
   $('#apiRemember').checked = LS.get('massar-notes:remember') !== '0';
   apiState(); if (!k) $('#apiCard').open = true;
+  if (!relay()) $('#apiMsg').textContent = "Le service de lecture n'est pas encore configuré : seules la fiche PDF et la saisie manuelle sont disponibles.";
 }
 function apiSave() {
   const r = $('#apiRemember').checked; LS.set('massar-notes:remember', r ? '1' : '0');
-  LS.set('massar-notes:key', r && apiKey() ? apiKey() : null); LS.set('massar-notes:model', $('#apiModel').value); apiState();
+  LS.set('massar-notes:code', r && apiKey() ? apiKey() : null); apiState();
 }
-function apiState() { $('#apiState').textContent = apiKey() ? '· clé renseignée' : '· aucune clé'; }
+function apiState() { $('#apiState').textContent = apiKey() ? '· code renseigné' : '· aucun code'; }
 async function apiTest() {
   const m = $('#apiMsg'); m.textContent = 'Vérification…';
-  try { if (!apiKey()) throw new Error('saisissez une clé'); await client().models.retrieve($('#apiModel').value); m.textContent = 'Clé valide, modèle disponible.'; }
-  catch (e) { m.textContent = 'Échec : ' + friendly(e).message; }
+  try {
+    const j = await (await relayFetch('/check')).json();
+    m.textContent = 'Code valide.' + (j.remaining != null ? ` Photos restantes aujourd'hui : ${j.remaining} sur ${j.limit}.` : '');
+    apiSave();
+  } catch (e) { m.textContent = 'Échec : ' + e.message + '.'; }
 }
 const NS_R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 
@@ -480,7 +490,7 @@ function applyRow(i, grades, unc) {
 async function readAll() {
   hideErr();
   const sample = await cap('sample');
-  if (!sample) { showErr("La lecture automatique n'est pas disponible ici. Utilisez « Saisir manuellement », ou configurez votre clé API Anthropic (encadré « Connexion à Claude »)."); return; }
+  if (!sample) { showErr("La lecture automatique n'est pas disponible ici. Utilisez « Saisir manuellement », ou saisissez le code d'accès de l'établissement."); return; }
   let lim = null; try { lim = await sample.limits(); } catch {}
   if (lim && !lim.images) { showErr("La lecture d'images n'est pas disponible dans cette vue. Utilisez « Saisir manuellement »."); return; }
   $('#readBtn').disabled = true; $('#prog').hidden = false;
@@ -493,9 +503,9 @@ async function readAll() {
       let res = null, last = null;
       for (let attempt = 0; attempt < 2 && !res; attempt++) {
         try {
-          const out = await sample(buildPrompt(), { images: [img], modelTier: 'complex', onText: ({ text }) => setProg(`Lecture de la page ${p + 1} sur ${photos.length}… (${text.length} caractères reçus)`, p / photos.length) });
+          const out = await sample(buildPrompt(), { images: [img], modelTier: 'complex', onText: ({ text, secs }) => setProg(`Lecture de la page ${p + 1} sur ${photos.length}… ${secs != null ? secs + ' s' : ''}${text.length ? ` · ${text.length} caractères reçus` : ''} (1 à 3 minutes par page)`, p / photos.length) });
           res = parseJson(out.text);
-        } catch (e) { last = e; if (e && ['not_granted', 'rate_limited', 'auth', 'net', 'bad'].includes(e.code)) break; }
+        } catch (e) { last = e; if (e && ['not_granted', 'rate_limited', 'auth', 'net', 'bad', 'config'].includes(e.code)) break; }
       }
       if (!res) throw last || new Error('lecture impossible');
       mergeRead(res, p);
@@ -506,10 +516,11 @@ async function readAll() {
     go(2);
   } catch (e) {
     const code = e && e.code;
-    showErr(code === 'auth' ? `Connexion à Claude impossible : ${e.message}. Vérifiez la clé dans « Connexion à Claude ».`
-      : code === 'net' ? "Pas de connexion à Internet ou à api.anthropic.com. Vérifiez la connexion et réessayez."
+    showErr(code === 'auth' ? `Lecture impossible : ${e.message}. Vérifiez le code dans « Code d'accès de l'établissement ».`
+      : code === 'config' ? `Lecture impossible : ${e.message}. Utilisez « Saisir manuellement ».`
+      : code === 'net' ? "Pas de connexion au service de lecture. Vérifiez Internet et réessayez."
       : code === 'not_granted' ? "Vous n'avez pas autorisé la lecture par Claude. Vous pouvez saisir les notes manuellement."
-      : code === 'rate_limited' ? 'Trop de demandes en peu de temps. Patientez une minute puis réessayez.'
+      : code === 'rate_limited' ? `Lecture impossible : ${e.message}. Réessayez plus tard.`
       : `La lecture a échoué (${e && e.message || e}). Réessayez avec une photo plus nette, ou saisissez manuellement.`);
   } finally { $('#readBtn').disabled = false; }
 }
@@ -744,7 +755,7 @@ wireDrop($('#tplDrop'), fs => onTemplate(fs[0]));
 wireDrop($('#imgDrop'), addPhotos);
 document.addEventListener('paste', e => { if (step !== 1) return; const fs = [...(e.clipboardData?.files || [])]; if (fs.length) addPhotos(fs); });
 $('#readBtn').addEventListener('click', readAll);
-['#apiKey', '#apiModel', '#apiRemember'].forEach(x => $(x).addEventListener('change', apiSave));
+['#apiKey', '#apiRemember'].forEach(x => $(x).addEventListener('change', apiSave));
 $('#apiKey').addEventListener('input', apiState);
 $('#apiTest').addEventListener('click', apiTest);
 apiInit();

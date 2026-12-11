@@ -1,0 +1,10 @@
+{
+  "name": "notes-massar-relais",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/worker.js --bundle --format=esm --platform=browser --minify --legal-comments=eof --outfile=worker.js"
+  },
+  "dependencies": { "@anthropic-ai/sdk": "1.20.0" },
+  "devDependencies": { "esbuild": "^0.25.0" }
+}
