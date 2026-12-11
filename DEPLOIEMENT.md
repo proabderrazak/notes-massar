@@ -66,7 +66,7 @@ Sans cette étape, `DAILY_LIMIT` n'a aucun effet.
 ## Étape 5 — Tester
 
 1. Ouvrez **https://proabderrazak.github.io/notes-massar/**.
-2. Dans « Code d'accès de l'établissement », saisissez un de vos codes et cliquez sur **Vérifier le code**. Le message attendu est « Code valide. Photos restantes aujourd'hui : … ».
+2. Dans « Mon code d'accès », saisissez un de vos codes et cliquez sur **Vérifier le code**. Le message attendu est « Code valide. Photos restantes aujourd'hui : … ».
 3. Chargez un modèle Massar et une photo, puis lancez la lecture.
 
 ## Communiquer aux enseignants

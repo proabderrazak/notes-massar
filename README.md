@@ -6,7 +6,7 @@ Outil pour remplir le **livret de compétences Massar** à partir de la photo d'
 
 1. Chargez le modèle **LivretsDeCompetences** exporté de Massar (.xlsx).
 2. *(Facultatif)* Cliquez sur **Créer une fiche à remplir** pour obtenir une fiche PDF vierge, avec les élèves dans l'ordre Massar. Imprimez-la en A4.
-3. Ajoutez les **photos** de la fiche remplie, puis cliquez sur **Lire les notes avec Claude**. Il faut le **code d'accès** de l'établissement.
+3. Ajoutez les **photos** de la fiche remplie, puis cliquez sur **Lire les notes avec Claude**. Il faut saisir votre code dans **Mon code d'accès**.
 4. **Vérifiez** le tableau. Une case orange est incertaine, une case rouge contient une note invalide.
 5. Téléchargez le **fichier Excel rempli** et importez-le dans Massar.
 

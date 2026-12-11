@@ -101,10 +101,10 @@ ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-si
 <!-- STEP 1 -->
 <section id="s1">
   <details class="card" id="apiCard" style="margin-bottom:20px">
-    <summary style="cursor:pointer;font-weight:700;font-size:17px;min-height:28px">Code d'accès de l'établissement <span class="mute" id="apiState" style="font-weight:500"></span></summary>
-    <p class="mute">La lecture des photos passe par le service de l'établissement. Saisissez le code d'accès que votre responsable vous a communiqué. Sans code, vous pouvez quand même créer la fiche PDF et saisir les notes à la main.</p>
+    <summary style="cursor:pointer;font-weight:700;font-size:17px;min-height:28px">Mon code d'accès <span class="mute" id="apiState" style="font-weight:500"></span></summary>
+    <p class="mute">Pour la lecture automatique des photos, saisissez le code d'accès qui vous a été communiqué. Sans code, vous pouvez quand même créer la fiche PDF et saisir les notes à la main.</p>
     <div class="row" style="gap:12px;align-items:flex-end">
-      <label style="flex:3 1 260px;display:flex;flex-direction:column;gap:4px;font-size:14px">Code d'accès
+      <label style="flex:3 1 260px;display:flex;flex-direction:column;gap:4px;font-size:14px">Mon code d'accès
         <input id="apiKey" type="password" autocomplete="off" spellcheck="false" style="min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:16px Inter,sans-serif;padding:0 12px"></label>
       <label style="display:flex;gap:8px;align-items:center;font-size:14px;min-height:44px"><input type="checkbox" id="apiRemember" checked style="width:20px;height:20px">Mémoriser sur cet appareil</label>
       <button id="apiTest">Vérifier le code</button>
@@ -222,7 +222,7 @@ function gradeSchema() {
 }
 async function relayFetch(path, opts = {}) {
   if (!relay()) throw fail('config', "le service de lecture n'est pas encore configuré (fichier config.js)");
-  if (!apiKey()) throw fail('auth', "saisissez le code d'accès de l'établissement");
+  if (!apiKey()) throw fail('auth', "saisissez votre code d'accès dans « Mon code d'accès »");
   let res;
   try { res = await fetch(relay() + path, { ...opts, headers: { ...(opts.headers || {}), 'x-access-code': apiKey() } }); }
   catch { throw fail('net', 'pas de connexion au service de lecture'); }
@@ -490,7 +490,7 @@ function applyRow(i, grades, unc) {
 async function readAll() {
   hideErr();
   const sample = await cap('sample');
-  if (!sample) { showErr("La lecture automatique n'est pas disponible ici. Utilisez « Saisir manuellement », ou saisissez le code d'accès de l'établissement."); return; }
+  if (!sample) { showErr("La lecture automatique n'est pas disponible ici. Utilisez « Saisir manuellement », ou saisissez votre code d'accès dans « Mon code d'accès »."); return; }
   let lim = null; try { lim = await sample.limits(); } catch {}
   if (lim && !lim.images) { showErr("La lecture d'images n'est pas disponible dans cette vue. Utilisez « Saisir manuellement »."); return; }
   $('#readBtn').disabled = true; $('#prog').hidden = false;
@@ -516,7 +516,7 @@ async function readAll() {
     go(2);
   } catch (e) {
     const code = e && e.code;
-    showErr(code === 'auth' ? `Lecture impossible : ${e.message}. Vérifiez le code dans « Code d'accès de l'établissement ».`
+    showErr(code === 'auth' ? `Lecture impossible : ${e.message}. Vérifiez le code dans « Mon code d'accès ».`
       : code === 'config' ? `Lecture impossible : ${e.message}. Utilisez « Saisir manuellement ».`
       : code === 'net' ? "Pas de connexion au service de lecture. Vérifiez Internet et réessayez."
       : code === 'not_granted' ? "Vous n'avez pas autorisé la lecture par Claude. Vous pouvez saisir les notes manuellement."
