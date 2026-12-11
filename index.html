@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes par photo vers Massar</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6F6F3,#121413);--card:light-dark(#fff,#1B1E1D);--ink:light-dark(#1E1E1B,#ECECE7);--mute:light-dark(#5C5C55,#A6A69E);--line:light-dark(#E2E2DC,#2E3331);--soft:light-dark(#F1F1EC,#242827);--acc:light-dark(#0F6E64,#4CC2B2);--acc-ink:light-dark(#0A4F48,#8FE0D3);--acc-soft:light-dark(#E3F1EE,#16312D);--on-acc:light-dark(#fff,#0B1A18);--warn:light-dark(#FDECC8,#3D2B0A);--warn-ink:light-dark(#7A3E00,#F6C67A);--warn-line:#D97706;--bad:light-dark(#FBE0DD,#3B1714);--bad-ink:light-dark(#8A1C12,#F3A59C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:14px max(16px,calc((100% - 1376px)/2));background:var(--card);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;border-radius:10px;background:var(--acc);display:grid;place-items:center;flex:none}
+.brand b{display:block;font-size:17px}.brand small{color:var(--mute);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{padding:5px 10px;border-radius:999px;background:var(--soft);font-size:13px}
+nav{display:flex;flex-wrap:wrap;gap:8px;max-width:1376px;margin:18px auto 0;padding:0 16px}
+nav button{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 16px 0 8px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+nav button i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;background:var(--soft)}
+nav button[aria-current=step]{border-color:var(--acc);background:var(--acc-soft);color:var(--acc-ink)}
+nav button[aria-current=step] i,nav button.done i{background:var(--acc);color:var(--on-acc)}
+nav button:disabled{opacity:.5;cursor:not-allowed}
+main{max-width:1376px;margin:0 auto;padding:18px 16px 48px}
+h1{font-size:clamp(22px,3vw,30px);line-height:1.1;margin:0 0 6px}h2{font-size:17px;margin:0}
+p{margin:0}.mute{color:var(--mute);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.drop{border:2px dashed light-dark(#B9B9B0,#4A504D);border-radius:12px;padding:28px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;transition:background .15s}
+.drop.over{background:var(--acc-soft);border-color:var(--acc)}
+button,.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid light-dark(#C9C9C0,#3E4441);background:var(--card);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;font-size:14px}dt{color:var(--mute)}dd{margin:0;font-weight:600}
+.ok{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--acc-soft);color:var(--acc-ink);font-size:14px;font-weight:600;word-break:break-all}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.thumb{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--soft)}
+.thumb img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
+.thumb span{position:absolute;inset:auto 0 0 0;padding:4px 6px;font-size:12px;background:light-dark(#ffffffe0,#000000b0)}
+.thumb button{position:absolute;top:4px;right:4px;min-height:32px;width:32px;padding:0;border-radius:8px}
+.note{display:flex;gap:10px;padding:12px 14px;border-radius:10px;background:var(--acc-soft);color:var(--acc-ink);font-size:14px}
+.err{padding:12px 14px;border-radius:10px;background:var(--bad);color:var(--bad-ink);font-size:14px}
+.bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}.bar div{height:100%;background:var(--acc);width:0;transition:width .3s}
+.pills{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;font-weight:600}
+.pill{padding:5px 10px;border-radius:999px;background:var(--acc-soft);color:var(--acc-ink)}.pill.w{background:var(--warn);color:var(--warn-ink)}.pill.b{background:var(--bad);color:var(--bad-ink)}
+.viewer{flex:1 1 340px;position:sticky;top:12px;display:flex;flex-direction:column;gap:10px}
+.viewer .frame{border-radius:12px;overflow:auto;max-height:78vh;background:var(--soft);border:1px solid var(--line)}
+.viewer img{display:block;width:100%}
+.viewer.zoom img{width:220%}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}
+th,td{padding:4px;border-bottom:1px solid var(--line);text-align:center}
+thead th{background:var(--soft);font-size:12px;font-weight:600;position:sticky;top:0;z-index:1;padding:8px 4px}
+thead th small{display:block;font-weight:400;color:var(--mute)}
+tbody th{text-align:right;font-weight:500;padding:4px 10px;white-space:nowrap;position:sticky;left:0;background:var(--card);z-index:1}
+tbody tr:last-child>*{border-bottom:0}
+td input{width:54px;min-height:36px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--ink);text-align:center;font:500 16px Inter,sans-serif}
+td input:hover{border-color:var(--line)}
+td.unc input{background:var(--warn);color:var(--warn-ink);border:2px solid var(--warn-line);font-weight:700}
+td.bad input{background:var(--bad);color:var(--bad-ink);border:2px solid var(--bad-ink);font-weight:700}
+td.lf,th.lf{background:var(--acc-soft);color:var(--acc-ink);font-weight:700;min-width:70px}
+tr.empty th{color:var(--mute)}
+.unm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;padding:8px 0;border-bottom:1px solid var(--line)}
+select{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:15px Inter,"Noto Sans Arabic",sans-serif;padding:0 8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{padding:16px;border-radius:12px;background:var(--soft)}.stat b{display:block;font-size:30px;line-height:1.1}.stat span{font-size:13px;color:var(--mute)}
+.stat.g{background:var(--acc-soft)}.stat.g b{color:var(--acc-ink)}
+ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+#sheetWrap{overflow:auto;background:#d9d9d4;border-radius:12px;padding:16px;max-height:80vh}
+#sheet{width:794px;margin:0 auto;background:#fff;color:#111;padding:34px 34px 26px;font-family:"Noto Sans Arabic",Inter,sans-serif;box-shadow:0 2px 10px #0003}
+#sheet .sh{text-align:center;border:2px solid #111;border-radius:12px;padding:10px 12px;margin-bottom:10px}
+#sheet .sh b{display:block;font-size:22px;line-height:1.3}
+#sheet .meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;font-size:13px;margin-top:4px}
+#sheet table{width:100%;border-collapse:collapse;table-layout:fixed}
+#sheet th,#sheet td{border:1px solid #222;height:24px;padding:0 3px;font-size:12.5px;text-align:center;position:static;background:none;color:#111}
+#sheet thead th{background:#ECECE6;font-family:Inter,sans-serif;font-weight:700;font-size:12px;height:28px}
+#sheet td.nm{text-align:right;white-space:nowrap;overflow:hidden;font-size:13px}
+#sheet .ft{display:flex;justify-content:space-between;font-size:10.5px;color:#444;margin-top:6px;font-family:Inter,sans-serif}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg></div>
+    <div><b>Notes par photo</b><small>Remplir le livret de compétences Massar à partir d'une fiche photographiée</small></div>
+  </div>
+  <div class="chips" id="chips"></div>
+</header>
+
+<nav aria-label="Étapes">
+  <button data-go="1" aria-current="step"><i>1</i>Modèle et photos</button>
+  <button data-go="2" disabled><i>2</i>Vérifier les notes</button>
+  <button data-go="3" disabled><i>3</i>Exporter vers Massar</button>
+</nav>
+
+<main>
+<!-- STEP 1 -->
+<section id="s1">
+  <details class="card" id="apiCard" style="margin-bottom:20px">
+    <summary style="cursor:pointer;font-weight:700;font-size:17px;min-height:28px">Connexion à Claude (clé API) <span class="mute" id="apiState" style="font-weight:500"></span></summary>
+    <p class="mute">La lecture des photos utilise l'API Claude d'Anthropic avec <b>votre propre clé</b> (créée sur platform.claude.com, rubrique API keys). La clé reste dans ce navigateur : elle n'est envoyée qu'à api.anthropic.com. N'utilisez pas cette page sur un ordinateur partagé avec « Mémoriser » coché.</p>
+    <div class="row" style="gap:12px;align-items:flex-end">
+      <label style="flex:3 1 280px;display:flex;flex-direction:column;gap:4px;font-size:14px">Clé API
+        <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-..." style="min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:16px Inter,sans-serif;padding:0 12px"></label>
+      <label style="flex:1 1 200px;display:flex;flex-direction:column;gap:4px;font-size:14px">Modèle
+        <select id="apiModel" style="min-height:44px"><option value="claude-opus-5-5">Claude Opus 5.5 (le plus précis)</option><option value="claude-sonnet-5-5">Claude Sonnet 5.5 (moins cher)</option></select></label>
+      <label style="display:flex;gap:8px;align-items:center;font-size:14px;min-height:44px"><input type="checkbox" id="apiRemember" checked style="width:20px;height:20px">Mémoriser</label>
+      <button id="apiTest">Vérifier la clé</button>
+    </div>
+    <p class="mute" id="apiMsg" aria-live="polite"></p>
+  </details>
+  <div class="row">
+    <div class="card" style="flex:1 1 340px">
+      <h2>1. Modèle Massar (.xlsx)</h2>
+      <p class="mute">Le fichier « LivretsDeCompetences » exporté de Massar, non modifié.</p>
+      <label class="drop" id="tplDrop">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></svg>
+        <span><b>Choisir le modèle</b> ou le déposer ici</span>
+        <input type="file" id="tplIn" accept=".xlsx" hidden>
+      </label>
+      <div id="tplInfo" hidden></div>
+    </div>
+    <div class="card" style="flex:2 1 460px">
+      <h2>2. Photos de la fiche de notes</h2>
+      <p class="mute">JPG, PNG ou WebP, prises à plat et bien éclairées. Plusieurs pages : ajoutez-les toutes.</p>
+      <label class="drop" id="imgDrop">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        <span><b>Choisir des photos</b> ou les déposer ici</span>
+        <input type="file" id="imgIn" accept="image/jpeg,image/png,image/webp" multiple hidden>
+      </label>
+      <div class="thumbs" id="thumbs"></div>
+      <div class="note"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+        <p>Règle appliquée : la colonne imprimée « LC3 » est lue comme <b>LF1</b>. La compétence <b>LF</b> envoyée à Massar est la <b>moyenne de LF1 et LF2</b>, sans arrondi. Notes sur 10.</p></div>
+      <div id="readErr" class="err" hidden></div>
+      <div id="prog" hidden><p class="mute" id="progTxt"></p><div class="bar"><div id="progBar"></div></div></div>
+      <div class="acts">
+        <button class="pri" id="readBtn" disabled>Lire les notes avec Claude</button>
+        <button id="manualBtn" disabled>Saisir manuellement</button>
+      </div>
+      <p class="mute" id="readHint">Chargez d'abord le modèle et au moins une photo.</p>
+    </div>
+  </div>
+  <div class="card" id="sheetPanel" style="margin-top:20px" hidden>
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end">
+      <div><h2>Fiche à remplir à la main</h2>
+      <p class="mute">Générée à partir du modèle : mêmes élèves, même ordre, colonnes dans l'ordre de la fiche habituelle (LF1 déjà corrigé). Imprimez-la, remplissez-la, puis photographiez-la ici.</p></div>
+      <div class="acts"><button class="pri" id="pdfBtn">Télécharger la fiche (PDF)</button><button id="sheetClose">Fermer</button></div>
+    </div>
+    <p class="mute" id="pdfMsg" aria-live="polite"></p>
+    <div id="sheetWrap"><div id="sheet"></div></div>
+  </div>
+</section>
+
+<!-- STEP 2 -->
+<section id="s2" hidden>
+  <div class="row">
+    <div class="viewer" id="viewer">
+      <div class="acts" id="photoTabs"></div>
+      <div class="frame"><img id="bigImg" alt="Photo de la fiche de notes"></div>
+      <div class="acts"><button id="zoomBtn">Agrandir</button></div>
+    </div>
+    <div style="flex:999 1 640px;display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end">
+        <div><h1>Vérifiez les notes reconnues</h1>
+        <p class="mute">Notes sur 10. Cliquez une case pour la corriger. Orange : lecture incertaine. Rouge : hors de 0–10 ou illisible.</p></div>
+        <div class="pills" id="pills"></div>
+      </div>
+      <div id="unmatched"></div>
+      <div class="scroll" style="max-height:72vh"><table id="grid"></table></div>
+      <div class="acts" style="justify-content:flex-end">
+        <button id="nextBtn">Prochaine case à vérifier</button>
+        <button class="pri" id="toS3">Valider et continuer</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STEP 3 -->
+<section id="s3" hidden>
+  <div class="card" style="max-width:760px;margin:0 auto">
+    <h1>Transmettre au modèle Massar</h1>
+    <div class="stats" id="stats"></div>
+    <div id="blockers"></div>
+    <ul>
+      <li>Les notes sont écrites uniquement dans les cases de saisie du modèle (élèves × compétences).</li>
+      <li>LF (ligne LF2 du modèle) = moyenne de LF1 et LF2 de la fiche, décimales conservées.</li>
+      <li>Codes élèves, lignes masquées, mise en forme et protection de la feuille sont conservés.</li>
+      <li>Une case laissée vide sur la fiche reste vide dans le fichier.</li>
+    </ul>
+    <div class="acts">
+      <button class="pri" id="dlBtn">Télécharger le fichier Excel rempli</button>
+      <button data-go="2">Revenir à la vérification</button>
+    </div>
+    <p class="mute" id="dlMsg"></p>
+    <p class="mute">Importez ensuite ce fichier dans Massar, rubrique livret de compétences.</p>
+  </div>
+</section>
+</main>
+
+<script src="lib/jszip.min.js"></script>
+<script src="lib/anthropic-sdk.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+/* ---------- Claude API (standalone) ---------- */
+const LS = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
+const apiKey = () => ($('#apiKey').value || '').trim();
+function client() { return new Anthropic({ apiKey: apiKey(), dangerouslyAllowBrowser: true, maxRetries: 2 }); }
+function friendly(e) {
+  const A = window.Anthropic;
+  if (A && e instanceof A.AuthenticationError) return Object.assign(new Error('clé API invalide ou révoquée'), { code: 'auth' });
+  if (A && e instanceof A.PermissionDeniedError) return Object.assign(new Error("cette clé n'a pas accès à ce modèle"), { code: 'auth' });
+  if (A && e instanceof A.RateLimitError) return Object.assign(new Error('limite de requêtes atteinte'), { code: 'rate_limited' });
+  if (A && e instanceof A.BadRequestError) return Object.assign(new Error('requête refusée : ' + e.message), { code: 'bad' });
+  if (A && e instanceof A.APIConnectionError) return Object.assign(new Error('pas de connexion à api.anthropic.com'), { code: 'net' });
+  if (A && e instanceof A.APIError) return Object.assign(new Error(`erreur du service (${e.status})`), { code: 'api' });
+  return e;
+}
+const b64 = blob => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = ko; r.readAsDataURL(blob); });
+function gradeSchema() {
+  const g = {}; for (const c of inCodes()) g[c] = { type: ['number', 'null'] };
+  return { type: 'object', additionalProperties: false, required: ['class_on_sheet', 'columns_seen', 'rows', 'remarks'], properties: {
+    class_on_sheet: { type: 'string' }, columns_seen: { type: 'array', items: { type: 'string' } }, remarks: { type: 'string' },
+    rows: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['num', 'name_read', 'student', 'grades', 'uncertain'], properties: {
+      num: { type: ['integer', 'null'] }, name_read: { type: 'string' }, student: { type: ['integer', 'null'] },
+      grades: { type: 'object', additionalProperties: false, required: Object.keys(g), properties: g },
+      uncertain: { type: 'array', items: { type: 'string' } } } } } } };
+}
+async function readImage(prompt, { images, onText }) {
+  if (!apiKey()) throw Object.assign(new Error('aucune clé API : ouvrez « Connexion à Claude »'), { code: 'auth' });
+  const content = [];
+  for (const im of images) content.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: await b64(im) } });
+  content.push({ type: 'text', text: prompt });
+  let text = '';
+  try {
+    const stream = client().beta.messages.stream({
+      model: $('#apiModel').value, max_tokens: 32000,
+      betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
+      output_config: { effort: 'high', format: { type: 'json_schema', schema: gradeSchema() } },
+      messages: [{ role: 'user', content }],
+    });
+    stream.on('text', d => { text += d; onText && onText({ text }); });
+    const msg = await stream.finalMessage();
+    if (msg.stop_reason === 'refusal') throw new Error('Claude a refusé de traiter cette image');
+    if (msg.stop_reason === 'max_tokens') throw new Error('réponse trop longue, coupée');
+    text = msg.content.filter(b => b.type === 'text').map(b => b.text).join('');
+    return { text };
+  } catch (e) { throw friendly(e); }
+}
+readImage.limits = async () => ({ images: true });
+const localDownloads = { save: async ({ filename, data }) => {
+  const url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data]));
+  const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+  return { status: 'saved' };
+} };
+const cap = async n => n === 'sample' ? (window.Anthropic ? readImage : null) : n === 'downloads' ? localDownloads : null;
+function apiInit() {
+  const k = LS.get('massar-notes:key'), m = LS.get('massar-notes:model');
+  if (k) $('#apiKey').value = k; if (m) $('#apiModel').value = m;
+  $('#apiRemember').checked = LS.get('massar-notes:remember') !== '0';
+  apiState(); if (!k) $('#apiCard').open = true;
+}
+function apiSave() {
+  const r = $('#apiRemember').checked; LS.set('massar-notes:remember', r ? '1' : '0');
+  LS.set('massar-notes:key', r && apiKey() ? apiKey() : null); LS.set('massar-notes:model', $('#apiModel').value); apiState();
+}
+function apiState() { $('#apiState').textContent = apiKey() ? '· clé renseignée' : '· aucune clé'; }
+async function apiTest() {
+  const m = $('#apiMsg'); m.textContent = 'Vérification…';
+  try { if (!apiKey()) throw new Error('saisissez une clé'); await client().models.retrieve($('#apiModel').value); m.textContent = 'Clé valide, modèle disponible.'; }
+  catch (e) { m.textContent = 'Échec : ' + friendly(e).message; }
+}
+const NS_R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+
+let tpl = null;          // {zip, name, sheetPath, sheetXml, info, students, comps}
+let photos = [];         // {name, blob, url}
+let cols = [];           // display columns: {code, label, kind:'in'|'lf'}
+let G = [];              // G[i][code] = {v:'7,5', unc:bool}
+let unmatched = [];      // rows read but not matched to a student
+let step = 1, cur = 0;
+
+/* ---------- utils ---------- */
+const colIdx = L => [...L].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0);
+const colLet = n => { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = (n - m - 1) / 26; } return s; };
+const splitRef = r => { const m = /^([A-Z]+)(\d+)$/.exec(r); return m ? [m[1], +m[2]] : null; };
+const num = v => { if (v == null) return null; const s = String(v).trim().replace(',', '.'); if (s === '') return null; return /^-?\d+(\.\d+)?$/.test(s) ? +s : NaN; };
+const fmt = n => n == null || Number.isNaN(n) ? '' : String(Math.round(n * 1000) / 1000).replace('.', ',');
+const norm = s => String(s || '').replace(/[ً-ٰٟ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim();
+
+/* ---------- template ---------- */
+async function loadTemplate(file) {
+  const zip = await JSZip.loadAsync(file);
+  const P = new DOMParser();
+  const wb = P.parseFromString(await zip.file('xl/workbook.xml').async('string'), 'application/xml');
+  const rels = P.parseFromString(await zip.file('xl/_rels/workbook.xml.rels').async('string'), 'application/xml');
+  const sh = wb.getElementsByTagName('sheet')[0];
+  const rid = sh.getAttributeNS(NS_R, 'id') || sh.getAttribute('r:id');
+  const rel = [...rels.getElementsByTagName('Relationship')].find(r => r.getAttribute('Id') === rid);
+  let target = rel.getAttribute('Target').replace(/^\//, '');
+  const sheetPath = target.startsWith('xl/') ? target : 'xl/' + target;
+  let ss = [];
+  const ssf = zip.file('xl/sharedStrings.xml');
+  if (ssf) {
+    const sd = P.parseFromString(await ssf.async('string'), 'application/xml');
+    ss = [...sd.getElementsByTagName('si')].map(si => [...si.getElementsByTagName('t')].map(t => t.textContent).join(''));
+  }
+  const sheetXml = await zip.file(sheetPath).async('string');
+  const doc = P.parseFromString(sheetXml, 'application/xml');
+  const cells = {};
+  for (const c of doc.getElementsByTagName('c')) {
+    const r = c.getAttribute('r'), t = c.getAttribute('t');
+    const v = c.getElementsByTagName('v')[0];
+    let val = null;
+    if (t === 's' && v) val = ss[+v.textContent];
+    else if (t === 'inlineStr') val = [...c.getElementsByTagName('t')].map(x => x.textContent).join('');
+    else if (v) val = v.textContent;
+    if (val != null && String(val).trim() !== '') cells[r] = String(val);
+  }
+  // find header row: the row where column C holds "الرمز"
+  let hdr = 11;
+  for (const [r, v] of Object.entries(cells)) { const p = splitRef(r); if (p && p[0] === 'C' && v.trim() === 'الرمز') { hdr = p[1]; break; } }
+  const students = [];
+  for (let c = colIdx('E'); c < colIdx('E') + 200; c++) {
+    const L = colLet(c), name = cells[L + hdr];
+    if (!name) break;
+    students.push({ col: L, name: name.trim(), code: cells[L + (hdr - 1)] || '' });
+  }
+  const comps = [];
+  let group = '';
+  for (let r = hdr + 1; r < hdr + 200; r++) {
+    const code = (cells['C' + r] || '').trim(), label = (cells['D' + r] || '').trim();
+    if (!code && !label) break;
+    if (cells['B' + r]) group = cells['B' + r].trim();
+    comps.push({ row: r, code, label, group });
+  }
+  if (!students.length || !comps.length) throw new Error('Ce fichier ne ressemble pas à un livret de compétences Massar (élèves ou compétences introuvables).');
+  const info = { academie: cells.C3, province: cells.H3, etab: cells.O3, niveau: cells.C4, classe: cells.H4, matiere: cells.O4, etape: cells.C5, annee: cells.C6 };
+  return { zip, name: file.name, sheetPath, sheetXml, info, students, comps };
+}
+
+function buildCols() {
+  cols = [];
+  for (const c of tpl.comps) {
+    if (c.code.toUpperCase() === 'LF2') {
+      cols.push({ code: 'LF1', label: 'LF1', sub: '« LC3 »', kind: 'in' });
+      cols.push({ code: 'LF2', label: 'LF2', kind: 'in' });
+      cols.push({ code: 'LF', label: 'LF', sub: 'moyenne → Massar', kind: 'lf' });
+    } else cols.push({ code: c.code, label: c.code, kind: 'in' });
+  }
+}
+const inCodes = () => cols.filter(c => c.kind === 'in').map(c => c.code);
+
+function resetGrid() { G = tpl.students.map(() => ({})); unmatched = []; readStats = { rows: 0, matched: 0, classes: [] }; }
+
+function lfOf(i) {
+  const a = num(G[i].LF1?.v), b = num(G[i].LF2?.v);
+  if (a == null && b == null) return { v: null };
+  if (a == null || b == null || Number.isNaN(a) || Number.isNaN(b)) return { v: null, warn: true };
+  return { v: (a + b) / 2 };
+}
+
+/* ---------- photos ---------- */
+async function shrink(blob, max = 2400) {
+  const bmp = await createImageBitmap(blob);
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+  cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+  let out = null;
+  for (const q of [0.9, 0.8, 0.7, 0.6]) { out = await new Promise(r => cv.toBlob(r, 'image/jpeg', q)); if (out.size < 3.6e6) break; } // API limit: 5 MB per image once encoded
+  return out;
+}
+
+function addPhotos(files) {
+  for (const f of files) {
+    if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { showErr(`« ${f.name} » n'est pas une image JPG, PNG ou WebP (les photos HEIC d'iPhone doivent d'abord être converties en JPG).`); continue; }
+    photos.push({ name: f.name, blob: f, url: URL.createObjectURL(f) });
+  }
+  renderThumbs(); refreshS1();
+}
+function renderThumbs() {
+  $('#thumbs').innerHTML = photos.map((p, i) => `<div class="thumb"><img src="${p.url}" alt=""><span>Page ${i + 1}</span><button data-rm="${i}" aria-label="Retirer la page ${i + 1}">✕</button></div>`).join('');
+}
+
+/* ---------- Claude reading ---------- */
+function buildPrompt() {
+  const list = tpl.students.map((s, i) => `${i}: ${s.name}`).join('\n');
+  const codes = inCodes();
+  return `Tu lis la photo d'une fiche de notes papier d'une classe de primaire marocaine (matière : ${tpl.info.matiere || ''}, classe : ${tpl.info.classe || ''}).
+La fiche est un tableau : une ligne par élève (nom en arabe), une colonne par compétence, notes sur 10 (décimales possibles, ex. 7,5 ou 7.5).
+
+RÈGLE IMPORTANTE : la colonne dont l'en-tête imprimé est « LC3 » a été corrigée au crayon : c'est en réalité LF1. Mets ses notes dans "LF1", jamais dans "LC3".
+
+Disposition habituelle de la fiche : numéro (رت) et nom de l'élève à droite, puis les colonnes de droite à gauche : PO1, PO2, CO1, CO2, V2, V1, LC1, LC2, LC3 (= LF1), LF2, PE1, OL1. L'en-tête « O11 » ou « 0L1 » signifie OL1. Si la fiche porte déjà l'en-tête LF1 (fiche générée par cet outil), utilise-le tel quel. Lis quand même les en-têtes imprimés pour vérifier l'ordre.
+Écriture manuscrite : le chiffre 2 est souvent écrit avec une boucle (forme proche de « ꝸ » ou d'un 2 cursif) : c'est bien 2, pas 9 ni une lettre. Les décimales s'écrivent avec une virgule (2,5 ; 3,75 ; 6,25 ; 8,25 ; 9,25). Une note ne dépasse jamais 10. Une barre ou un tiret seul = case vide.
+Lis chaque ligne en suivant bien la même ligne horizontale du nom jusqu'à OL1, sans glisser vers la ligne voisine.
+
+Codes de colonnes à renvoyer (exactement ceux-ci) : ${codes.join(', ')}
+Compétences du modèle (code : intitulé) :
+${tpl.comps.map(c => `${c.code} : ${c.label}`).join('\n')}
+
+Liste officielle des élèves (index : nom) :
+${list}
+
+Pour chaque ligne d'élève visible sur la photo :
+- "name_read" : le nom tel que tu le lis ;
+- "num" : le numéro de ligne imprimé (رت) ;
+- "student" : l'index de l'élève correspondant dans la liste officielle, ou null. Associe UNIQUEMENT si le nom de famille ET le prénom correspondent (petites fautes de lecture tolérées, ordre indifférent). Même nom de famille mais prénom différent = autre élève = null. Si la fiche concerne visiblement une autre classe, mets null partout : n'invente jamais d'association ;
+- "grades" : un objet code -> note (nombre) ou null si la case est vide ou illisible ;
+- "uncertain" : la liste des codes dont la lecture est douteuse.
+Ne devine jamais une note illisible : mets null et ajoute le code dans "uncertain".
+
+Réponds UNIQUEMENT par un JSON valide, sans texte autour :
+{"class_on_sheet":"classe/section/école imprimées sur la fiche si visibles","columns_seen":["en-têtes lus de gauche à droite ou de droite à gauche tels qu'imprimés"],"rows":[{"num":1,"name_read":"...","student":0,"grades":{"PO1":7.5},"uncertain":["PO2"]}],"remarks":"problèmes éventuels de lecture"}`;
+}
+
+function parseJson(text) {
+  const a = text.indexOf('{'), b = text.lastIndexOf('}');
+  if (a < 0 || b < a) throw new Error('Réponse illisible');
+  return JSON.parse(text.slice(a, b + 1));
+}
+
+function lev(a, b) {
+  const d = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } }
+  return d[b.length];
+}
+const toks = s => norm(s).replace(/[^\u0600-\u06FFa-zA-Z ]/g, ' ').split(' ').map(t => t.replace(/^ال/, '')).filter(t => t.length > 1);
+// a read name matches an official one only if (almost) every part of the official name is found
+function nameOk(read, official) {
+  const A = toks(read), B = toks(official);
+  if (!A.length || !B.length) return false;
+  const near = b => A.some(a => 1 - lev(a, b) / Math.max(a.length, b.length) >= 0.7);
+  const fam = B.find(t => !['ابن', 'بن', 'ايت', 'اولاد', 'ولد'].includes(t)) || B[0]; // Massar lists the family name first
+  return near(fam) && B.filter(near).length >= Math.min(2, B.length);
+}
+let readStats = { rows: 0, matched: 0, classes: [] };
+function mergeRead(res, page) {
+  const codes = inCodes();
+  const taken = new Set();
+  if (res.class_on_sheet) readStats.classes.push(String(res.class_on_sheet));
+  for (const row of res.rows || []) {
+    readStats.rows++;
+    const grades = {};
+    for (const [k0, v] of Object.entries(row.grades || {})) {
+      const k = k0.trim().toUpperCase() === 'LC3' ? 'LF1' : k0.trim();
+      const code = codes.find(c => c.toUpperCase() === k.toUpperCase());
+      if (code) grades[code] = v;
+    }
+    const unc = new Set((row.uncertain || []).map(k => { k = String(k).trim(); return k.toUpperCase() === 'LC3' ? 'LF1' : k; }));
+    let i = Number.isInteger(row.student) && row.student >= 0 && row.student < tpl.students.length ? row.student : null;
+    let hint = null;
+    if (i != null && !nameOk(row.name_read, tpl.students[i].name)) { hint = i; i = null; }
+    if (i == null && row.name_read) { const j = tpl.students.findIndex((s, k) => !taken.has(k) && nameOk(row.name_read, s.name)); if (j >= 0) i = j; }
+    if (i != null && taken.has(i)) { hint = i; i = null; }
+    if (i == null) { unmatched.push({ name: row.name_read || '(nom illisible)', num: row.num, grades, unc, page, hint }); continue; }
+    taken.add(i); readStats.matched++;
+    applyRow(i, grades, unc);
+  }
+}
+function applyRow(i, grades, unc) {
+  for (const code of inCodes()) {
+    const has = code in grades;
+    const v = grades[code];
+    const val = v == null ? '' : fmt(num(v));
+    const prev = G[i][code];
+    if (prev && prev.v !== '' && has && val !== '' && prev.v !== val) { G[i][code] = { v: prev.v, unc: true }; continue; } // conflict between pages
+    if (prev && prev.v !== '' && !(has && val !== '')) continue;
+    if (!has && !prev) continue;
+    G[i][code] = { v: val, unc: unc.has(code) || (has && v != null && Number.isNaN(num(v))) || (prev?.unc ?? false) };
+  }
+}
+
+async function readAll() {
+  hideErr();
+  const sample = await cap('sample');
+  if (!sample) { showErr("La lecture automatique n'est pas disponible ici. Utilisez « Saisir manuellement », ou configurez votre clé API Anthropic (encadré « Connexion à Claude »)."); return; }
+  let lim = null; try { lim = await sample.limits(); } catch {}
+  if (lim && !lim.images) { showErr("La lecture d'images n'est pas disponible dans cette vue. Utilisez « Saisir manuellement »."); return; }
+  $('#readBtn').disabled = true; $('#prog').hidden = false;
+  resetGrid();
+  const remarks = [];
+  try {
+    for (let p = 0; p < photos.length; p++) {
+      setProg(`Lecture de la page ${p + 1} sur ${photos.length}…`, p / photos.length);
+      const img = await shrink(photos[p].blob);
+      let res = null, last = null;
+      for (let attempt = 0; attempt < 2 && !res; attempt++) {
+        try {
+          const out = await sample(buildPrompt(), { images: [img], modelTier: 'complex', onText: ({ text }) => setProg(`Lecture de la page ${p + 1} sur ${photos.length}… (${text.length} caractères reçus)`, p / photos.length) });
+          res = parseJson(out.text);
+        } catch (e) { last = e; if (e && ['not_granted', 'rate_limited', 'auth', 'net', 'bad'].includes(e.code)) break; }
+      }
+      if (!res) throw last || new Error('lecture impossible');
+      mergeRead(res, p);
+      if (res.remarks) remarks.push(`Page ${p + 1} : ${res.remarks}`);
+    }
+    setProg('Lecture terminée.', 1);
+    window._remarks = remarks;
+    go(2);
+  } catch (e) {
+    const code = e && e.code;
+    showErr(code === 'auth' ? `Connexion à Claude impossible : ${e.message}. Vérifiez la clé dans « Connexion à Claude ».`
+      : code === 'net' ? "Pas de connexion à Internet ou à api.anthropic.com. Vérifiez la connexion et réessayez."
+      : code === 'not_granted' ? "Vous n'avez pas autorisé la lecture par Claude. Vous pouvez saisir les notes manuellement."
+      : code === 'rate_limited' ? 'Trop de demandes en peu de temps. Patientez une minute puis réessayez.'
+      : `La lecture a échoué (${e && e.message || e}). Réessayez avec une photo plus nette, ou saisissez manuellement.`);
+  } finally { $('#readBtn').disabled = false; }
+}
+function setProg(t, f) { $('#progTxt').textContent = t; $('#progBar').style.width = Math.round(f * 100) + '%'; }
+function showErr(m) { const e = $('#readErr'); e.textContent = m; e.hidden = false; }
+function hideErr() { $('#readErr').hidden = true; }
+
+/* ---------- step 2 grid ---------- */
+function cellState(i, code) {
+  const c = G[i][code]; if (!c) return '';
+  const n = num(c.v);
+  if (Number.isNaN(n) || (n != null && (n < 0 || n > 10))) return 'bad';
+  if (c.unc) return 'unc';
+  return '';
+}
+function renderGrid() {
+  const head = `<thead><tr><th scope="col" style="text-align:right;padding-right:10px">Élève</th>${cols.map(c => `<th scope="col" class="${c.kind === 'lf' ? 'lf' : ''}">${esc(c.label)}${c.sub ? `<small>${esc(c.sub)}</small>` : ''}</th>`).join('')}</tr></thead>`;
+  const body = tpl.students.map((s, i) => {
+    const empty = inCodes().every(k => !G[i][k] || G[i][k].v === '');
+    return `<tr class="${empty ? 'empty' : ''}"><th scope="row" dir="rtl">${esc(s.name)}</th>${cols.map(c => {
+      if (c.kind === 'lf') { const l = lfOf(i); return `<td class="lf" data-lf="${i}">${l.warn ? '<span title="LF1 ou LF2 manquant">?</span>' : esc(fmt(l.v))}</td>`; }
+      const st = cellState(i, c.code);
+      return `<td class="${st}"><input inputmode="decimal" aria-label="${esc(s.name)} ${esc(c.code)}" data-i="${i}" data-k="${esc(c.code)}" value="${esc(G[i][c.code]?.v || '')}"></td>`;
+    }).join('')}</tr>`;
+  }).join('');
+  $('#grid').innerHTML = head + `<tbody>${body}</tbody>`;
+  renderPills(); renderUnmatched();
+}
+function counts() {
+  let filled = 0, unc = 0, bad = 0, missing = 0, lfWarn = 0;
+  tpl.students.forEach((s, i) => {
+    for (const k of inCodes()) { const st = cellState(i, k); if (G[i][k]?.v) filled++; else missing++; if (st === 'unc') unc++; if (st === 'bad') bad++; }
+    if (lfOf(i).warn) lfWarn++;
+  });
+  return { filled, unc, bad, missing, lfWarn };
+}
+function renderPills() {
+  const c = counts();
+  $('#pills').innerHTML = `<span class="pill">${c.filled} notes</span>${c.unc ? `<span class="pill w">${c.unc} à vérifier</span>` : ''}${c.bad ? `<span class="pill b">${c.bad} invalides</span>` : ''}${c.missing ? `<span class="pill w">${c.missing} vides</span>` : ''}`;
+}
+function renderUnmatched() {
+  const box = $('#unmatched');
+  const rem = (window._remarks || []).filter(Boolean);
+  let h = '';
+  if (readStats.rows && readStats.matched / readStats.rows < 0.5) h += `<div class="err" style="margin-bottom:8px"><b>Cette fiche ne semble pas correspondre au modèle chargé.</b> Seulement ${readStats.matched} ligne(s) sur ${readStats.rows} correspondent à un élève de la classe ${esc(tpl.info.classe || '')}${readStats.classes.length ? ` (fiche : ${esc(readStats.classes.join(' ; '))})` : ''}. Vérifiez que le modèle Massar et la photo concernent la même classe.</div>`;
+  h += rem.length ? `<div class="note" style="margin-bottom:8px"><p>${rem.map(esc).join('<br>')}</p></div>` : '';
+  if (unmatched.length) {
+    const opts = tpl.students.map((s, i) => `<option value="${i}">${esc(s.name)}</option>`).join('');
+    h += `<div class="card" style="padding:14px;gap:6px;border-color:var(--warn-line)"><h2>Lignes non associées à un élève (${unmatched.length})</h2><p class="mute">Choisissez l'élève correspondant pour reporter ses notes.</p>` +
+      unmatched.map((u, j) => `<div class="unm"><span dir="rtl">${u.num != null ? esc(u.num) + '. ' : ''}<b>${esc(u.name)}</b></span>${u.hint != null ? `<span class="mute" dir="rtl">proche de : ${esc(tpl.students[u.hint].name)} ?</span>` : ''}<span class="mute">page ${u.page + 1} · ${esc(Object.entries(u.grades).map(([k, v]) => k + ' ' + fmt(num(v))).join(' · '))}</span><select data-um="${j}" aria-label="Élève pour ${esc(u.name)}"><option value="">— choisir —</option>${opts}</select><button data-umx="${j}">Ignorer</button></div>`).join('') + '</div>';
+  }
+  box.innerHTML = h;
+}
+function updateRow(i) {
+  const td = document.querySelector(`[data-lf="${i}"]`);
+  if (td) { const l = lfOf(i); td.innerHTML = l.warn ? '<span title="LF1 ou LF2 manquant">?</span>' : esc(fmt(l.v)); }
+}
+function showPhoto(n) {
+  if (!photos.length) { $('#viewer').hidden = true; return; }
+  $('#viewer').hidden = false;
+  cur = Math.max(0, Math.min(n, photos.length - 1));
+  $('#bigImg').src = photos[cur].url;
+  $('#photoTabs').innerHTML = photos.length > 1 ? photos.map((p, i) => `<button data-ph="${i}" ${i === cur ? 'class="pri"' : ''}>Page ${i + 1}</button>`).join('') : '';
+}
+
+/* ---------- step 3 & export ---------- */
+function renderS3() {
+  const c = counts();
+  const sent = tpl.students.length * tpl.comps.length;
+  let written = 0;
+  tpl.students.forEach((s, i) => tpl.comps.forEach(cp => { if (valueFor(i, cp) != null) written++; }));
+  $('#stats').innerHTML = `<div class="stat g"><b>${written}</b><span>cases remplies sur ${sent}</span></div><div class="stat"><b>${tpl.students.length}</b><span>élèves</span></div><div class="stat"><b>${tpl.comps.length}</b><span>compétences</span></div>`;
+  const bl = [];
+  if (c.bad) bl.push(`${c.bad} note(s) invalide(s) ou hors de 0–10 : corrigez-les avant l'export.`);
+  const warn = [];
+  if (c.unc) warn.push(`${c.unc} case(s) encore marquée(s) incertaine(s).`);
+  if (c.lfWarn) warn.push(`${c.lfWarn} élève(s) avec LF1 ou LF2 manquant : LF restera vide.`);
+  if (written < sent) warn.push(`${sent - written} case(s) resteront vides.`);
+  $('#blockers').innerHTML = (bl.length ? `<div class="err">${bl.map(esc).join('<br>')}</div>` : '') + (warn.length ? `<div class="note" style="background:var(--warn);color:var(--warn-ink)"><p>${warn.map(esc).join('<br>')}</p></div>` : '');
+  $('#dlBtn').disabled = !!bl.length;
+}
+function valueFor(i, cp) {
+  if (cp.code.toUpperCase() === 'LF2') return lfOf(i).v;
+  const n = num(G[i][cp.code]?.v);
+  return n == null || Number.isNaN(n) ? null : n;
+}
+async function buildXlsx() {
+  const doc = new DOMParser().parseFromString(tpl.sheetXml, 'application/xml');
+  const ns = doc.documentElement.namespaceURI;
+  const sd = doc.getElementsByTagName('sheetData')[0];
+  const rowsByNum = {};
+  for (const r of sd.getElementsByTagName('row')) rowsByNum[r.getAttribute('r')] = r;
+  for (const cp of tpl.comps) {
+    let row = rowsByNum[cp.row];
+    if (!row) {
+      row = doc.createElementNS(ns, 'row'); row.setAttribute('r', cp.row);
+      const after = [...sd.getElementsByTagName('row')].find(r => +r.getAttribute('r') > cp.row);
+      sd.insertBefore(row, after || null); rowsByNum[cp.row] = row;
+    }
+    tpl.students.forEach((s, i) => {
+      const v = valueFor(i, cp);
+      const ref = s.col + cp.row;
+      let c = [...row.getElementsByTagName('c')].find(x => x.getAttribute('r') === ref);
+      if (v == null) { if (c) { c.removeAttribute('t'); while (c.firstChild) c.removeChild(c.firstChild); } return; }
+      if (!c) {
+        c = doc.createElementNS(ns, 'c'); c.setAttribute('r', ref);
+        const ci = colIdx(s.col);
+        const after = [...row.getElementsByTagName('c')].find(x => colIdx(splitRef(x.getAttribute('r'))[0]) > ci);
+        row.insertBefore(c, after || null);
+      }
+      c.removeAttribute('t');
+      while (c.firstChild) c.removeChild(c.firstChild);
+      const ve = doc.createElementNS(ns, 'v'); ve.textContent = String(Math.round(v * 1000) / 1000); c.appendChild(ve);
+    });
+  }
+  const xml = new XMLSerializer().serializeToString(doc);
+  const out = tpl.zip;
+  out.file(tpl.sheetPath, xml.startsWith('<?xml') ? xml : '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' + xml);
+  return await out.generateAsync({ type: 'blob', compression: 'DEFLATE', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+async function download() {
+  const msg = $('#dlMsg'); msg.textContent = 'Préparation du fichier…';
+  try {
+    const blob = await buildXlsx();
+    window._lastBlob = blob;
+    const d = await cap('downloads');
+    if (!d) { msg.textContent = "Le téléchargement n'est pas disponible."; return; }
+    const name = tpl.name.replace(/\.xlsx$/i, '') + '_rempli.xlsx';
+    await d.save({ filename: name, data: blob });
+    msg.textContent = `Fichier « ${name} » enregistré.`;
+  } catch (e) {
+    const code = e && e.code;
+    msg.textContent = code === 'declined' ? 'Téléchargement annulé.' : code === 'rate_limited' ? 'Une demande est déjà ouverte, réessayez dans un instant.' : code === 'host_unavailable' ? "Cette application ne peut pas enregistrer de fichier : ouvrez la page dans un navigateur ou sur ordinateur." : `Échec : ${e && e.message || e}`;
+  }
+}
+
+/* ---------- blank sheet ---------- */
+function renderSheet() {
+  const i = tpl.info, codes = inCodes();
+  const rh = Math.max(18, Math.min(30, Math.floor(930 / tpl.students.length)));
+  const row = (s, k) => `<tr style="height:${rh}px"><td>${k + 1}</td><td class="nm">${esc(s.name)}</td>${codes.map(() => '<td></td>').join('')}</tr>`;
+  $('#sheet').innerHTML = `<div dir="rtl">
+    <div class="sh"><b>شبكة تتبع الكفايات — ${esc(i.matiere || '')}</b>
+      <div class="meta"><span>المؤسسة: ${esc(i.etab || '')}</span><span>المستوى: ${esc(i.niveau || '')}</span><span>القسم: ${esc(i.classe || '')}</span><span>${esc(i.etape || '')}</span><span>السنة الدراسية: ${esc(i.annee || '')}</span></div></div>
+    <table><colgroup><col style="width:30px"><col style="width:190px">${codes.map(() => '<col>').join('')}</colgroup>
+      <thead><tr><th>ر.ت</th><th>اسم التلميذ(ة)</th>${codes.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>
+      <tbody>${tpl.students.map(row).join('')}</tbody></table>
+    <div class="ft" dir="ltr"><span>Notes sur 10 · décimales avec une virgule (ex. 7,5) · LF = moyenne de LF1 et LF2</span><span>${esc(i.classe || '')} · ${tpl.students.length} élèves</span></div>
+  </div>`;
+}
+const loadScript = src => new Promise((ok, ko) => { const x = document.createElement('script'); x.src = src; x.onload = ok; x.onerror = () => ko(new Error('chargement impossible : ' + src)); document.head.appendChild(x); });
+async function sheetPdf() {
+  const msg = $('#pdfMsg'), btn = $('#pdfBtn');
+  btn.disabled = true; msg.textContent = 'Création du PDF…';
+  try {
+    if (!window.html2canvas) await loadScript('lib/html2canvas.min.js');
+    if (!window.jspdf) await loadScript('lib/jspdf.umd.min.js');
+    try { await document.fonts.ready; } catch {}
+    const el = $('#sheet');
+    const cv = await html2canvas(el, { scale: 2.5, backgroundColor: '#ffffff', useCORS: true });
+    const pdf = new jspdf.jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+    const W = 210, H = 297, m = 6;
+    let w = W - 2 * m, h = w * cv.height / cv.width;
+    if (h > H - 2 * m) { h = H - 2 * m; w = h * cv.width / cv.height; }
+    pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', (W - w) / 2, m, w, h);
+    const blob = pdf.output('blob');
+    window._lastPdf = blob;
+    const d = await cap('downloads');
+    if (!d) { msg.textContent = "Le téléchargement n'est pas disponible."; return; }
+    const name = `Fiche_${(tpl.info.classe || 'classe').replace(/[^\w-]+/g, '_')}_etape${(String(tpl.info.etape || '').match(/\d+/) || [''])[0]}.pdf`;
+    await d.save({ filename: name, data: blob });
+    msg.textContent = `Fiche « ${name} » enregistrée. Imprimez-la en A4, sans mise à l'échelle.`;
+  } catch (e) {
+    const code = e && e.code;
+    msg.textContent = code === 'declined' ? 'Téléchargement annulé.' : code === 'rate_limited' ? 'Une demande est déjà ouverte, réessayez dans un instant.' : code === 'host_unavailable' ? "Cette application ne peut pas enregistrer de fichier : ouvrez la page dans un navigateur ou sur ordinateur." : `Échec : ${e && e.message || e}`;
+  } finally { btn.disabled = false; }
+}
+
+/* ---------- navigation ---------- */
+function go(n) {
+  if (n > 1 && !tpl) return;
+  step = n;
+  ['#s1', '#s2', '#s3'].forEach((s, i) => $(s).hidden = i + 1 !== n);
+  document.querySelectorAll('nav button').forEach(b => {
+    const k = +b.dataset.go;
+    b.toggleAttribute('aria-current', k === n); if (k === n) b.setAttribute('aria-current', 'step');
+    b.classList.toggle('done', k < n);
+    b.disabled = k > 1 && !(tpl && G.length);
+  });
+  if (n === 2) { renderGrid(); showPhoto(cur); }
+  if (n === 3) renderS3();
+  saveDraft();
+  window.scrollTo(0, 0);
+}
+function refreshS1() {
+  const ready = tpl && photos.length;
+  $('#readBtn').disabled = !ready; $('#manualBtn').disabled = !tpl;
+  $('#readHint').hidden = !!ready;
+}
+
+/* ---------- draft (this browser only) ---------- */
+const dkey = () => tpl ? 'massar-notes:' + [tpl.info.classe, tpl.info.matiere, tpl.info.etape, tpl.info.annee].join('|') : null;
+function saveDraft() { try { if (tpl && G.length) localStorage.setItem(dkey(), JSON.stringify({ G, at: Date.now() })); } catch {} }
+function loadDraft() { try { const d = JSON.parse(localStorage.getItem(dkey()) || 'null'); if (d && Array.isArray(d.G) && d.G.length === tpl.students.length) return d; } catch {} return null; }
+
+/* ---------- events ---------- */
+async function onTemplate(f) {
+  if (!f) return;
+  const box = $('#tplInfo'); box.hidden = false; box.innerHTML = '<p class="mute">Lecture du modèle…</p>';
+  try {
+    if (!window.JSZip) throw new Error('bibliothèque de lecture Excel non chargée, rechargez la page');
+    tpl = await loadTemplate(f); buildCols(); resetGrid();
+    const i = tpl.info;
+    box.innerHTML = `<div class="ok"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none"><path d="M5 12l4 4 10-10"/></svg>${esc(f.name)}</div>
+      <dl><dt>Classe</dt><dd>${esc(i.classe)}</dd><dt>Matière</dt><dd dir="rtl">${esc(i.matiere)}</dd><dt>Étape</dt><dd dir="rtl">${esc(i.etape)}</dd><dt>Élèves</dt><dd>${tpl.students.length}</dd><dt>Compétences</dt><dd>${tpl.comps.length} (${esc(tpl.comps.map(c => c.code).join(', '))})</dd><dt>Établissement</dt><dd dir="rtl">${esc(i.etab)}</dd></dl>`;
+    $('#chips').innerHTML = [i.classe, i.matiere, [i.etape, i.annee].filter(Boolean).join(' · ')].filter(Boolean).map(t => `<span class="chip" dir="auto">${esc(t)}</span>`).join('');
+    const d = loadDraft();
+    box.insertAdjacentHTML('beforeend', `<div class="acts"><button id="sheetBtn">Créer une fiche à remplir</button></div>`);
+    go(1);
+    if (d) box.insertAdjacentHTML('beforeend', `<div class="acts"><button id="resume">Reprendre la saisie enregistrée (${new Date(d.at).toLocaleString('fr-FR')})</button></div>`);
+  } catch (e) { tpl = null; box.innerHTML = `<div class="err">${esc(e.message || e)}</div>`; }
+  refreshS1();
+}
+function wireDrop(el, cb) {
+  el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('over'); });
+  el.addEventListener('dragleave', () => el.classList.remove('over'));
+  el.addEventListener('drop', e => { e.preventDefault(); el.classList.remove('over'); cb([...e.dataTransfer.files]); });
+}
+$('#tplIn').addEventListener('change', e => onTemplate(e.target.files[0]));
+$('#imgIn').addEventListener('change', e => { addPhotos([...e.target.files]); e.target.value = ''; });
+wireDrop($('#tplDrop'), fs => onTemplate(fs[0]));
+wireDrop($('#imgDrop'), addPhotos);
+document.addEventListener('paste', e => { if (step !== 1) return; const fs = [...(e.clipboardData?.files || [])]; if (fs.length) addPhotos(fs); });
+$('#readBtn').addEventListener('click', readAll);
+['#apiKey', '#apiModel', '#apiRemember'].forEach(x => $(x).addEventListener('change', apiSave));
+$('#apiKey').addEventListener('input', apiState);
+$('#apiTest').addEventListener('click', apiTest);
+apiInit();
+$('#manualBtn').addEventListener('click', () => { if (!G.length) resetGrid(); go(2); });
+$('#toS3').addEventListener('click', () => go(3));
+$('#dlBtn').addEventListener('click', download);
+$('#zoomBtn').addEventListener('click', () => { const z = $('#viewer').classList.toggle('zoom'); $('#zoomBtn').textContent = z ? 'Réduire' : 'Agrandir'; });
+$('#nextBtn').addEventListener('click', () => {
+  const all = [...document.querySelectorAll('#grid td.unc input, #grid td.bad input')];
+  if (!all.length) { const empty = [...document.querySelectorAll('#grid td input')].find(x => !x.value); (empty || $('#toS3')).focus(); return; }
+  const a = document.activeElement, k = all.indexOf(a);
+  const t = all[(k + 1) % all.length]; t.focus(); t.select(); t.scrollIntoView({ block: 'center', inline: 'center' });
+});
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.go) go(+t.dataset.go);
+  if (t.dataset.rm != null) { URL.revokeObjectURL(photos[+t.dataset.rm].url); photos.splice(+t.dataset.rm, 1); renderThumbs(); refreshS1(); }
+  if (t.dataset.ph != null) showPhoto(+t.dataset.ph);
+  if (t.dataset.umx != null) { unmatched.splice(+t.dataset.umx, 1); renderUnmatched(); }
+  if (t.id === 'sheetBtn') { renderSheet(); $('#sheetPanel').hidden = false; $('#sheetPanel').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  if (t.id === 'sheetClose') $('#sheetPanel').hidden = true;
+  if (t.id === 'pdfBtn') sheetPdf();
+  if (t.id === 'resume') { const d = loadDraft(); if (d) { G = d.G; unmatched = []; go(2); } }
+});
+document.addEventListener('change', e => {
+  const s = e.target.closest('select[data-um]'); if (!s || s.value === '') return;
+  const u = unmatched[+s.dataset.um]; applyRow(+s.value, u.grades, u.unc); unmatched.splice(+s.dataset.um, 1); renderGrid(); saveDraft();
+});
+$('#grid').addEventListener('input', e => {
+  const x = e.target; if (!x.dataset.k) return;
+  const i = +x.dataset.i, k = x.dataset.k;
+  G[i][k] = { v: x.value.trim(), unc: false };
+  x.parentElement.className = cellState(i, k);
+  updateRow(i); renderPills(); saveDraft();
+});
+$('#grid').addEventListener('keydown', e => {
+  const x = e.target; if (!x.dataset || !x.dataset.k) return;
+  if (e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    const d = e.key === 'ArrowUp' ? -1 : 1;
+    const n = document.querySelector(`#grid input[data-i="${+x.dataset.i + d}"][data-k="${x.dataset.k}"]`);
+    if (n) { n.focus(); n.select(); }
+  }
+});
+}
+</script>
+</body>
+</html>
