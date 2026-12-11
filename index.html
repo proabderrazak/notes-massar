@@ -14,6 +14,9 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 .brand{display:flex;align-items:center;gap:12px}
 .logo{width:38px;height:38px;border-radius:10px;background:var(--acc);display:grid;place-items:center;flex:none}
 .brand b{display:block;font-size:17px}.brand small{color:var(--mute);font-size:13px}
+:lang(ar) body,body:lang(ar){font-family:"Noto Sans Arabic",Inter,system-ui,sans-serif}
+.htools{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+#langBtn{min-height:40px;padding:0 14px;border-radius:999px;font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chip{padding:5px 10px;border-radius:999px;background:var(--soft);font-size:13px}
 nav{display:flex;flex-wrap:wrap;gap:8px;max-width:1376px;margin:18px auto 0;padding:0 16px}
 nav button{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 16px 0 8px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
@@ -39,7 +42,7 @@ dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;f
 .thumb{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--soft)}
 .thumb img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
 .thumb span{position:absolute;inset:auto 0 0 0;padding:4px 6px;font-size:12px;background:light-dark(#ffffffe0,#000000b0)}
-.thumb button{position:absolute;top:4px;right:4px;min-height:32px;width:32px;padding:0;border-radius:8px}
+.thumb button{position:absolute;top:4px;inset-inline-end:4px;min-height:32px;width:32px;padding:0;border-radius:8px}
 .note{display:flex;gap:10px;padding:12px 14px;border-radius:10px;background:var(--acc-soft);color:var(--acc-ink);font-size:14px}
 .err{padding:12px 14px;border-radius:10px;background:var(--bad);color:var(--bad-ink);font-size:14px}
 .bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}.bar div{height:100%;background:var(--acc);width:0;transition:width .3s}
@@ -54,7 +57,7 @@ table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}
 th,td{padding:4px;border-bottom:1px solid var(--line);text-align:center}
 thead th{background:var(--soft);font-size:12px;font-weight:600;position:sticky;top:0;z-index:1;padding:8px 4px}
 thead th small{display:block;font-weight:400;color:var(--mute)}
-tbody th{text-align:right;font-weight:500;padding:4px 10px;white-space:nowrap;position:sticky;left:0;background:var(--card);z-index:1}
+tbody th{text-align:right;font-weight:500;padding:4px 10px;white-space:nowrap;position:sticky;inset-inline-start:0;background:var(--card);z-index:1}
 tbody tr:last-child>*{border-bottom:0}
 td input{width:54px;min-height:36px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--ink);text-align:center;font:500 16px Inter,sans-serif}
 td input:hover{border-color:var(--line)}
@@ -67,7 +70,7 @@ select{min-height:40px;border-radius:8px;border:1px solid var(--line);background
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .stat{padding:16px;border-radius:12px;background:var(--soft)}.stat b{display:block;font-size:30px;line-height:1.1}.stat span{font-size:13px;color:var(--mute)}
 .stat.g{background:var(--acc-soft)}.stat.g b{color:var(--acc-ink)}
-ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+ul{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px;font-size:14px}
 #sheetWrap{overflow:auto;background:#d9d9d4;border-radius:12px;padding:16px;max-height:80vh}
 #sheet{width:794px;margin:0 auto;background:#fff;color:#111;padding:34px 34px 26px;font-family:"Noto Sans Arabic",Inter,sans-serif;box-shadow:0 2px 10px #0003}
 #sheet .sh{text-align:center;border:2px solid #111;border-radius:12px;padding:10px 12px;margin-bottom:10px}
@@ -86,67 +89,67 @@ ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-si
 <header>
   <div class="brand">
     <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg></div>
-    <div><b>Notes par photo</b><small>Remplir le livret de compétences Massar à partir d'une fiche photographiée</small></div>
+    <div><b data-i18n="brand">Notes par photo</b><small data-i18n="tagline">Remplir le livret de compétences Massar à partir d'une fiche photographiée</small></div>
   </div>
-  <div class="chips" id="chips"></div>
+  <div class="htools"><div class="chips" id="chips"></div><button id="langBtn" type="button" lang="ar">العربية</button></div>
 </header>
 
-<nav aria-label="Étapes">
-  <button data-go="1" aria-current="step"><i>1</i>Modèle et photos</button>
-  <button data-go="2" disabled><i>2</i>Vérifier les notes</button>
-  <button data-go="3" disabled><i>3</i>Exporter vers Massar</button>
+<nav aria-label="Étapes" data-i18n-aria="steps">
+  <button data-go="1" aria-current="step"><i>1</i><span data-i18n="s1">Modèle et photos</span></button>
+  <button data-go="2" disabled><i>2</i><span data-i18n="s2">Vérifier les notes</span></button>
+  <button data-go="3" disabled><i>3</i><span data-i18n="s3">Exporter vers Massar</span></button>
 </nav>
 
 <main>
 <!-- STEP 1 -->
 <section id="s1">
   <details class="card" id="apiCard" style="margin-bottom:20px">
-    <summary style="cursor:pointer;font-weight:700;font-size:17px;min-height:28px">Mon code d'accès <span class="mute" id="apiState" style="font-weight:500"></span></summary>
-    <p class="mute">Pour la lecture automatique des photos, saisissez le code d'accès qui vous a été communiqué. Sans code, vous pouvez quand même créer la fiche PDF et saisir les notes à la main.</p>
+    <summary style="cursor:pointer;font-weight:700;font-size:17px;min-height:28px"><span data-i18n="codeTitle">Mon code d'accès</span> <span class="mute" id="apiState" style="font-weight:500"></span></summary>
+    <p class="mute" data-i18n="codeHelp">Pour la lecture automatique des photos, saisissez le code d'accès qui vous a été communiqué. Sans code, vous pouvez quand même créer la fiche PDF et saisir les notes à la main.</p>
     <div class="row" style="gap:12px;align-items:flex-end">
-      <label style="flex:3 1 260px;display:flex;flex-direction:column;gap:4px;font-size:14px">Mon code d'accès
+      <label style="flex:3 1 260px;display:flex;flex-direction:column;gap:4px;font-size:14px"><span data-i18n="codeLabel">Mon code d'accès</span>
         <input id="apiKey" type="password" autocomplete="off" spellcheck="false" style="min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:16px Inter,sans-serif;padding:0 12px"></label>
-      <label style="display:flex;gap:8px;align-items:center;font-size:14px;min-height:44px"><input type="checkbox" id="apiRemember" checked style="width:20px;height:20px">Mémoriser sur cet appareil</label>
-      <button id="apiTest">Vérifier le code</button>
+      <label style="display:flex;gap:8px;align-items:center;font-size:14px;min-height:44px"><input type="checkbox" id="apiRemember" checked style="width:20px;height:20px"><span data-i18n="remember">Mémoriser sur cet appareil</span></label>
+      <button id="apiTest" data-i18n="checkCode">Vérifier le code</button>
     </div>
     <p class="mute" id="apiMsg" aria-live="polite"></p>
   </details>
   <div class="row">
     <div class="card" style="flex:1 1 340px">
-      <h2>1. Modèle Massar (.xlsx)</h2>
-      <p class="mute">Le fichier « LivretsDeCompetences » exporté de Massar, non modifié.</p>
+      <h2 data-i18n="tplTitle">1. Modèle Massar (.xlsx)</h2>
+      <p class="mute" data-i18n="tplHelp">Le fichier « LivretsDeCompetences » exporté de Massar, non modifié.</p>
       <label class="drop" id="tplDrop">
         <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></svg>
-        <span><b>Choisir le modèle</b> ou le déposer ici</span>
+        <span data-i18n="tplDrop"><b>Choisir le modèle</b> ou le déposer ici</span>
         <input type="file" id="tplIn" accept=".xlsx" hidden>
       </label>
       <div id="tplInfo" hidden></div>
     </div>
     <div class="card" style="flex:2 1 460px">
-      <h2>2. Photos de la fiche de notes</h2>
-      <p class="mute">JPG, PNG ou WebP, prises à plat et bien éclairées. Plusieurs pages : ajoutez-les toutes.</p>
+      <h2 data-i18n="imgTitle">2. Photos de la fiche de notes</h2>
+      <p class="mute" data-i18n="imgHelp">JPG, PNG ou WebP, prises à plat et bien éclairées. Plusieurs pages : ajoutez-les toutes.</p>
       <label class="drop" id="imgDrop">
         <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-        <span><b>Choisir des photos</b> ou les déposer ici</span>
+        <span data-i18n="imgDrop"><b>Choisir des photos</b> ou les déposer ici</span>
         <input type="file" id="imgIn" accept="image/jpeg,image/png,image/webp" multiple hidden>
       </label>
       <div class="thumbs" id="thumbs"></div>
       <div class="note"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
-        <p>Règle appliquée : la colonne imprimée « LC3 » est lue comme <b>LF1</b>. La compétence <b>LF</b> envoyée à Massar est la <b>moyenne de LF1 et LF2</b>, sans arrondi. Notes sur 10.</p></div>
+        <p data-i18n="rule">Règle appliquée : la colonne imprimée « LC3 » est lue comme <b>LF1</b>. La compétence <b>LF</b> envoyée à Massar est la <b>moyenne de LF1 et LF2</b>, sans arrondi. Notes sur 10.</p></div>
       <div id="readErr" class="err" hidden></div>
       <div id="prog" hidden><p class="mute" id="progTxt"></p><div class="bar"><div id="progBar"></div></div></div>
       <div class="acts">
-        <button class="pri" id="readBtn" disabled>Lire les notes avec Claude</button>
-        <button id="manualBtn" disabled>Saisir manuellement</button>
+        <button class="pri" id="readBtn" disabled data-i18n="readBtn">Lire les notes avec Claude</button>
+        <button id="manualBtn" disabled data-i18n="manualBtn">Saisir manuellement</button>
       </div>
-      <p class="mute" id="readHint">Chargez d'abord le modèle et au moins une photo.</p>
+      <p class="mute" id="readHint" data-i18n="readHint">Chargez d'abord le modèle et au moins une photo.</p>
     </div>
   </div>
   <div class="card" id="sheetPanel" style="margin-top:20px" hidden>
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end">
-      <div><h2>Fiche à remplir à la main</h2>
-      <p class="mute">Générée à partir du modèle : mêmes élèves, même ordre, colonnes dans l'ordre de la fiche habituelle (LF1 déjà corrigé). Imprimez-la, remplissez-la, puis photographiez-la ici.</p></div>
-      <div class="acts"><button class="pri" id="pdfBtn">Télécharger la fiche (PDF)</button><button id="sheetClose">Fermer</button></div>
+      <div><h2 data-i18n="sheetTitle">Fiche à remplir à la main</h2>
+      <p class="mute" data-i18n="sheetHelp">Générée à partir du modèle : mêmes élèves, même ordre, colonnes dans l'ordre de la fiche habituelle (LF1 déjà corrigé). Imprimez-la, remplissez-la, puis photographiez-la ici.</p></div>
+      <div class="acts"><button class="pri" id="pdfBtn" data-i18n="pdfBtn">Télécharger la fiche (PDF)</button><button id="sheetClose" data-i18n="close">Fermer</button></div>
     </div>
     <p class="mute" id="pdfMsg" aria-live="polite"></p>
     <div id="sheetWrap"><div id="sheet"></div></div>
@@ -158,20 +161,20 @@ ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-si
   <div class="row">
     <div class="viewer" id="viewer">
       <div class="acts" id="photoTabs"></div>
-      <div class="frame"><img id="bigImg" alt="Photo de la fiche de notes"></div>
+      <div class="frame"><img id="bigImg" alt="Photo de la fiche de notes" data-i18n-alt="imgAlt"></div>
       <div class="acts"><button id="zoomBtn">Agrandir</button></div>
     </div>
     <div style="flex:999 1 640px;display:flex;flex-direction:column;gap:14px">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end">
-        <div><h1>Vérifiez les notes reconnues</h1>
-        <p class="mute">Notes sur 10. Cliquez une case pour la corriger. Orange : lecture incertaine. Rouge : hors de 0–10 ou illisible.</p></div>
+        <div><h1 data-i18n="s2Title">Vérifiez les notes reconnues</h1>
+        <p class="mute" data-i18n="s2Help">Notes sur 10. Cliquez une case pour la corriger. Orange : lecture incertaine. Rouge : hors de 0–10 ou illisible.</p></div>
         <div class="pills" id="pills"></div>
       </div>
       <div id="unmatched"></div>
       <div class="scroll" style="max-height:72vh"><table id="grid"></table></div>
       <div class="acts" style="justify-content:flex-end">
-        <button id="nextBtn">Prochaine case à vérifier</button>
-        <button class="pri" id="toS3">Valider et continuer</button>
+        <button id="nextBtn" data-i18n="nextBtn">Prochaine case à vérifier</button>
+        <button class="pri" id="toS3" data-i18n="toS3">Valider et continuer</button>
       </div>
     </div>
   </div>
@@ -180,21 +183,21 @@ ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-si
 <!-- STEP 3 -->
 <section id="s3" hidden>
   <div class="card" style="max-width:760px;margin:0 auto">
-    <h1>Transmettre au modèle Massar</h1>
+    <h1 data-i18n="s3Title">Transmettre au modèle Massar</h1>
     <div class="stats" id="stats"></div>
     <div id="blockers"></div>
     <ul>
-      <li>Les notes sont écrites uniquement dans les cases de saisie du modèle (élèves × compétences).</li>
-      <li>LF (ligne LF2 du modèle) = moyenne de LF1 et LF2 de la fiche, décimales conservées.</li>
-      <li>Codes élèves, lignes masquées, mise en forme et protection de la feuille sont conservés.</li>
-      <li>Une case laissée vide sur la fiche reste vide dans le fichier.</li>
+      <li data-i18n="li1">Les notes sont écrites uniquement dans les cases de saisie du modèle (élèves × compétences).</li>
+      <li data-i18n="li2">LF (ligne LF2 du modèle) = moyenne de LF1 et LF2 de la fiche, décimales conservées.</li>
+      <li data-i18n="li3">Codes élèves, lignes masquées, mise en forme et protection de la feuille sont conservés.</li>
+      <li data-i18n="li4">Une case laissée vide sur la fiche reste vide dans le fichier.</li>
     </ul>
     <div class="acts">
-      <button class="pri" id="dlBtn">Télécharger le fichier Excel rempli</button>
-      <button data-go="2">Revenir à la vérification</button>
+      <button class="pri" id="dlBtn" data-i18n="dlBtn">Télécharger le fichier Excel rempli</button>
+      <button data-go="2" data-i18n="back2">Revenir à la vérification</button>
     </div>
     <p class="mute" id="dlMsg"></p>
-    <p class="mute">Importez ensuite ce fichier dans Massar, rubrique livret de compétences.</p>
+    <p class="mute" data-i18n="importHint">Importez ensuite ce fichier dans Massar, rubrique livret de compétences.</p>
   </div>
 </section>
 </main>
@@ -204,6 +207,22 @@ ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-si
 <script>
 {
 const $ = s => document.querySelector(s);
+let lang = (() => { try { return localStorage.getItem('massar-notes:lang') === 'ar' ? 'ar' : 'fr'; } catch { return 'fr'; } })();
+const tr = (fr, ar) => lang === 'ar' ? ar : fr;
+const AR = {"brand": "النقط بالصورة", "tagline": "ملء ملف الكفايات في مسار انطلاقا من صورة ورقة النقط", "s1": "النموذج والصور", "s2": "مراجعة النقط", "s3": "التصدير إلى مسار", "codeTitle": "رمز الولوج الخاص بي", "codeHelp": "لقراءة الصور تلقائيا، أدخل رمز الولوج الذي سُلِّم إليك. بدون رمز، يمكنك مع ذلك إنشاء الورقة بصيغة PDF وإدخال النقط يدويا.", "codeLabel": "رمز الولوج الخاص بي", "remember": "تذكّر الرمز على هذا الجهاز", "checkCode": "التحقق من الرمز", "tplTitle": "1. نموذج مسار (‎.xlsx‎)", "tplHelp": "ملف «LivretsDeCompetences» المُصدَّر من مسار، دون أي تعديل.", "tplDrop": "<b>اختر النموذج</b> أو اسحبه وأفلته هنا", "imgTitle": "2. صور ورقة النقط", "imgHelp": "صور JPG أو PNG أو WebP، ملتقطة والورقة مسطحة وفي إضاءة جيدة. إذا كانت هناك عدة صفحات، أضفها كلها.", "imgDrop": "<b>اختر الصور</b> أو اسحبها وأفلتها هنا", "rule": "القاعدة المطبقة: العمود المطبوع «LC3» يُقرأ على أنه <b>LF1</b>. الكفاية <b>LF</b> المرسلة إلى مسار هي <b>معدل LF1 وLF2</b>، دون تقريب. النقط على 10.", "readBtn": "قراءة النقط بواسطة Claude", "manualBtn": "الإدخال اليدوي", "readHint": "حمّل النموذج أولا وصورة واحدة على الأقل.", "sheetTitle": "ورقة للملء باليد", "sheetHelp": "مُنشأة انطلاقا من النموذج: نفس التلاميذ وبنفس الترتيب، والأعمدة بترتيب الورقة المعتادة (LF1 مصحح مسبقا). اطبعها واملأها ثم صوّرها هنا.", "pdfBtn": "تحميل الورقة (PDF)", "s2Title": "راجع النقط المقروءة", "s2Help": "النقط على 10. انقر على خانة لتصحيحها. البرتقالي: قراءة غير مؤكدة. الأحمر: خارج 0–10 أو غير مقروءة.", "nextBtn": "الخانة التالية للمراجعة", "toS3": "تأكيد ومتابعة", "s3Title": "النقل إلى نموذج مسار", "li1": "تُكتب النقط فقط في خانات الإدخال بالنموذج (التلاميذ × الكفايات).", "li2": "LF (سطر LF2 في النموذج) = معدل LF1 وLF2 في الورقة، مع الاحتفاظ بالكسور العشرية.", "li3": "يُحتفظ برموز التلاميذ والأسطر المخفية والتنسيق وحماية الورقة.", "li4": "الخانة الفارغة في الورقة تبقى فارغة في الملف.", "dlBtn": "تحميل ملف Excel المملوء", "back2": "الرجوع إلى المراجعة", "importHint": "استورد بعد ذلك هذا الملف في مسار، ضمن ملف الكفايات.", "close": "إغلاق", "imgAlt": "صورة ورقة النقط", "steps": "المراحل"};
+function applyStatic() {
+  document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.title = tr('Notes par photo vers Massar', 'النقط بالصورة إلى مسار');
+  for (const el of document.querySelectorAll('[data-i18n]')) {
+    if (el.dataset.fr == null) el.dataset.fr = el.innerHTML;
+    el.innerHTML = lang === 'ar' ? (AR[el.dataset.i18n] ?? el.dataset.fr) : el.dataset.fr;
+  }
+  for (const el of document.querySelectorAll('[data-i18n-alt]')) { if (el.dataset.fralt == null) el.dataset.fralt = el.alt; el.alt = lang === 'ar' ? AR[el.dataset.i18nAlt] : el.dataset.fralt; }
+  for (const el of document.querySelectorAll('[data-i18n-aria]')) { if (el.dataset.fraria == null) el.dataset.fraria = el.getAttribute('aria-label'); el.setAttribute('aria-label', lang === 'ar' ? AR[el.dataset.i18nAria] : el.dataset.fraria); }
+  const b = $('#langBtn'); b.textContent = lang === 'ar' ? 'Français' : 'العربية'; b.lang = lang === 'ar' ? 'fr' : 'ar';
+  b.setAttribute('aria-label', lang === 'ar' ? 'Passer en français' : 'التبديل إلى العربية');
+}
+applyStatic();
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 /* ---------- lecture via le relais de l'établissement ---------- */
 const LS = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
@@ -221,18 +240,18 @@ function gradeSchema() {
       uncertain: { type: 'array', items: { type: 'string' } } } } } } };
 }
 async function relayFetch(path, opts = {}) {
-  if (!relay()) throw fail('config', "le service de lecture n'est pas encore configuré (fichier config.js)");
-  if (!apiKey()) throw fail('auth', "saisissez votre code d'accès dans « Mon code d'accès »");
+  if (!relay()) throw fail('config', tr("le service de lecture n'est pas encore configuré (fichier config.js)", 'خدمة القراءة غير مهيأة بعد (ملف config.js)'));
+  if (!apiKey()) throw fail('auth', tr("saisissez votre code d'accès dans « Mon code d'accès »", 'أدخل رمزك في خانة «رمز الولوج الخاص بي»'));
   let res;
   try { res = await fetch(relay() + path, { ...opts, headers: { ...(opts.headers || {}), 'x-access-code': apiKey() } }); }
-  catch { throw fail('net', 'pas de connexion au service de lecture'); }
+  catch { throw fail('net', tr('pas de connexion au service de lecture', 'لا يوجد اتصال بخدمة القراءة')); }
   if (!res.ok) {
     let m = ''; try { m = (await res.json()).error || ''; } catch {}
-    if (res.status === 401) throw fail('auth', "code d'accès invalide");
-    if (res.status === 429) throw fail('rate_limited', m || 'limite atteinte');
-    if (res.status === 403) throw fail('auth', m || 'site non autorisé par le service');
-    if (res.status === 413) throw fail('bad', m || 'image trop grande');
-    throw fail('api', m || `erreur du service (${res.status})`);
+    if (res.status === 401) throw fail('auth', tr("code d'accès invalide", 'رمز الولوج غير صحيح'));
+    if (res.status === 429) throw fail('rate_limited', tr(m || 'limite atteinte', 'تم بلوغ الحد المسموح به من الصور لهذا اليوم'));
+    if (res.status === 403) throw fail('auth', tr(m || 'site non autorisé par le service', 'هذا الموقع غير مرخص له من طرف الخدمة'));
+    if (res.status === 413) throw fail('bad', tr(m || 'image trop grande', 'الصورة كبيرة جدا'));
+    throw fail('api', tr(m || `erreur du service (${res.status})`, `خطأ في الخدمة (${res.status})`));
   }
   return res;
 }
@@ -248,14 +267,14 @@ async function readImage(prompt, { images, onText }) {
     while ((i = buf.indexOf('\n')) >= 0) {
       const ln = buf.slice(0, i); buf = buf.slice(i + 1);
       if (ln.startsWith('R ')) out = JSON.parse(ln.slice(2));
-      else if (ln.startsWith('E ')) { const e = JSON.parse(ln.slice(2)); throw fail(e.status === 429 ? 'rate_limited' : e.status === 400 ? 'bad' : 'api', e.error); }
+      else if (ln.startsWith('E ')) { const e = JSON.parse(ln.slice(2)); throw fail(e.status === 429 ? 'rate_limited' : e.status === 400 ? 'bad' : 'api', tr(e.error, e.status === 429 ? 'خدمة Claude مشغولة، أعد المحاولة بعد دقيقة' : `خطأ في خدمة القراءة (${e.status})`)); }
       else if (onText) onText({ text: { length: ln.startsWith('P ') ? +ln.slice(2) : 0 }, secs: Math.round((Date.now() - t0) / 1000) });
     }
     if (done) break;
   }
-  if (!out) throw fail('api', 'réponse interrompue, réessayez');
-  if (out.stop_reason === 'refusal') throw fail('api', "Claude a refusé de traiter cette image");
-  if (out.stop_reason === 'max_tokens') throw fail('api', 'réponse trop longue, coupée');
+  if (!out) throw fail('api', tr('réponse interrompue, réessayez', 'انقطع الرد، أعد المحاولة'));
+  if (out.stop_reason === 'refusal') throw fail('api', tr("Claude a refusé de traiter cette image", 'رفض Claude معالجة هذه الصورة'));
+  if (out.stop_reason === 'max_tokens') throw fail('api', tr('réponse trop longue, coupée', 'الرد طويل جدا وتم قطعه'));
   return { text: out.text };
 }
 readImage.limits = async () => ({ images: true });
@@ -271,20 +290,20 @@ function apiInit() {
   if (k) $('#apiKey').value = k;
   $('#apiRemember').checked = LS.get('massar-notes:remember') !== '0';
   apiState(); if (!k) $('#apiCard').open = true;
-  if (!relay()) $('#apiMsg').textContent = "Le service de lecture n'est pas encore configuré : seules la fiche PDF et la saisie manuelle sont disponibles.";
+  if (!relay()) $('#apiMsg').textContent = tr("Le service de lecture n'est pas encore configuré : seules la fiche PDF et la saisie manuelle sont disponibles.", 'خدمة القراءة غير مهيأة بعد: المتاح فقط هو ورقة PDF والإدخال اليدوي.');
 }
 function apiSave() {
   const r = $('#apiRemember').checked; LS.set('massar-notes:remember', r ? '1' : '0');
   LS.set('massar-notes:code', r && apiKey() ? apiKey() : null); apiState();
 }
-function apiState() { $('#apiState').textContent = apiKey() ? '· code renseigné' : '· aucun code'; }
+function apiState() { $('#apiState').textContent = apiKey() ? tr('· code renseigné', '· تم إدخال الرمز') : tr('· aucun code', '· لا يوجد رمز'); }
 async function apiTest() {
-  const m = $('#apiMsg'); m.textContent = 'Vérification…';
+  const m = $('#apiMsg'); m.textContent = tr('Vérification…', 'جارٍ التحقق…');
   try {
     const j = await (await relayFetch('/check')).json();
-    m.textContent = 'Code valide.' + (j.remaining != null ? ` Photos restantes aujourd'hui : ${j.remaining} sur ${j.limit}.` : '');
+    m.textContent = tr('Code valide.', 'الرمز صحيح.') + (j.remaining != null ? tr(` Photos restantes aujourd'hui : ${j.remaining} sur ${j.limit}.`, ` الصور المتبقية اليوم: ${j.remaining} من ${j.limit}.`) : '');
     apiSave();
-  } catch (e) { m.textContent = 'Échec : ' + e.message + '.'; }
+  } catch (e) { m.textContent = tr('Échec : ', 'تعذر: ') + e.message + '.'; }
 }
 const NS_R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 
@@ -349,7 +368,7 @@ async function loadTemplate(file) {
     if (cells['B' + r]) group = cells['B' + r].trim();
     comps.push({ row: r, code, label, group });
   }
-  if (!students.length || !comps.length) throw new Error('Ce fichier ne ressemble pas à un livret de compétences Massar (élèves ou compétences introuvables).');
+  if (!students.length || !comps.length) throw new Error(tr('Ce fichier ne ressemble pas à un livret de compétences Massar (élèves ou compétences introuvables).', 'هذا الملف لا يبدو ملف كفايات من مسار (لم يتم العثور على التلاميذ أو الكفايات).'));
   const info = { academie: cells.C3, province: cells.H3, etab: cells.O3, niveau: cells.C4, classe: cells.H4, matiere: cells.O4, etape: cells.C5, annee: cells.C6 };
   return { zip, name: file.name, sheetPath, sheetXml, info, students, comps };
 }
@@ -360,7 +379,7 @@ function buildCols() {
     if (c.code.toUpperCase() === 'LF2') {
       cols.push({ code: 'LF1', label: 'LF1', sub: '« LC3 »', kind: 'in' });
       cols.push({ code: 'LF2', label: 'LF2', kind: 'in' });
-      cols.push({ code: 'LF', label: 'LF', sub: 'moyenne → Massar', kind: 'lf' });
+      cols.push({ code: 'LF', label: 'LF', sub: 'moyenne → Massar', subAr: 'المعدل ← مسار', kind: 'lf' });
     } else cols.push({ code: c.code, label: c.code, kind: 'in' });
   }
 }
@@ -389,13 +408,13 @@ async function shrink(blob, max = 2400) {
 
 function addPhotos(files) {
   for (const f of files) {
-    if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { showErr(`« ${f.name} » n'est pas une image JPG, PNG ou WebP (les photos HEIC d'iPhone doivent d'abord être converties en JPG).`); continue; }
+    if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { showErr(tr(`« ${f.name} » n'est pas une image JPG, PNG ou WebP (les photos HEIC d'iPhone doivent d'abord être converties en JPG).`, `«${f.name}» ليست صورة JPG أو PNG أو WebP (يجب أولا تحويل صور HEIC من iPhone إلى JPG).`)); continue; }
     photos.push({ name: f.name, blob: f, url: URL.createObjectURL(f) });
   }
   renderThumbs(); refreshS1();
 }
 function renderThumbs() {
-  $('#thumbs').innerHTML = photos.map((p, i) => `<div class="thumb"><img src="${p.url}" alt=""><span>Page ${i + 1}</span><button data-rm="${i}" aria-label="Retirer la page ${i + 1}">✕</button></div>`).join('');
+  $('#thumbs').innerHTML = photos.map((p, i) => `<div class="thumb"><img src="${p.url}" alt=""><span>${tr('Page', 'الصفحة')} ${i + 1}</span><button data-rm="${i}" aria-label="${tr('Retirer la page', 'حذف الصفحة')} ${i + 1}">✕</button></div>`).join('');
 }
 
 /* ---------- Claude reading ---------- */
@@ -490,33 +509,34 @@ function applyRow(i, grades, unc) {
 async function readAll() {
   hideErr();
   const sample = await cap('sample');
-  if (!sample) { showErr("La lecture automatique n'est pas disponible ici. Utilisez « Saisir manuellement », ou saisissez votre code d'accès dans « Mon code d'accès »."); return; }
+  if (!sample) { showErr(tr("La lecture automatique n'est pas disponible ici. Utilisez « Saisir manuellement », ou saisissez votre code d'accès dans « Mon code d'accès ».", 'القراءة التلقائية غير متاحة هنا. استعمل «الإدخال اليدوي» أو أدخل رمزك في «رمز الولوج الخاص بي».')); return; }
   let lim = null; try { lim = await sample.limits(); } catch {}
-  if (lim && !lim.images) { showErr("La lecture d'images n'est pas disponible dans cette vue. Utilisez « Saisir manuellement »."); return; }
+  if (lim && !lim.images) { showErr(tr("La lecture d'images n'est pas disponible dans cette vue. Utilisez « Saisir manuellement ».", 'قراءة الصور غير متاحة هنا. استعمل «الإدخال اليدوي».')); return; }
   $('#readBtn').disabled = true; $('#prog').hidden = false;
   resetGrid();
   const remarks = [];
   try {
     for (let p = 0; p < photos.length; p++) {
-      setProg(`Lecture de la page ${p + 1} sur ${photos.length}…`, p / photos.length);
+      setProg(tr(`Lecture de la page ${p + 1} sur ${photos.length}…`, `قراءة الصفحة ${p + 1} من ${photos.length}…`), p / photos.length);
       const img = await shrink(photos[p].blob);
       let res = null, last = null;
       for (let attempt = 0; attempt < 2 && !res; attempt++) {
         try {
-          const out = await sample(buildPrompt(), { images: [img], modelTier: 'complex', onText: ({ text, secs }) => setProg(`Lecture de la page ${p + 1} sur ${photos.length}… ${secs != null ? secs + ' s' : ''}${text.length ? ` · ${text.length} caractères reçus` : ''} (1 à 3 minutes par page)`, p / photos.length) });
+          const out = await sample(buildPrompt(), { images: [img], modelTier: 'complex', onText: ({ text, secs }) => setProg(tr(`Lecture de la page ${p + 1} sur ${photos.length}… ${secs != null ? secs + ' s' : ''}${text.length ? ` · ${text.length} caractères reçus` : ''} (1 à 3 minutes par page)`, `قراءة الصفحة ${p + 1} من ${photos.length}… ${secs != null ? secs + ' ث' : ''}${text.length ? ` · ${text.length} حرفا` : ''} (من دقيقة إلى 3 دقائق لكل صفحة)`), p / photos.length) });
           res = parseJson(out.text);
         } catch (e) { last = e; if (e && ['not_granted', 'rate_limited', 'auth', 'net', 'bad', 'config'].includes(e.code)) break; }
       }
       if (!res) throw last || new Error('lecture impossible');
       mergeRead(res, p);
-      if (res.remarks) remarks.push(`Page ${p + 1} : ${res.remarks}`);
+      if (res.remarks) remarks.push(`${tr("Page", "الصفحة")} ${p + 1} : ${res.remarks}`);
     }
-    setProg('Lecture terminée.', 1);
+    setProg(tr('Lecture terminée.', 'انتهت القراءة.'), 1);
     window._remarks = remarks;
     go(2);
   } catch (e) {
     const code = e && e.code;
-    showErr(code === 'auth' ? `Lecture impossible : ${e.message}. Vérifiez le code dans « Mon code d'accès ».`
+    showErr(lang === 'ar' ? (code === 'auth' ? `تعذرت القراءة: ${e.message}. تحقق من الرمز في «رمز الولوج الخاص بي».` : code === 'config' ? `تعذرت القراءة: ${e.message}. استعمل «الإدخال اليدوي».` : code === 'net' ? 'لا يوجد اتصال بخدمة القراءة. تحقق من الإنترنت وأعد المحاولة.' : code === 'rate_limited' ? `تعذرت القراءة: ${e.message}. أعد المحاولة لاحقا.` : `فشلت القراءة (${e && e.message || e}). أعد المحاولة بصورة أوضح أو أدخل النقط يدويا.`)
+      : code === 'auth' ? `Lecture impossible : ${e.message}. Vérifiez le code dans « Mon code d'accès ».`
       : code === 'config' ? `Lecture impossible : ${e.message}. Utilisez « Saisir manuellement ».`
       : code === 'net' ? "Pas de connexion au service de lecture. Vérifiez Internet et réessayez."
       : code === 'not_granted' ? "Vous n'avez pas autorisé la lecture par Claude. Vous pouvez saisir les notes manuellement."
@@ -537,11 +557,11 @@ function cellState(i, code) {
   return '';
 }
 function renderGrid() {
-  const head = `<thead><tr><th scope="col" style="text-align:right;padding-right:10px">Élève</th>${cols.map(c => `<th scope="col" class="${c.kind === 'lf' ? 'lf' : ''}">${esc(c.label)}${c.sub ? `<small>${esc(c.sub)}</small>` : ''}</th>`).join('')}</tr></thead>`;
+  const head = `<thead><tr><th scope="col" style="text-align:right;padding-inline:10px">${tr('Élève', 'التلميذ(ة)')}</th>${cols.map(c => `<th scope="col" class="${c.kind === 'lf' ? 'lf' : ''}">${esc(c.label)}${c.sub ? `<small>${esc(lang === 'ar' && c.subAr ? c.subAr : c.sub)}</small>` : ''}</th>`).join('')}</tr></thead>`;
   const body = tpl.students.map((s, i) => {
     const empty = inCodes().every(k => !G[i][k] || G[i][k].v === '');
     return `<tr class="${empty ? 'empty' : ''}"><th scope="row" dir="rtl">${esc(s.name)}</th>${cols.map(c => {
-      if (c.kind === 'lf') { const l = lfOf(i); return `<td class="lf" data-lf="${i}">${l.warn ? '<span title="LF1 ou LF2 manquant">?</span>' : esc(fmt(l.v))}</td>`; }
+      if (c.kind === 'lf') { const l = lfOf(i); return `<td class="lf" data-lf="${i}">${l.warn ? `<span title="${tr('LF1 ou LF2 manquant', 'LF1 أو LF2 ناقص')}">?</span>` : esc(fmt(l.v))}</td>`; }
       const st = cellState(i, c.code);
       return `<td class="${st}"><input inputmode="decimal" aria-label="${esc(s.name)} ${esc(c.code)}" data-i="${i}" data-k="${esc(c.code)}" value="${esc(G[i][c.code]?.v || '')}"></td>`;
     }).join('')}</tr>`;
@@ -559,31 +579,31 @@ function counts() {
 }
 function renderPills() {
   const c = counts();
-  $('#pills').innerHTML = `<span class="pill">${c.filled} notes</span>${c.unc ? `<span class="pill w">${c.unc} à vérifier</span>` : ''}${c.bad ? `<span class="pill b">${c.bad} invalides</span>` : ''}${c.missing ? `<span class="pill w">${c.missing} vides</span>` : ''}`;
+  $('#pills').innerHTML = `<span class="pill">${c.filled} ${tr('notes', 'نقطة')}</span>${c.unc ? `<span class="pill w">${c.unc} ${tr('à vérifier', 'للمراجعة')}</span>` : ''}${c.bad ? `<span class="pill b">${c.bad} ${tr('invalides', 'غير صالحة')}</span>` : ''}${c.missing ? `<span class="pill w">${c.missing} ${tr('vides', 'فارغة')}</span>` : ''}`;
 }
 function renderUnmatched() {
   const box = $('#unmatched');
   const rem = (window._remarks || []).filter(Boolean);
   let h = '';
-  if (readStats.rows && readStats.matched / readStats.rows < 0.5) h += `<div class="err" style="margin-bottom:8px"><b>Cette fiche ne semble pas correspondre au modèle chargé.</b> Seulement ${readStats.matched} ligne(s) sur ${readStats.rows} correspondent à un élève de la classe ${esc(tpl.info.classe || '')}${readStats.classes.length ? ` (fiche : ${esc(readStats.classes.join(' ; '))})` : ''}. Vérifiez que le modèle Massar et la photo concernent la même classe.</div>`;
+  if (readStats.rows && readStats.matched / readStats.rows < 0.5) h += lang === 'ar' ? `<div class="err" style="margin-bottom:8px"><b>يبدو أن هذه الورقة لا تطابق النموذج المحمَّل.</b> فقط ${readStats.matched} سطر(ا) من ${readStats.rows} يطابق تلميذا من القسم ${esc(tpl.info.classe || '')}${readStats.classes.length ? ` (الورقة: ${esc(readStats.classes.join(' ؛ '))})` : ''}. تأكد أن نموذج مسار والصورة يخصان نفس القسم.</div>` : `<div class="err" style="margin-bottom:8px"><b>Cette fiche ne semble pas correspondre au modèle chargé.</b> Seulement ${readStats.matched} ligne(s) sur ${readStats.rows} correspondent à un élève de la classe ${esc(tpl.info.classe || '')}${readStats.classes.length ? ` (fiche : ${esc(readStats.classes.join(' ; '))})` : ''}. Vérifiez que le modèle Massar et la photo concernent la même classe.</div>`;
   h += rem.length ? `<div class="note" style="margin-bottom:8px"><p>${rem.map(esc).join('<br>')}</p></div>` : '';
   if (unmatched.length) {
     const opts = tpl.students.map((s, i) => `<option value="${i}">${esc(s.name)}</option>`).join('');
-    h += `<div class="card" style="padding:14px;gap:6px;border-color:var(--warn-line)"><h2>Lignes non associées à un élève (${unmatched.length})</h2><p class="mute">Choisissez l'élève correspondant pour reporter ses notes.</p>` +
-      unmatched.map((u, j) => `<div class="unm"><span dir="rtl">${u.num != null ? esc(u.num) + '. ' : ''}<b>${esc(u.name)}</b></span>${u.hint != null ? `<span class="mute" dir="rtl">proche de : ${esc(tpl.students[u.hint].name)} ?</span>` : ''}<span class="mute">page ${u.page + 1} · ${esc(Object.entries(u.grades).map(([k, v]) => k + ' ' + fmt(num(v))).join(' · '))}</span><select data-um="${j}" aria-label="Élève pour ${esc(u.name)}"><option value="">— choisir —</option>${opts}</select><button data-umx="${j}">Ignorer</button></div>`).join('') + '</div>';
+    h += `<div class="card" style="padding:14px;gap:6px;border-color:var(--warn-line)"><h2>${tr('Lignes non associées à un élève', 'أسطر غير مرتبطة بتلميذ')} (${unmatched.length})</h2><p class="mute">${tr("Choisissez l'élève correspondant pour reporter ses notes.", 'اختر التلميذ المطابق لنقل نقطه.')}</p>` +
+      unmatched.map((u, j) => `<div class="unm"><span dir="rtl">${u.num != null ? esc(u.num) + '. ' : ''}<b>${esc(u.name)}</b></span>${u.hint != null ? `<span class="mute" dir="rtl">${tr('proche de :', 'قريب من:')} ${esc(tpl.students[u.hint].name)} ؟</span>` : ''}<span class="mute">${tr('page', 'الصفحة')} ${u.page + 1} · ${esc(Object.entries(u.grades).map(([k, v]) => k + ' ' + fmt(num(v))).join(' · '))}</span><select data-um="${j}" aria-label="${tr('Élève pour', 'التلميذ المطابق لـ')} ${esc(u.name)}"><option value="">${tr('— choisir —', '— اختر —')}</option>${opts}</select><button data-umx="${j}">${tr('Ignorer', 'تجاهل')}</button></div>`).join('') + '</div>';
   }
   box.innerHTML = h;
 }
 function updateRow(i) {
   const td = document.querySelector(`[data-lf="${i}"]`);
-  if (td) { const l = lfOf(i); td.innerHTML = l.warn ? '<span title="LF1 ou LF2 manquant">?</span>' : esc(fmt(l.v)); }
+  if (td) { const l = lfOf(i); td.innerHTML = l.warn ? `<span title="${tr('LF1 ou LF2 manquant', 'LF1 أو LF2 ناقص')}">?</span>` : esc(fmt(l.v)); }
 }
 function showPhoto(n) {
   if (!photos.length) { $('#viewer').hidden = true; return; }
   $('#viewer').hidden = false;
   cur = Math.max(0, Math.min(n, photos.length - 1));
   $('#bigImg').src = photos[cur].url;
-  $('#photoTabs').innerHTML = photos.length > 1 ? photos.map((p, i) => `<button data-ph="${i}" ${i === cur ? 'class="pri"' : ''}>Page ${i + 1}</button>`).join('') : '';
+  $('#photoTabs').innerHTML = photos.length > 1 ? photos.map((p, i) => `<button data-ph="${i}" ${i === cur ? 'class="pri"' : ''}>${tr('Page', 'الصفحة')} ${i + 1}</button>`).join('') : '';
 }
 
 /* ---------- step 3 & export ---------- */
@@ -592,13 +612,13 @@ function renderS3() {
   const sent = tpl.students.length * tpl.comps.length;
   let written = 0;
   tpl.students.forEach((s, i) => tpl.comps.forEach(cp => { if (valueFor(i, cp) != null) written++; }));
-  $('#stats').innerHTML = `<div class="stat g"><b>${written}</b><span>cases remplies sur ${sent}</span></div><div class="stat"><b>${tpl.students.length}</b><span>élèves</span></div><div class="stat"><b>${tpl.comps.length}</b><span>compétences</span></div>`;
+  $('#stats').innerHTML = `<div class="stat g"><b>${written}</b><span>${tr(`cases remplies sur ${sent}`, `خانة مملوءة من ${sent}`)}</span></div><div class="stat"><b>${tpl.students.length}</b><span>${tr('élèves', 'تلميذا')}</span></div><div class="stat"><b>${tpl.comps.length}</b><span>${tr('compétences', 'كفاية')}</span></div>`;
   const bl = [];
-  if (c.bad) bl.push(`${c.bad} note(s) invalide(s) ou hors de 0–10 : corrigez-les avant l'export.`);
+  if (c.bad) bl.push(tr(`${c.bad} note(s) invalide(s) ou hors de 0–10 : corrigez-les avant l'export.`, `${c.bad} نقطة غير صالحة أو خارج 0–10: صحّحها قبل التصدير.`));
   const warn = [];
-  if (c.unc) warn.push(`${c.unc} case(s) encore marquée(s) incertaine(s).`);
-  if (c.lfWarn) warn.push(`${c.lfWarn} élève(s) avec LF1 ou LF2 manquant : LF restera vide.`);
-  if (written < sent) warn.push(`${sent - written} case(s) resteront vides.`);
+  if (c.unc) warn.push(tr(`${c.unc} case(s) encore marquée(s) incertaine(s).`, `${c.unc} خانة ما زالت مُعلَّمة كغير مؤكدة.`));
+  if (c.lfWarn) warn.push(tr(`${c.lfWarn} élève(s) avec LF1 ou LF2 manquant : LF restera vide.`, `${c.lfWarn} تلميذ(ة) ينقصه LF1 أو LF2: ستبقى LF فارغة.`));
+  if (written < sent) warn.push(tr(`${sent - written} case(s) resteront vides.`, `${sent - written} خانة ستبقى فارغة.`));
   $('#blockers').innerHTML = (bl.length ? `<div class="err">${bl.map(esc).join('<br>')}</div>` : '') + (warn.length ? `<div class="note" style="background:var(--warn);color:var(--warn-ink)"><p>${warn.map(esc).join('<br>')}</p></div>` : '');
   $('#dlBtn').disabled = !!bl.length;
 }
@@ -642,18 +662,18 @@ async function buildXlsx() {
   return await out.generateAsync({ type: 'blob', compression: 'DEFLATE', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 }
 async function download() {
-  const msg = $('#dlMsg'); msg.textContent = 'Préparation du fichier…';
+  const msg = $('#dlMsg'); msg.textContent = tr('Préparation du fichier…', 'جارٍ تحضير الملف…');
   try {
     const blob = await buildXlsx();
     window._lastBlob = blob;
     const d = await cap('downloads');
-    if (!d) { msg.textContent = "Le téléchargement n'est pas disponible."; return; }
+    if (!d) { msg.textContent = tr("Le téléchargement n'est pas disponible.", 'التحميل غير متاح.'); return; }
     const name = tpl.name.replace(/\.xlsx$/i, '') + '_rempli.xlsx';
     await d.save({ filename: name, data: blob });
-    msg.textContent = `Fichier « ${name} » enregistré.`;
+    msg.textContent = tr(`Fichier « ${name} » enregistré.`, `تم حفظ الملف «${name}».`);
   } catch (e) {
     const code = e && e.code;
-    msg.textContent = code === 'declined' ? 'Téléchargement annulé.' : code === 'rate_limited' ? 'Une demande est déjà ouverte, réessayez dans un instant.' : code === 'host_unavailable' ? "Cette application ne peut pas enregistrer de fichier : ouvrez la page dans un navigateur ou sur ordinateur." : `Échec : ${e && e.message || e}`;
+    msg.textContent = tr('Échec : ', 'تعذر: ') + (e && e.message || e);
   }
 }
 
@@ -668,13 +688,13 @@ function renderSheet() {
     <table><colgroup><col style="width:30px"><col style="width:190px">${codes.map(() => '<col>').join('')}</colgroup>
       <thead><tr><th>ر.ت</th><th>اسم التلميذ(ة)</th>${codes.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>
       <tbody>${tpl.students.map(row).join('')}</tbody></table>
-    <div class="ft" dir="ltr"><span>Notes sur 10 · décimales avec une virgule (ex. 7,5) · LF = moyenne de LF1 et LF2</span><span>${esc(i.classe || '')} · ${tpl.students.length} élèves</span></div>
+    ${lang === 'ar' ? `<div class="ft" dir="rtl" style="font-family:'Noto Sans Arabic',sans-serif"><span>النقط على 10 · الكسور بفاصلة (مثال: 7,5) · LF = معدل LF1 وLF2</span><span>${esc(i.classe || '')} · ${tpl.students.length} تلميذا</span></div>` : `<div class="ft" dir="ltr"><span>Notes sur 10 · décimales avec une virgule (ex. 7,5) · LF = moyenne de LF1 et LF2</span><span>${esc(i.classe || '')} · ${tpl.students.length} élèves</span></div>`}
   </div>`;
 }
 const loadScript = src => new Promise((ok, ko) => { const x = document.createElement('script'); x.src = src; x.onload = ok; x.onerror = () => ko(new Error('chargement impossible : ' + src)); document.head.appendChild(x); });
 async function sheetPdf() {
   const msg = $('#pdfMsg'), btn = $('#pdfBtn');
-  btn.disabled = true; msg.textContent = 'Création du PDF…';
+  btn.disabled = true; msg.textContent = tr('Création du PDF…', 'جارٍ إنشاء ملف PDF…');
   try {
     if (!window.html2canvas) await loadScript('lib/html2canvas.min.js');
     if (!window.jspdf) await loadScript('lib/jspdf.umd.min.js');
@@ -689,13 +709,13 @@ async function sheetPdf() {
     const blob = pdf.output('blob');
     window._lastPdf = blob;
     const d = await cap('downloads');
-    if (!d) { msg.textContent = "Le téléchargement n'est pas disponible."; return; }
+    if (!d) { msg.textContent = tr("Le téléchargement n'est pas disponible.", 'التحميل غير متاح.'); return; }
     const name = `Fiche_${(tpl.info.classe || 'classe').replace(/[^\w-]+/g, '_')}_etape${(String(tpl.info.etape || '').match(/\d+/) || [''])[0]}.pdf`;
     await d.save({ filename: name, data: blob });
-    msg.textContent = `Fiche « ${name} » enregistrée. Imprimez-la en A4, sans mise à l'échelle.`;
+    msg.textContent = tr(`Fiche « ${name} » enregistrée. Imprimez-la en A4, sans mise à l'échelle.`, `تم حفظ الورقة «${name}». اطبعها على ورق A4 دون تغيير الحجم.`);
   } catch (e) {
     const code = e && e.code;
-    msg.textContent = code === 'declined' ? 'Téléchargement annulé.' : code === 'rate_limited' ? 'Une demande est déjà ouverte, réessayez dans un instant.' : code === 'host_unavailable' ? "Cette application ne peut pas enregistrer de fichier : ouvrez la page dans un navigateur ou sur ordinateur." : `Échec : ${e && e.message || e}`;
+    msg.textContent = tr('Échec : ', 'تعذر: ') + (e && e.message || e);
   } finally { btn.disabled = false; }
 }
 
@@ -723,24 +743,39 @@ function refreshS1() {
 
 /* ---------- draft (this browser only) ---------- */
 const dkey = () => tpl ? 'massar-notes:' + [tpl.info.classe, tpl.info.matiere, tpl.info.etape, tpl.info.annee].join('|') : null;
-function saveDraft() { try { if (tpl && G.length) localStorage.setItem(dkey(), JSON.stringify({ G, at: Date.now() })); } catch {} }
+function saveDraft() { try { if (tpl && G.some(r => Object.keys(r).length)) localStorage.setItem(dkey(), JSON.stringify({ G, at: Date.now() })); } catch {} }
 function loadDraft() { try { const d = JSON.parse(localStorage.getItem(dkey()) || 'null'); if (d && Array.isArray(d.G) && d.G.length === tpl.students.length) return d; } catch {} return null; }
 
 /* ---------- events ---------- */
+let tplFile = '';
+function renderTplInfo() {
+  if (!tpl) return;
+  const box = $('#tplInfo'), i = tpl.info, d = loadDraft();
+  box.innerHTML = `<div class="ok"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none"><path d="M5 12l4 4 10-10"/></svg>${esc(tplFile)}</div>
+    <dl><dt>${tr('Classe', 'القسم')}</dt><dd>${esc(i.classe)}</dd><dt>${tr('Matière', 'المادة')}</dt><dd dir="rtl">${esc(i.matiere)}</dd><dt>${tr('Étape', 'المرحلة')}</dt><dd dir="rtl">${esc(i.etape)}</dd><dt>${tr('Élèves', 'التلاميذ')}</dt><dd>${tpl.students.length}</dd><dt>${tr('Compétences', 'الكفايات')}</dt><dd>${tpl.comps.length} <span dir="ltr">(${esc(tpl.comps.map(c => c.code).join(', '))})</span></dd><dt>${tr('Établissement', 'المؤسسة')}</dt><dd dir="rtl">${esc(i.etab)}</dd></dl>
+    <div class="acts"><button id="sheetBtn">${tr('Créer une fiche à remplir', 'إنشاء ورقة للملء')}</button></div>` +
+    (d ? `<div class="acts"><button id="resume">${tr('Reprendre la saisie enregistrée', 'استئناف الإدخال المحفوظ')} (${new Date(d.at).toLocaleString(lang === 'ar' ? 'ar-MA' : 'fr-FR')})</button></div>` : '');
+  $('#chips').innerHTML = [i.classe, i.matiere, [i.etape, i.annee].filter(Boolean).join(' · ')].filter(Boolean).map(t => `<span class="chip" dir="auto">${esc(t)}</span>`).join('');
+}
+function setLang(l) {
+  lang = l; try { localStorage.setItem('massar-notes:lang', l); } catch {}
+  applyStatic(); apiState(); renderThumbs(); renderTplInfo();
+  if (!$('#sheetPanel').hidden) renderSheet();
+  $('#zoomBtn').textContent = $('#viewer').classList.contains('zoom') ? tr('Réduire', 'تصغير') : tr('Agrandir', 'تكبير');
+  if (step === 2) { renderGrid(); showPhoto(cur); }
+  if (step === 3) renderS3();
+  for (const id of ['#apiMsg', '#pdfMsg', '#dlMsg']) $(id).textContent = '';
+  if (!relay()) $('#apiMsg').textContent = tr("Le service de lecture n'est pas encore configuré : seules la fiche PDF et la saisie manuelle sont disponibles.", 'خدمة القراءة غير مهيأة بعد: المتاح فقط هو ورقة PDF والإدخال اليدوي.');
+}
 async function onTemplate(f) {
   if (!f) return;
-  const box = $('#tplInfo'); box.hidden = false; box.innerHTML = '<p class="mute">Lecture du modèle…</p>';
+  const box = $('#tplInfo'); box.hidden = false; box.innerHTML = `<p class="mute">${tr('Lecture du modèle…', 'جارٍ قراءة النموذج…')}</p>`;
   try {
-    if (!window.JSZip) throw new Error('bibliothèque de lecture Excel non chargée, rechargez la page');
+    if (!window.JSZip) throw new Error(tr('bibliothèque de lecture Excel non chargée, rechargez la page', 'مكتبة قراءة Excel غير محملة، أعد تحميل الصفحة'));
     tpl = await loadTemplate(f); buildCols(); resetGrid();
-    const i = tpl.info;
-    box.innerHTML = `<div class="ok"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none"><path d="M5 12l4 4 10-10"/></svg>${esc(f.name)}</div>
-      <dl><dt>Classe</dt><dd>${esc(i.classe)}</dd><dt>Matière</dt><dd dir="rtl">${esc(i.matiere)}</dd><dt>Étape</dt><dd dir="rtl">${esc(i.etape)}</dd><dt>Élèves</dt><dd>${tpl.students.length}</dd><dt>Compétences</dt><dd>${tpl.comps.length} (${esc(tpl.comps.map(c => c.code).join(', '))})</dd><dt>Établissement</dt><dd dir="rtl">${esc(i.etab)}</dd></dl>`;
-    $('#chips').innerHTML = [i.classe, i.matiere, [i.etape, i.annee].filter(Boolean).join(' · ')].filter(Boolean).map(t => `<span class="chip" dir="auto">${esc(t)}</span>`).join('');
-    const d = loadDraft();
-    box.insertAdjacentHTML('beforeend', `<div class="acts"><button id="sheetBtn">Créer une fiche à remplir</button></div>`);
+    tplFile = f.name;
+    renderTplInfo();
     go(1);
-    if (d) box.insertAdjacentHTML('beforeend', `<div class="acts"><button id="resume">Reprendre la saisie enregistrée (${new Date(d.at).toLocaleString('fr-FR')})</button></div>`);
   } catch (e) { tpl = null; box.innerHTML = `<div class="err">${esc(e.message || e)}</div>`; }
   refreshS1();
 }
@@ -755,6 +790,7 @@ wireDrop($('#tplDrop'), fs => onTemplate(fs[0]));
 wireDrop($('#imgDrop'), addPhotos);
 document.addEventListener('paste', e => { if (step !== 1) return; const fs = [...(e.clipboardData?.files || [])]; if (fs.length) addPhotos(fs); });
 $('#readBtn').addEventListener('click', readAll);
+$('#langBtn').addEventListener('click', () => setLang(lang === 'ar' ? 'fr' : 'ar'));
 ['#apiKey', '#apiRemember'].forEach(x => $(x).addEventListener('change', apiSave));
 $('#apiKey').addEventListener('input', apiState);
 $('#apiTest').addEventListener('click', apiTest);
@@ -762,7 +798,7 @@ apiInit();
 $('#manualBtn').addEventListener('click', () => { if (!G.length) resetGrid(); go(2); });
 $('#toS3').addEventListener('click', () => go(3));
 $('#dlBtn').addEventListener('click', download);
-$('#zoomBtn').addEventListener('click', () => { const z = $('#viewer').classList.toggle('zoom'); $('#zoomBtn').textContent = z ? 'Réduire' : 'Agrandir'; });
+$('#zoomBtn').addEventListener('click', () => { const z = $('#viewer').classList.toggle('zoom'); $('#zoomBtn').textContent = z ? tr('Réduire', 'تصغير') : tr('Agrandir', 'تكبير'); });
 $('#nextBtn').addEventListener('click', () => {
   const all = [...document.querySelectorAll('#grid td.unc input, #grid td.bad input')];
   if (!all.length) { const empty = [...document.querySelectorAll('#grid td input')].find(x => !x.value); (empty || $('#toS3')).focus(); return; }
