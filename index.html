@@ -446,7 +446,9 @@ Pour chaque ligne d'élève visible sur la photo :
 Ne devine jamais une note illisible : mets null et ajoute le code dans "uncertain".
 
 Réponds UNIQUEMENT par un JSON valide, sans texte autour :
-{"class_on_sheet":"classe/section/école imprimées sur la fiche si visibles","columns_seen":["en-têtes lus de gauche à droite ou de droite à gauche tels qu'imprimés"],"rows":[{"num":1,"name_read":"...","student":0,"grades":{"PO1":7.5},"uncertain":["PO2"]}],"remarks":"problèmes éventuels de lecture"}`;
+{"class_on_sheet":"classe/section/école imprimées sur la fiche si visibles","columns_seen":["en-têtes lus de gauche à droite ou de droite à gauche tels qu'imprimés"],"rows":[{"num":1,"name_read":"...","student":0,"grades":{"PO1":7.5},"uncertain":["PO2"]}],"remarks":"problèmes éventuels de lecture"}
+
+Langue du champ "remarks" : ${lang === 'ar' ? "rédige-le en arabe (العربية الفصحى, phrases courtes et claires), en gardant les codes de colonnes (PO1, LF1…) en caractères latins" : "rédige-le en français"}.`;
 }
 
 function parseJson(text) {
