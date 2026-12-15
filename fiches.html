@@ -460,25 +460,25 @@ async function slideOf(pptx, fs) {
   const R = el => { const r = el.getBoundingClientRect(); return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height }; };
   const box = (r, ex = {}) => ({ x: PX(r.x), y: PX(r.y), w: PX(r.w), h: PX(r.h), margin: 0, ...ex });
   const rr = (r, rad) => Math.min(PX(rad), PX(Math.min(r.w, r.h) / 2));
-  const pink = { color: 'FF66C4', width: 3 }, shSc = { type: 'outer', blur: 1.5, offset: 1.4, angle: 55, color: '9A9A9A', opacity: 0.7 };
+  const pink = () => ({ color: 'FF66C4', width: 3 }), shSc = () => ({ type: 'outer', blur: 1.5, offset: 1.4, angle: 55, color: '9A9A9A', opacity: 0.7 });
   const cp = el => ({ fontFace: PF.cp, fontSize: PT(el), color: 'FF66C4', outline: { size: 1.25, color: '0D6B3A' } });
-  const sc = el => ({ fontFace: PF.sc, fontSize: PT(el), color: '111111', shadow: shSc });
+  const sc = el => ({ fontFace: PF.sc, fontSize: PT(el), color: '111111', shadow: shSc() });
   const txt = (t, r, ex) => sl.addText(t, box(r, { valign: 'middle', ...ex }));
   for (const el of fs.querySelectorAll('.abs')) {
     const c = el.classList, r = R(el);
     if (c.contains('datep')) {
-      sl.addShape('roundRect', box(r, { line: pink, rectRadius: rr(r, 34) }));
+      sl.addShape('roundRect', box(r, { line: pink(), rectRadius: rr(r, 34) }));
       txt(el.innerText.trim(), r, { ...sc(el), align: 'center', wrap: false, fit: 'shrink' });
-    } else if (c.contains('obs')) sl.addShape('roundRect', box(r, { line: pink, rectRadius: rr(r, 44) }));
+    } else if (c.contains('obs')) sl.addShape('roundRect', box(r, { line: pink(), rectRadius: rr(r, 44) }));
     else if (c.contains('pill')) {
-      sl.addShape('roundRect', box(r, { line: pink, rectRadius: rr(r, 40) }));
+      sl.addShape('roundRect', box(r, { line: pink(), rectRadius: rr(r, 40) }));
       for (const s of el.querySelectorAll('.sl')) txt([...s.children].map(x => x.textContent).join('\n'), R(s), { ...sc(el), align: 'center', lineSpacingMultiple: 0.95, wrap: false });
     } else if (c.contains('tab')) {
       sl.addShape('roundRect', box(r, { fill: { color: '10BF60' }, line: { color: 'F08BD0', width: 1.5 }, rectRadius: rr(r, 30) }));
       const s = el.firstElementChild, q = R(s), w = s.offsetWidth + 16, h = s.offsetHeight, cx = q.x + q.w / 2, cy = q.y + q.h / 2;
       txt(s.textContent, { x: cx - w / 2, y: cy - h / 2, w, h }, { ...sc(el), align: 'center', rotate: 270, wrap: false });
     } else if (c.contains('box')) {
-      sl.addShape('roundRect', box(r, { fill: { color: 'FFFFFF' }, line: pink, rectRadius: rr(r, 40) }));
+      sl.addShape('roundRect', box(r, { fill: { color: 'FFFFFF' }, line: pink(), rectRadius: rr(r, 40) }));
       const ac = el.querySelector('.ac'); if (ac && ac.textContent.trim())
         txt(ac.textContent, { x: r.x + 16, y: r.y + 8, w: r.w - 32, h: r.h - 24 }, { fontFace: PF.txt, fontSize: PT(ac), bold: true, color: '111111', align: 'center', lineSpacingMultiple: 1.12 });
     } else if (c.contains('arc')) txt(el.textContent, r, { fontFace: PF.arc, fontSize: PT(el), color: '10BF60', outline: { size: 1, color: '0D6B3A' }, align: 'center', wrap: false });
