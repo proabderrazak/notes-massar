@@ -61,7 +61,8 @@ select{min-height:40px;border-radius:8px;border:1px solid var(--line);background
 .fs .sc{font-family:"Petit Formal Script",cursive;color:#111;text-shadow:1px 1.5px 1.5px #9a9a9a}
 .fs .abs{position:absolute}
 .fs .datel{left:18px;top:40px;font-size:23px}
-.fs .datep{left:295px;top:12px;width:423px;height:68px;border:4px solid var(--pk);border-radius:34px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700}
+.fs .datep>span{flex:none}
+.fs .datep{left:295px;top:12px;width:423px;height:68px;border:4px solid var(--pk);border-radius:34px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;white-space:nowrap;overflow:hidden}
 .fs .per{right:24px;top:40px;font-size:23px}
 .fs .thl{left:14px;font-size:22px;line-height:1}
 .fs .thv{left:228px;right:20px;font-size:22px;line-height:1.1}
@@ -445,7 +446,7 @@ function sheetHTML(d) {
   if (d.recre && bl.length < 2) html += `<div class="recre cp abs" style="left:0;right:0;top:${top0 + zone - 6}px;text-align:center">${esc(d.recre)}</div>`;
   return `<div class="fs">
     <span class="cp abs datel">Date:</span>
-    <div class="datep sc abs">${esc(frDate(d.date)) || '&nbsp;'}</div>
+    <div class="datep sc abs"><span>${esc(frDate(d.date)) || '&nbsp;'}</span></div>
     <span class="cp abs per">période: ${esc(d.periode)}&nbsp; Sem:${esc(d.semaine)}&nbsp;&nbsp; J: ${esc(d.jour)}</span>
     <span class="cp abs thl" style="top:94px">Thème:</span><span class="cp abs thl" style="top:118px">sous thème:</span>
     <div class="cp abs thv tv" style="top:91px;height:27px">${themes}</div>
@@ -456,6 +457,9 @@ function sheetHTML(d) {
 }
 // réduit la taille du texte des cases trop pleines
 function fitText(root) {
+  for (const dp of root.querySelectorAll('.datep')) { let fs = 30; dp.style.fontSize = fs + 'px'; while (fs > 14 && dp.firstElementChild.offsetWidth > dp.clientWidth - 28) { fs -= 1; dp.style.fontSize = fs + 'px'; } }
+  // ovales des horaires et des classes : texte réduit quand le bloc est court (trois niveaux dans la journée)
+  for (const pl of root.querySelectorAll('.pill')) { let fs = 18.5; pl.style.fontSize = fs + 'px'; pl.style.padding = ''; while (fs > 9 && pl.scrollHeight > pl.clientHeight + 1) { fs -= 0.5; pl.style.fontSize = fs + 'px'; if (fs <= 16) pl.style.padding = '6px 2px 5px'; } }
   for (const ac of root.querySelectorAll('.ac')) { let fs = 15.5; ac.style.fontSize = fs + 'px'; const box = ac.parentElement; while (fs > 8 && ac.scrollHeight > box.clientHeight - 30) { fs -= 0.5; ac.style.fontSize = fs + 'px'; } }
   for (const at of root.querySelectorAll('.at')) { let fs = 19.5; at.style.fontSize = fs + 'px'; while (fs > 10 && at.firstElementChild && at.firstElementChild.offsetWidth > at.clientWidth) { fs -= 0.5; at.style.fontSize = fs + 'px'; } }
   for (const [sel, max] of [['.tv', 22], ['.tv2', 22]]) for (const tv of root.querySelectorAll(sel)) { let fs = max; tv.style.fontSize = fs + 'px'; while (fs > 10 && (tv.scrollHeight > tv.clientHeight + 1 || tv.scrollWidth > tv.clientWidth + 1)) { fs -= 0.5; tv.style.fontSize = fs + 'px'; } }
@@ -525,7 +529,7 @@ let W = (() => { try { const w = JSON.parse(LS.get(WKEY) || 'null'); if (w && Ar
 const saveW = () => LS.set(WKEY, JSON.stringify(W));
 const FILES = new Map(); // fichiers des modules (non enregistrés)
 const LEVELS = ['CP', 'CE1', 'CE2', 'CM1', 'CM2', '6E'];
-const normLv = s => String(s || '').toUpperCase().replace(/\s+/g, '').replace(/\/.*$/, '');
+const normLv = s => { const t = String(s || '').toUpperCase().replace(/\s+/g, ''); const m = t.match(/^(CP|CE\d|CM\d|6E)/); return m ? m[1] : t.replace(/\/.*$/, ''); }; // « CE2/A » → CE2, « CE1 60 » → CE1, « Ce 2 » → CE2
 const lvRank = l => { const i = LEVELS.indexOf(l); return i < 0 ? 99 : i; };
 
 // lecture d'un classeur .xlsx : une table de cellules par feuille
@@ -586,9 +590,17 @@ function weekPlan() {
   if (W.edt) {
     const days = W.edt.sheets[W.edt.sheet].days;
     return days.map((slots, i) => ({ i, slots })).filter(x => x.slots.length && W.edt.on[x.i]).map(x => {
-      const lvs = [...new Set(x.slots.map(s => normLv(s.classe)))].sort((a, b) => lvRank(a) - lvRank(b));
-      const n = lvs.length, per = Math.ceil(x.slots.length / n);
-      const blocks = lvs.map((l, k) => ({ niveau: l, slots: x.slots.slice(k * per, (k + 1) * per).map(s => ({ ...s })) })).filter(b => b.slots.length);
+      // un niveau ponctuel (ex. une seule séance de CE1) a son propre bloc ; les créneaux des niveaux principaux
+      // sont répartis dans l'ordre de la journée (comme le modèle : 8h00 CE2/A + 9h10 CM1/A dans le bloc CE2)
+      const cnt = {}; for (const s of x.slots) { const l = normLv(s.classe); cnt[l] = (cnt[l] || 0) + 1; }
+      const max = Math.max(...Object.values(cnt)), minor = l => cnt[l] * 2 <= max && Object.keys(cnt).length > 1;
+      const main = Object.keys(cnt).filter(l => !minor(l)).sort((a, b) => lvRank(a) - lvRank(b));
+      const rest = x.slots.filter(s => !minor(normLv(s.classe))), per = Math.ceil(rest.length / main.length);
+      const blocks = [
+        ...main.map((l, k) => ({ niveau: l, slots: rest.slice(k * per, (k + 1) * per) })),
+        ...Object.keys(cnt).filter(minor).map(l => ({ niveau: l, slots: x.slots.filter(s => normLv(s.classe) === l) }))
+      ].filter(b => b.slots.length).map(b => ({ niveau: b.niveau, slots: b.slots.map(s => ({ ...s })), t: toMin(b.slots[0].de) ?? 0 }))
+        .sort((a, b) => a.t - b.t).slice(0, 3);
       return { i: x.i, blocks };
     });
   }
@@ -596,12 +608,19 @@ function weekPlan() {
   return [0, 1, 2, 3, 4].map(i => ({ i, recre: t.recre, blocks: t.blocks.map(b => ({ niveau: b.niveau, ordinal: b.ordinal, slots: b.slots.map(s => ({ ...s })) })) }));
 }
 const guessMod = name => ({ niveau: +((name.match(/_N(\d)/i) || [])[1]) || null, seance: +((name.match(/_S(\d+)(?:\D|$)/i) || [])[1]) || null, periode: (name.match(/_P(\d+)/i) || [])[1] || '', semaine: (name.match(/_SEM(\d+)/i) || [])[1] || '' });
+// séance n d'un niveau → n-ième jour de la semaine où ce niveau a cours
+function defaultDay(plan, niveau, seance) {
+  if (!seance) return '';
+  const l = normLv(levelName(niveau)), js = plan.map((p, k) => p.blocks.some(b => normLv(b.niveau) === l) ? k + 1 : 0).filter(Boolean);
+  if (js.length) return js[seance - 1] || '';
+  return seance <= plan.length ? seance : '';
+}
 function addMods(files) {
   const plan = weekPlan();
   for (const f of files) {
     if (!/\.pptx$/i.test(f.name)) continue;
     let m = W.mods.find(x => x.name === f.name && x.size === f.size);
-    if (!m) { const g = guessMod(f.name); m = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: f.name, size: f.size, niveau: g.niveau, day: g.seance && g.seance <= plan.length ? g.seance : '', data: null, err: '' }; W.mods.push(m);
+    if (!m) { const g = guessMod(f.name); m = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: f.name, size: f.size, niveau: g.niveau, day: defaultDay(plan, g.niveau, g.seance), data: null, err: '' }; W.mods.push(m);
       if (!W.periode && g.periode) W.periode = g.periode; if (!W.semaine && g.semaine) W.semaine = g.semaine; }
     FILES.set(m.id, f);
   }
