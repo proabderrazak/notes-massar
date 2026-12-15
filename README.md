@@ -31,7 +31,7 @@ Prépare d'un coup les fiches de toute la semaine (A4 paysage, une page par jour
 1. Importez une fois l'**emploi du temps** (.xlsx : une ligne « Lundi, Mardi… », une colonne d'horaires « 8H00 - 9H05 », les classes « CE2/A » dans les cases). Choisissez la feuille et cochez les jours travaillés.
 2. Chaque semaine, saisissez le **lundi**, la période et la semaine, puis ajoutez **tous les modules de la semaine** d'un coup. Le niveau (N3 → CE2, N4 → CM1) et la séance (S1 → jour J1, S2 → J2…) sont lus dans le nom du fichier et restent modifiables.
 3. « Générer toutes les fiches de la semaine » analyse les modules (deux à la fois) et crée une fiche par jour : date, horaires et classes de l'emploi du temps (répartis entre les niveaux dans l'ordre de la journée ; un niveau qui n'a qu'une séance ce jour-là, par exemple « CE1 60 », a son propre bloc), ligne « Récréation » calculée d'après la pause, thème, sous-thème, activités, contenus et durées (lues sur les chronomètres du plan de la séance).
-4. Choisissez un jour pour voir sa fiche, puis téléchargez-la ou toute la semaine en PDF.
+4. Choisissez un jour pour voir sa fiche, puis téléchargez-la ou toute la semaine en **PDF** ou en **PowerPoint**. Le PowerPoint (A4 paysage, une diapositive par jour) reste modifiable : textes, cadres, horaires et minuteurs sont des éléments séparés. Il utilise des polices d'Office proches (Cooper Black, Segoe Script, Century Gothic).
 
 L'analyse d'un module compte comme une photo dans la limite quotidienne du code d'accès. Les fiches sont enregistrées dans le navigateur.
 
@@ -58,7 +58,7 @@ La lecture des photos passe par un petit relais (Cloudflare Worker) qui garde la
 | `fiches.html` | les fiches de cours |
 | `carte.html` | la carte mentale en arabe |
 | `config.js` | adresse du relais |
-| `lib/` | lecture/écriture Excel (JSZip), création de PDF (html2canvas, jsPDF) |
+| `lib/` | lecture/écriture Excel (JSZip), création de PDF (html2canvas, jsPDF), création de PowerPoint (PptxGenJS) |
 | `relais/worker.js` | relais à coller dans Cloudflare (version groupée) |
 | `relais/src/worker.js` | code source lisible du relais |
 | `.github/workflows/pages.yml` | publication automatique sur GitHub Pages |

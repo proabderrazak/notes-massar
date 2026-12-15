@@ -109,8 +109,8 @@ select{min-height:40px;border-radius:8px;border:1px solid var(--line);background
   <section class="card">
     <div class="acts" style="justify-content:space-between">
       <div><h1 data-i18n="title">Fiches de la semaine</h1>
-      <p class="mute" data-i18n="help">Une fiche par jour, créée avec la section « Préparer toute la semaine en une fois ». Choisissez un jour pour voir sa fiche.</p></div>
-      <div class="acts"><button class="pri" id="pdfAll" data-i18n="pdfAll">Télécharger toutes les fiches (PDF)</button></div>
+      <p class="mute" data-i18n="help">Une fiche par jour, créée avec la section « Préparer toute la semaine en une fois ». Choisissez un jour pour voir sa fiche. Le PowerPoint reste modifiable (textes, cadres, horaires).</p></div>
+      <div class="acts"><button class="pri" id="pdfAll" data-i18n="pdfAll">Télécharger toutes les fiches (PDF)</button><button class="pri" id="pptAll" data-i18n="pptAll">Télécharger toutes les fiches (PowerPoint)</button></div>
     </div>
     <div class="tabs" id="dayTabs"></div>
     <p class="mute" id="pdfMsg" aria-live="polite"></p>
@@ -119,7 +119,7 @@ select{min-height:40px;border-radius:8px;border:1px solid var(--line);background
 
   <section class="card">
     <div class="acts" style="justify-content:space-between"><h2 data-i18n="preview">Aperçu de la fiche</h2>
-      <div class="acts"><button id="pdfOne" data-i18n="pdfOne">Télécharger cette fiche (PDF)</button></div></div>
+      <div class="acts"><button id="pdfOne" data-i18n="pdfOne">Télécharger cette fiche (PDF)</button><button id="pptOne" data-i18n="pptOne">Télécharger cette fiche (PowerPoint)</button></div></div>
     <div id="prevWrap"><div id="prevScale"><div id="prev"></div></div></div>
   </section>
 </main>
@@ -133,7 +133,7 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const LS = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
 let lang = LS.get('massar-notes:lang') === 'ar' ? 'ar' : 'fr';
 const tr = (fr, ar) => lang === 'ar' ? ar : fr;
-const AR = { brand: 'جذاذات الدروس', tagline: 'إعداد الجذاذات اليومية انطلاقا من الوحدات (‎.pptx‎)', back: '→ النقط إلى مسار', carte: '← الخطاطة الذهنية', codeTitle: 'رمز الولوج الخاص بي', codeHelp: 'ضروري لتحليل الوحدات تلقائيا بواسطة Claude. بدون رمز، يمكنك ملء الجذاذات يدويا.', codeLabel: 'رمز الولوج الخاص بي', checkCode: 'التحقق من الرمز', title: 'جذاذات الأسبوع', help: 'جذاذة لكل يوم، تُنشأ بواسطة قسم «إعداد جذاذات الأسبوع دفعة واحدة». اختر يوما لمعاينة جذاذته.', pdfAll: 'تحميل كل الجذاذات (PDF)', preview: 'معاينة الجذاذة', pdfOne: 'تحميل هذه الجذاذة (PDF)' };
+const AR = { brand: 'جذاذات الدروس', tagline: 'إعداد الجذاذات اليومية انطلاقا من الوحدات (‎.pptx‎)', back: '→ النقط إلى مسار', carte: '← الخطاطة الذهنية', codeTitle: 'رمز الولوج الخاص بي', codeHelp: 'ضروري لتحليل الوحدات تلقائيا بواسطة Claude. بدون رمز، يمكنك ملء الجذاذات يدويا.', codeLabel: 'رمز الولوج الخاص بي', checkCode: 'التحقق من الرمز', title: 'جذاذات الأسبوع', help: 'جذاذة لكل يوم، تُنشأ بواسطة قسم «إعداد جذاذات الأسبوع دفعة واحدة». اختر يوما لمعاينة جذاذته. يبقى ملف PowerPoint قابلا للتعديل (النصوص، الإطارات، التوقيت).', pdfAll: 'تحميل كل الجذاذات (PDF)', preview: 'معاينة الجذاذة', pdfOne: 'تحميل هذه الجذاذة (PDF)', pptAll: 'تحميل كل الجذاذات (PowerPoint)', pptOne: 'تحميل هذه الجذاذة (PowerPoint)' };
 function applyStatic() {
   document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   document.title = tr('Fiches de cours à partir des modules', 'جذاذات الدروس انطلاقا من الوحدات');
@@ -448,6 +448,66 @@ async function downloadPdf(days, name) {
 }
 const fileName = d => `Fiche_${(d.date || 'jour' + (d.jour || '')).replace(/[^\w-]+/g, '_')}.pdf`;
 
+/* ---------- PowerPoint : chaque fiche refaite en formes et zones de texte modifiables ---------- */
+const PX = v => +(v / 96).toFixed(3), PT = el => +(parseFloat(getComputedStyle(el).fontSize) * 0.75).toFixed(1);
+const PF = { cp: 'Cooper Black', sc: 'Segoe Script', arc: 'Cooper Black', txt: 'Century Gothic' };
+function svgPng(svg, px) {
+  return new Promise((ok, ko) => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = c.height = px; c.getContext('2d').drawImage(im, 0, 0, px, px); ok(c.toDataURL('image/png')); }; im.onerror = ko;
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg)); });
+}
+async function slideOf(pptx, fs) {
+  const sl = pptx.addSlide(), o = fs.getBoundingClientRect();
+  const R = el => { const r = el.getBoundingClientRect(); return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height }; };
+  const box = (r, ex = {}) => ({ x: PX(r.x), y: PX(r.y), w: PX(r.w), h: PX(r.h), margin: 0, ...ex });
+  const rr = (r, rad) => Math.min(PX(rad), PX(Math.min(r.w, r.h) / 2));
+  const pink = { color: 'FF66C4', width: 3 }, shSc = { type: 'outer', blur: 1.5, offset: 1.4, angle: 55, color: '9A9A9A', opacity: 0.7 };
+  const cp = el => ({ fontFace: PF.cp, fontSize: PT(el), color: 'FF66C4', outline: { size: 1.25, color: '0D6B3A' } });
+  const sc = el => ({ fontFace: PF.sc, fontSize: PT(el), color: '111111', shadow: shSc });
+  const txt = (t, r, ex) => sl.addText(t, box(r, { valign: 'middle', ...ex }));
+  for (const el of fs.querySelectorAll('.abs')) {
+    const c = el.classList, r = R(el);
+    if (c.contains('datep')) {
+      sl.addShape('roundRect', box(r, { line: pink, rectRadius: rr(r, 34) }));
+      txt(el.innerText.trim(), r, { ...sc(el), align: 'center', wrap: false, fit: 'shrink' });
+    } else if (c.contains('obs')) sl.addShape('roundRect', box(r, { line: pink, rectRadius: rr(r, 44) }));
+    else if (c.contains('pill')) {
+      sl.addShape('roundRect', box(r, { line: pink, rectRadius: rr(r, 40) }));
+      for (const s of el.querySelectorAll('.sl')) txt([...s.children].map(x => x.textContent).join('\n'), R(s), { ...sc(el), align: 'center', lineSpacingMultiple: 0.95, wrap: false });
+    } else if (c.contains('tab')) {
+      sl.addShape('roundRect', box(r, { fill: { color: '10BF60' }, line: { color: 'F08BD0', width: 1.5 }, rectRadius: rr(r, 30) }));
+      const s = el.firstElementChild, q = R(s), w = s.offsetWidth + 16, h = s.offsetHeight, cx = q.x + q.w / 2, cy = q.y + q.h / 2;
+      txt(s.textContent, { x: cx - w / 2, y: cy - h / 2, w, h }, { ...sc(el), align: 'center', rotate: 270, wrap: false });
+    } else if (c.contains('box')) {
+      sl.addShape('roundRect', box(r, { fill: { color: 'FFFFFF' }, line: pink, rectRadius: rr(r, 40) }));
+      const ac = el.querySelector('.ac'); if (ac && ac.textContent.trim())
+        txt(ac.textContent, { x: r.x + 16, y: r.y + 8, w: r.w - 32, h: r.h - 24 }, { fontFace: PF.txt, fontSize: PT(ac), bold: true, color: '111111', align: 'center', lineSpacingMultiple: 1.12 });
+    } else if (c.contains('arc')) txt(el.textContent, r, { fontFace: PF.arc, fontSize: PT(el), color: '10BF60', outline: { size: 1, color: '0D6B3A' }, align: 'center', wrap: false });
+    else if (c.contains('at')) { if (el.textContent.trim()) txt(el.textContent, r, { ...sc(el), align: 'center', valign: 'bottom', wrap: false, fit: 'shrink' }); }
+    else if (c.contains('recre')) { const sp = el.querySelectorAll('span'); for (const x of (sp.length ? sp : [el])) if (x.textContent.trim()) txt(x.textContent, R(x), { ...cp(el), align: 'center', wrap: false }); }
+    else if (c.contains('tv') || c.contains('tv2')) { if (el.innerText.trim()) txt(el.innerText.trim(), r, { ...cp(el), valign: 'top', fit: 'shrink' }); }
+    else if (c.contains('cp')) txt(el.textContent.replace(/ /g, ' '), r, { ...cp(el), wrap: false });
+    else if (c.contains('ot')) { if (el.textContent.trim()) txt(el.textContent, { x: r.x, y: r.y, w: r.w, h: 80 }, { fontFace: PF.txt, fontSize: PT(el), bold: true, color: '111111', valign: 'top', fit: 'shrink' }); }
+    else { const svg = el.querySelector('svg.tm'); if (svg) { const q = R(svg); sl.addImage({ data: await svgPng(svg, 168), x: PX(q.x), y: PX(q.y), w: PX(q.w), h: PX(q.h) }); } }
+  }
+}
+async function makePptx(days) {
+  if (!window.PptxGenJS) await loadScript('lib/pptxgen.bundle.js');
+  try { await Promise.all(['27px "Petit Formal Script"', '20px Caprasimo', '15px "Luckiest Guy"', '700 14px Comfortaa'].map(f => document.fonts.load(f))); await document.fonts.ready; } catch {}
+  const pptx = new PptxGenJS(); pptx.defineLayout({ name: 'A4L', width: 11.69, height: 8.27 }); pptx.layout = 'A4L'; pptx.title = 'Fiches de la semaine';
+  const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-20000px;top:0'; document.body.appendChild(host);
+  try { for (const d of days) { host.innerHTML = sheetHTML(d); fitText(host); await slideOf(pptx, host.firstElementChild); } }
+  finally { host.remove(); }
+  return await pptx.write({ outputType: 'blob' });
+}
+async function downloadPptx(days, name) {
+  const m = $('#pdfMsg'); m.textContent = tr('Création du PowerPoint…', 'جارٍ إنشاء ملف PowerPoint…');
+  try {
+    const blob = await makePptx(days); window._lastPptx = blob;
+    const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+    m.textContent = tr(`« ${name} » enregistré (${days.length} diapositive(s), A4 paysage, modifiable).`, `تم حفظ «${name}» (${days.length} شريحة، A4 أفقي، قابل للتعديل).`);
+  } catch (e) { m.textContent = tr('Échec : ', 'تعذر: ') + (e.message || e); }
+}
+
 
 /* ---------- toute la semaine : emploi du temps + modules de la semaine ---------- */
 const DAYS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
@@ -681,6 +741,8 @@ $('#dayTabs').addEventListener('click', e => {
 });
 $('#pdfOne').addEventListener('click', () => downloadPdf([day()], fileName(day())));
 $('#pdfAll').addEventListener('click', () => downloadPdf(S.days, `Fiches_semaine${(S.days[0].semaine || '').replace(/\W+/g, '')}.pdf`));
+$('#pptOne').addEventListener('click', () => downloadPptx([day()], fileName(day()).replace(/\.pdf$/, '.pptx')));
+$('#pptAll').addEventListener('click', () => downloadPptx(S.days, `Fiches_semaine${(S.days[0].semaine || '').replace(/\W+/g, '')}.pptx`));
 $('#langBtn').addEventListener('click', () => { lang = lang === 'ar' ? 'fr' : 'ar'; LS.set('massar-notes:lang', lang); applyStatic(); apiState(); renderWeek(); rerender(); });
 function apiState() { $('#apiState').textContent = apiKey() ? tr('· code renseigné', '· تم إدخال الرمز') : tr('· aucun code', '· لا يوجد رمز'); }
 $('#apiKey').addEventListener('input', () => { apiState(); if (LS.get('massar-notes:remember') !== '0') LS.set('massar-notes:code', apiKey() || null); });
