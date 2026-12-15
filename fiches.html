@@ -109,14 +109,13 @@ select{min-height:40px;border-radius:8px;border:1px solid var(--line);background
   <section class="card">
     <div class="acts" style="justify-content:space-between">
       <div><h1 data-i18n="title">Fiches de la semaine</h1>
-      <p class="mute" data-i18n="help">Une fiche par jour, créée avec la section « Préparer toute la semaine en une fois ». Chaque fiche reste modifiable ci-dessous.</p></div>
+      <p class="mute" data-i18n="help">Une fiche par jour, créée avec la section « Préparer toute la semaine en une fois ». Choisissez un jour pour voir sa fiche.</p></div>
       <div class="acts"><button class="pri" id="pdfAll" data-i18n="pdfAll">Télécharger toutes les fiches (PDF)</button></div>
     </div>
     <div class="tabs" id="dayTabs"></div>
     <p class="mute" id="pdfMsg" aria-live="polite"></p>
   </section>
 
-  <section class="card" id="dayCard"></section>
 
   <section class="card">
     <div class="acts" style="justify-content:space-between"><h2 data-i18n="preview">Aperçu de la fiche</h2>
@@ -134,7 +133,7 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const LS = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
 let lang = LS.get('massar-notes:lang') === 'ar' ? 'ar' : 'fr';
 const tr = (fr, ar) => lang === 'ar' ? ar : fr;
-const AR = { brand: 'جذاذات الدروس', tagline: 'إعداد الجذاذات اليومية انطلاقا من الوحدات (‎.pptx‎)', back: '→ النقط إلى مسار', carte: '← الخطاطة الذهنية', codeTitle: 'رمز الولوج الخاص بي', codeHelp: 'ضروري لتحليل الوحدات تلقائيا بواسطة Claude. بدون رمز، يمكنك ملء الجذاذات يدويا.', codeLabel: 'رمز الولوج الخاص بي', checkCode: 'التحقق من الرمز', title: 'جذاذات الأسبوع', help: 'جذاذة لكل يوم، تُنشأ بواسطة قسم «إعداد جذاذات الأسبوع دفعة واحدة». تبقى كل جذاذة قابلة للتعديل أسفله.', pdfAll: 'تحميل كل الجذاذات (PDF)', preview: 'معاينة الجذاذة', pdfOne: 'تحميل هذه الجذاذة (PDF)' };
+const AR = { brand: 'جذاذات الدروس', tagline: 'إعداد الجذاذات اليومية انطلاقا من الوحدات (‎.pptx‎)', back: '→ النقط إلى مسار', carte: '← الخطاطة الذهنية', codeTitle: 'رمز الولوج الخاص بي', codeHelp: 'ضروري لتحليل الوحدات تلقائيا بواسطة Claude. بدون رمز، يمكنك ملء الجذاذات يدويا.', codeLabel: 'رمز الولوج الخاص بي', checkCode: 'التحقق من الرمز', title: 'جذاذات الأسبوع', help: 'جذاذة لكل يوم، تُنشأ بواسطة قسم «إعداد جذاذات الأسبوع دفعة واحدة». اختر يوما لمعاينة جذاذته.', pdfAll: 'تحميل كل الجذاذات (PDF)', preview: 'معاينة الجذاذة', pdfOne: 'تحميل هذه الجذاذة (PDF)' };
 function applyStatic() {
   document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   document.title = tr('Fiches de cours à partir des modules', 'جذاذات الدروس انطلاقا من الوحدات');
@@ -355,56 +354,10 @@ function frDate(iso) {
   const s = new Date(y, m - 1, d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
-function nextSchoolDay(iso) {
-  if (!iso) return '';
-  const [y, m, d] = iso.split('-').map(Number); const t = new Date(y, m - 1, d);
-  do t.setDate(t.getDate() + 1); while (t.getDay() === 0);
-  return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
-}
 
 /* ---------- formulaire ---------- */
 function renderTabs() {
-  $('#dayTabs').innerHTML = S.days.map((d, i) => `<button class="sm" data-day="${i}" aria-current="${i === S.cur}">${tr('Jour', 'اليوم')} ${esc(d.jour || i + 1)}${d.date ? ' · ' + esc(frDate(d.date).split(' ').slice(0, 3).join(' ')) : ''}</button>`).join('') +
-    `<button class="sm" id="addDay">${tr('+ Ajouter un jour', '+ إضافة يوم')}</button>`;
-}
-const fld = (label, path, val, type = 'text', extra = '') => `<label class="f">${label}<input type="${type}" data-p="${path}" value="${esc(val)}" ${extra}></label>`;
-function renderDay() {
-  const d = day();
-  const blk = (b, k) => `<div class="blk">
-    <div class="acts" style="justify-content:space-between"><h3>${tr('Niveau', 'المستوى')} ${k + 1}${b.source ? ` <span class="mute" style="font-weight:400">· ${esc(b.source)}</span>` : ''}</h3>
-      <button class="sm" data-rmblk="${k}">${tr('Retirer ce niveau', 'حذف هذا المستوى')}</button></div>
-    <div class="grid g4">
-      ${fld(tr('Niveau (affiché sur l\'onglet)', 'المستوى (يظهر على الشريط)'), `b.${k}.niveau`, b.niveau, 'text', 'placeholder="CE2"')}
-      ${fld(tr('Niveau dans le thème', 'المستوى في الموضوع'), `b.${k}.ordinal`, b.ordinal, 'text', 'placeholder="3ième"')}
-      ${fld(tr('Thème', 'الموضوع'), `b.${k}.theme`, b.theme)}
-      ${fld(tr('Sous-thème', 'الموضوع الفرعي'), `b.${k}.sousTheme`, b.sousTheme)}
-    </div>
-    <div class="card"><h3>${tr('Horaire et classes', 'التوقيت والأقسام')}</h3>
-      ${b.slots.map((s, j) => `<div class="line">${fld(tr('De', 'من'), `s.${k}.${j}.de`, s.de, 'text', 'placeholder="8h:00"')}${fld(tr('À', 'إلى'), `s.${k}.${j}.a`, s.a, 'text', 'placeholder="9h:05"')}${fld(tr('Classe', 'القسم'), `s.${k}.${j}.classe`, s.classe, 'text', 'placeholder="CE2/A"')}<button class="sm" data-rmslot="${k}.${j}" aria-label="${tr('Retirer', 'حذف')}">✕</button></div>`).join('')}
-      <div><button class="sm" data-addslot="${k}">${tr('+ Ajouter un horaire', '+ إضافة توقيت')}</button></div></div>
-    <div class="card"><h3>${tr('Activités', 'الأنشطة')}</h3>
-      ${b.acts.map((a, j) => `<div class="actl"><label class="f">${tr('Titre', 'العنوان')}<input type="text" data-p="a.${k}.${j}.titre" value="${esc(a.titre)}"></label><label class="f">${tr('Contenu', 'المحتوى')}<textarea data-p="a.${k}.${j}.contenu" rows="3">${esc(a.contenu)}</textarea></label>${fld(tr('Durée (min)', 'المدة (دقيقة)'), `a.${k}.${j}.duree`, a.duree, 'number', 'min="0" max="120"')}<button class="sm" data-rmact="${k}.${j}" aria-label="${tr('Retirer', 'حذف')}" style="margin-top:22px">✕</button></div>`).join('')}
-      <div><button class="sm" data-addact="${k}" ${b.acts.length >= 4 ? 'disabled' : ''}>${tr('+ Ajouter une activité', '+ إضافة نشاط')}</button></div></div>
-  </div>`;
-  $('#dayCard').innerHTML = `<div class="acts" style="justify-content:space-between"><h2>${tr('Fiche du jour', 'جذاذة اليوم')} ${esc(d.jour || S.cur + 1)}</h2>
-      <div class="acts"><button class="sm" id="dupDay">${tr('Créer le jour suivant', 'إنشاء اليوم الموالي')}</button><button class="sm" id="rmDay" ${S.days.length < 2 ? 'disabled' : ''}>${tr('Supprimer ce jour', 'حذف هذا اليوم')}</button></div></div>
-    <div class="grid g4">
-      ${fld(tr('Date', 'التاريخ'), 'date', d.date, 'date')}
-      ${fld(tr('Période', 'الفترة'), 'periode', d.periode, 'text', 'placeholder="2"')}
-      ${fld(tr('Semaine', 'الأسبوع'), 'semaine', d.semaine, 'text', 'placeholder="1"')}
-      ${fld(tr('Jour (J)', 'اليوم (J)'), 'jour', d.jour, 'text', 'placeholder="1"')}
-      ${fld(tr('Ligne entre les niveaux (ex. Récréation 10min)', 'سطر بين المستويات (مثال: Récréation 10min)'), 'recre', d.recre, 'text', 'placeholder="Récréation 10min"')}
-    </div>
-    <label class="f">${tr('Observations (facultatif)', 'ملاحظات (اختياري)')}<textarea data-p="obs" rows="2">${esc(d.obs)}</textarea></label>
-    ${d.blocks.map(blk).join('')}
-    <div><button id="addBlk" ${d.blocks.length >= 3 ? 'disabled' : ''}>${tr('+ Ajouter un niveau', '+ إضافة مستوى')}</button></div>`;
-}
-function setPath(p, v) {
-  const d = day(), q = p.split('.');
-  if (q[0] === 'b') d.blocks[+q[1]][q[2]] = v;
-  else if (q[0] === 's') d.blocks[+q[1]].slots[+q[2]][q[3]] = v;
-  else if (q[0] === 'a') d.blocks[+q[1]].acts[+q[2]][q[3]] = v;
-  else d[p] = v;
+  $('#dayTabs').innerHTML = S.days.map((d, i) => `<button class="sm" data-day="${i}" aria-current="${i === S.cur}">${tr('Jour', 'اليوم')} ${esc(d.jour || i + 1)}${d.date ? ' · ' + esc(frDate(d.date).split(' ').slice(0, 3).join(' ')) : ''}</button>`).join('');
 }
 
 /* ---------- fiche ---------- */
@@ -580,8 +533,7 @@ function weekPlan() {
       return { i: x.i, blocks };
     });
   }
-  const t = day();
-  return [0, 1, 2, 3, 4].map(i => ({ i, recre: t.recre, blocks: t.blocks.map(b => ({ niveau: b.niveau, ordinal: b.ordinal, slots: b.slots.map(s => ({ ...s })) })) }));
+  return [];
 }
 const guessMod = name => ({ niveau: +((name.match(/_N(\d)/i) || [])[1]) || null, seance: +((name.match(/_S(\d+)(?:\D|$)/i) || [])[1]) || null, periode: (name.match(/_P(\d+)/i) || [])[1] || '', semaine: (name.match(/_SEM(\d+)/i) || [])[1] || '' });
 // séance n d'un niveau → n-ième jour de la semaine où ce niveau a cours
@@ -616,7 +568,7 @@ function renderWeek() {
   const edtHtml = e ? `<div class="acts"><label class="f">${tr('Feuille', 'الورقة')}<select id="edtSheet">${e.sheets.map((s, i) => `<option value="${i}" ${i === e.sheet ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
       <span class="mute">${esc(e.file)}</span><button class="sm" id="edtRm">${tr('Retirer l\'emploi du temps', 'حذف استعمال الزمن')}</button></div>
       <div class="edt">${e.sheets[e.sheet].days.map((sl, i) => sl.length ? `<label class="edtd"><input type="checkbox" data-edton="${i}" ${e.on[i] ? 'checked' : ''}> <b>${dayLabel(i)}</b> <span class="mute">${sl.map(s => `${esc(s.de)}–${esc(s.a)} ${esc(s.classe)}`).join(' · ')}</span></label>` : '').join('')}</div>`
-    : `<p class="mute">${tr('Sans emploi du temps, les horaires et classes de la fiche affichée ci-dessous sont repris pour chaque jour, du lundi au vendredi.', 'بدون استعمال الزمن، يُعتمد توقيت وأقسام الجذاذة المعروضة أسفله لكل يوم من الإثنين إلى الجمعة.')}</p>`;
+    : `<p class="note">${tr('Importez d\'abord votre emploi du temps : il donne les jours, les horaires et les classes de chaque fiche.', 'استورد أولا استعمال الزمن: منه تؤخذ أيام وتوقيت وأقسام كل جذاذة.')}</p>`;
   const opts = sel => `<option value="">—</option>` + plan.map((p, k) => `<option value="${k + 1}" ${String(sel) === String(k + 1) ? 'selected' : ''}>J${k + 1} · ${dayLabel(p.i)}</option>`).join('');
   const lvOpts = sel => `<option value="">—</option>` + [1, 2, 3, 4, 5, 6].map(n => `<option value="${n}" ${sel === n ? 'selected' : ''}>${levelName(n)}</option>`).join('');
   const busy = W.mods.some(m => m.busy);
@@ -721,30 +673,10 @@ WC.addEventListener('drop', e => {
 });
 
 /* ---------- événements ---------- */
-function rerender() { save(); renderTabs(); renderDay(); renderPreview(); }
-$('#dayCard').addEventListener('input', e => { const p = e.target.dataset.p ?? (e.target.matches('input[data-p],textarea[data-p]') ? e.target.dataset.p : null); if (p == null) return; setPath(p, e.target.value); save(); prevSoon(); if (p === 'date' || p === 'jour') renderTabs(); });
-$('#dayCard').addEventListener('click', e => {
-  const t = e.target.closest('button'); if (!t) return;
-  const d = day(), ds = t.dataset;
-  if (t.id === 'addBlk') d.blocks.push(newBlock());
-  else if (ds.rmblk != null) { if (!confirm(tr('Retirer ce niveau de la fiche ?', 'حذف هذا المستوى من الجذاذة؟'))) return; d.blocks.splice(+ds.rmblk, 1); }
-  else if (ds.addslot != null) d.blocks[+ds.addslot].slots.push({ de: '', a: '', classe: '' });
-  else if (ds.rmslot != null) { const [k, j] = ds.rmslot.split('.').map(Number); d.blocks[k].slots.splice(j, 1); }
-  else if (ds.addact != null) d.blocks[+ds.addact].acts.push({ titre: '', contenu: '', duree: '' });
-  else if (ds.rmact != null) { const [k, j] = ds.rmact.split('.').map(Number); d.blocks[k].acts.splice(j, 1); }
-  else if (t.id === 'dupDay') {
-    const n = JSON.parse(JSON.stringify(d));
-    n.date = nextSchoolDay(d.date); n.jour = String((parseInt(d.jour, 10) || S.cur + 1) + 1); n.obs = '';
-    for (const b of n.blocks) { b.source = ''; b.acts = [{ titre: '', contenu: '', duree: '' }]; }
-    S.days.splice(S.cur + 1, 0, n); S.cur++;
-  } else if (t.id === 'rmDay') { if (!confirm(tr('Supprimer la fiche de ce jour ?', 'حذف جذاذة هذا اليوم؟'))) return; S.days.splice(S.cur, 1); S.cur = Math.max(0, S.cur - 1); }
-  else return;
-  rerender();
-});
+function rerender() { save(); renderTabs(); renderPreview(); }
 $('#dayTabs').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
-  if (t.id === 'addDay') { S.days.push(newDay()); S.cur = S.days.length - 1; }
-  else if (t.dataset.day != null) S.cur = +t.dataset.day;
+  if (t.dataset.day != null) S.cur = +t.dataset.day;
   rerender();
 });
 $('#pdfOne').addEventListener('click', () => downloadPdf([day()], fileName(day())));
@@ -761,7 +693,7 @@ window.addEventListener('resize', () => renderPreview());
 
 applyStatic();
 $('#apiKey').value = LS.get('massar-notes:code') || ''; apiState(); if (!apiKey()) $('#apiCard').open = true;
-renderWeek(); renderTabs(); renderDay(); renderPreview();
+renderWeek(); renderTabs(); renderPreview();
 if (document.fonts) document.fonts.ready.then(renderPreview);
 }
 </script>
