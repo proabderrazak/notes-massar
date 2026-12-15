@@ -109,8 +109,8 @@ select{min-height:40px;border-radius:8px;border:1px solid var(--line);background
   <section class="card">
     <div class="acts" style="justify-content:space-between">
       <div><h1 data-i18n="title">Fiches de la semaine</h1>
-      <p class="mute" data-i18n="help">Une fiche par jour, créée avec la section « Préparer toute la semaine en une fois ». Choisissez un jour pour voir sa fiche. Le PowerPoint reste modifiable (textes, cadres, horaires).</p></div>
-      <div class="acts"><button class="pri" id="pdfAll" data-i18n="pdfAll">Télécharger toutes les fiches (PDF)</button><button class="pri" id="pptAll" data-i18n="pptAll">Télécharger toutes les fiches (PowerPoint)</button></div>
+      <p class="mute" data-i18n="help">Une fiche par jour, créée avec la section « Préparer toute la semaine en une fois ». Choisissez un jour pour voir sa fiche. Le PowerPoint reste modifiable (textes, cadres, horaires). Pour qu'il ait la même écriture que le PDF, installez une fois les polices de la fiche sur l'ordinateur.</p></div>
+      <div class="acts"><button class="pri" id="pdfAll" data-i18n="pdfAll">Télécharger toutes les fiches (PDF)</button><button class="pri" id="pptAll" data-i18n="pptAll">Télécharger toutes les fiches (PowerPoint)</button><a class="btn sm" href="fonts/polices-fiches.zip" download data-i18n="fontsZip">Polices pour PowerPoint (à installer une fois)</a></div>
     </div>
     <div class="tabs" id="dayTabs"></div>
     <p class="mute" id="pdfMsg" aria-live="polite"></p>
@@ -133,7 +133,7 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const LS = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
 let lang = LS.get('massar-notes:lang') === 'ar' ? 'ar' : 'fr';
 const tr = (fr, ar) => lang === 'ar' ? ar : fr;
-const AR = { brand: 'جذاذات الدروس', tagline: 'إعداد الجذاذات اليومية انطلاقا من الوحدات (‎.pptx‎)', back: '→ النقط إلى مسار', carte: '← الخطاطة الذهنية', codeTitle: 'رمز الولوج الخاص بي', codeHelp: 'ضروري لتحليل الوحدات تلقائيا بواسطة Claude. بدون رمز، يمكنك ملء الجذاذات يدويا.', codeLabel: 'رمز الولوج الخاص بي', checkCode: 'التحقق من الرمز', title: 'جذاذات الأسبوع', help: 'جذاذة لكل يوم، تُنشأ بواسطة قسم «إعداد جذاذات الأسبوع دفعة واحدة». اختر يوما لمعاينة جذاذته. يبقى ملف PowerPoint قابلا للتعديل (النصوص، الإطارات، التوقيت).', pdfAll: 'تحميل كل الجذاذات (PDF)', preview: 'معاينة الجذاذة', pdfOne: 'تحميل هذه الجذاذة (PDF)', pptAll: 'تحميل كل الجذاذات (PowerPoint)', pptOne: 'تحميل هذه الجذاذة (PowerPoint)' };
+const AR = { brand: 'جذاذات الدروس', tagline: 'إعداد الجذاذات اليومية انطلاقا من الوحدات (‎.pptx‎)', back: '→ النقط إلى مسار', carte: '← الخطاطة الذهنية', codeTitle: 'رمز الولوج الخاص بي', codeHelp: 'ضروري لتحليل الوحدات تلقائيا بواسطة Claude. بدون رمز، يمكنك ملء الجذاذات يدويا.', codeLabel: 'رمز الولوج الخاص بي', checkCode: 'التحقق من الرمز', title: 'جذاذات الأسبوع', help: 'جذاذة لكل يوم، تُنشأ بواسطة قسم «إعداد جذاذات الأسبوع دفعة واحدة». اختر يوما لمعاينة جذاذته. يبقى ملف PowerPoint قابلا للتعديل (النصوص، الإطارات، التوقيت). ليظهر بنفس خط ملف PDF، ثبّت خطوط الجذاذة على الحاسوب مرة واحدة.', pdfAll: 'تحميل كل الجذاذات (PDF)', preview: 'معاينة الجذاذة', pdfOne: 'تحميل هذه الجذاذة (PDF)', pptAll: 'تحميل كل الجذاذات (PowerPoint)', pptOne: 'تحميل هذه الجذاذة (PowerPoint)', fontsZip: 'خطوط PowerPoint (تُثبَّت مرة واحدة)' };
 function applyStatic() {
   document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   document.title = tr('Fiches de cours à partir des modules', 'جذاذات الدروس انطلاقا من الوحدات');
@@ -451,10 +451,9 @@ async function downloadPdf(days, name) {
 }
 const fileName = d => `Fiche_${(d.date || 'jour' + (d.jour || '')).replace(/[^\w-]+/g, '_')}.pdf`;
 
-/* ---------- PowerPoint : chaque fiche refaite en formes et zones de texte modifiables, avec les polices de la fiche intégrées ---------- */
+/* ---------- PowerPoint : chaque fiche refaite en formes et zones de texte modifiables (polices de la fiche : fonts/polices-fiches.zip) ---------- */
 const PX = v => +(v / 96).toFixed(4), FSZ = el => parseFloat(getComputedStyle(el).fontSize), PT = el => +(FSZ(el) * 0.75).toFixed(1);
 const PF = { cp: 'Caprasimo', sc: 'Petit Formal Script', arc: 'Luckiest Guy', txt: 'Comfortaa' };
-const PFONTS = [['Caprasimo', 'caprasimo', null], ['Petit Formal Script', 'petitformal', null], ['Luckiest Guy', 'luckiestguy', null], ['Comfortaa', 'comfortaa', 'comfortaa-bold']];
 function svgPng(svg, px) {
   return new Promise((ok, ko) => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = c.height = px; c.getContext('2d').drawImage(im, 0, 0, px, px); ok(c.toDataURL('image/png')); }; im.onerror = ko;
     im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg)); });
@@ -482,9 +481,8 @@ async function slideOf(pptx, fs) {
       sl.addShape('roundRect', box(ins(r, 4), { line: pink(), rectRadius: rr(r, 40) }));
       for (const s of el.querySelectorAll('.sl')) txt([...s.children].map(x => x.textContent).join('\n'), wide(R(s), 6), { ...sc(el), align: 'center', lineSpacing: lh(el, 1.3), wrap: false });
     } else if (c.contains('tab')) {
-      // onglet arrondi à gauche seulement : rectangle à deux coins arrondis, tourné
-      const q = ins(r, 2), cx = q.x + q.w / 2, cy = q.y + q.h / 2;
-      sl.addShape('round2SameRect', box({ x: cx - q.h / 2, y: cy - q.w / 2, w: q.h, h: q.w }, { fill: { color: '10BF60' }, line: { color: 'F08BD0', width: 1.5 }, rotate: 270, rectRadius: PX(Math.min(q.w * 0.45, q.h / 2)), objectName: 'onglet' }));
+      // la partie droite de l'onglet passe sous le cadre blanc : seul l'arrondi de gauche se voit
+      const q = ins(r, 2); sl.addShape('roundRect', box(q, { fill: { color: '10BF60' }, line: { color: 'F08BD0', width: 1.5 }, rectRadius: PX(Math.min(q.w * 0.45, q.h / 2)) }));
       const s = el.firstElementChild, p = R(s), w = s.offsetWidth + 24, h = s.offsetHeight, sx = p.x + p.w / 2, sy = p.y + p.h / 2;
       txt(s.textContent, { x: sx - w / 2, y: sy - h / 2, w, h }, { ...sc(el), align: 'center', rotate: 270, wrap: false });
     } else if (c.contains('box')) {
@@ -505,25 +503,6 @@ async function slideOf(pptx, fs) {
     else { const svg = el.querySelector('svg.tm'); if (svg) { const q = R(svg); sl.addImage({ data: await svgPng(svg, 168), x: PX(q.x), y: PX(q.y), w: PX(q.w), h: PX(q.h) }); } }
   }
 }
-// intègre les polices (Caprasimo, Petit Formal Script, Luckiest Guy, Comfortaa) dans le fichier, pour que PowerPoint affiche la même écriture
-async function embedFonts(buf) {
-  if (!window.JSZip) await loadScript('lib/jszip.min.js');
-  const z = await JSZip.loadAsync(buf), get = f => z.file(f).async('string');
-  let rels = await get('ppt/_rels/presentation.xml.rels'), pres = await get('ppt/presentation.xml'), ct = await get('[Content_Types].xml'), lst = '', k = 0;
-  const add = async name => { const b = await (await fetch('fonts/' + name + '.fntdata')).arrayBuffer(); k++; z.file(`ppt/fonts/font${k}.fntdata`, b);
-    rels = rels.replace('</Relationships>', `<Relationship Id="rIdFont${k}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/font" Target="fonts/font${k}.fntdata"/></Relationships>`); return `rIdFont${k}`; };
-  for (const [face, reg, bold] of PFONTS) {
-    const r1 = await add(reg), r2 = bold ? await add(bold) : null;
-    lst += `<p:embeddedFont><p:font typeface="${face}" pitchFamily="2" charset="0"/><p:regular r:id="${r1}"/>${r2 ? `<p:bold r:id="${r2}"/>` : ''}</p:embeddedFont>`;
-  }
-  if (!ct.includes('Extension="fntdata"')) ct = ct.replace('<Default ', '<Default Extension="fntdata" ContentType="application/x-fontdata"/><Default ');
-  pres = pres.replace('<p:presentation ', '<p:presentation embedTrueTypeFonts="1" ').replace(/(<p:notesSz[^>]*\/>)/, `$1<p:embeddedFontLst>${lst}</p:embeddedFontLst>`);
-  z.file('ppt/_rels/presentation.xml.rels', rels); z.file('ppt/presentation.xml', pres); z.file('[Content_Types].xml', ct);
-  // coins de l'onglet vert : le réglage s'appelle adj1 pour cette forme
-  for (const f of Object.keys(z.files).filter(f => /^ppt\/slides\/slide\d+\.xml$/.test(f)))
-    z.file(f, (await get(f)).replace(/prst="round2SameRect"><a:avLst><a:gd name="adj"/g, 'prst="round2SameRect"><a:avLst><a:gd name="adj1"'));
-  return await z.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', compression: 'DEFLATE' });
-}
 async function makePptx(days) {
   if (!window.PptxGenJS) await loadScript('lib/pptxgen.bundle.js');
   try { await Promise.all(['27px "Petit Formal Script"', '20px Caprasimo', '15px "Luckiest Guy"', '700 14px Comfortaa'].map(f => document.fonts.load(f))); await document.fonts.ready; } catch {}
@@ -531,7 +510,7 @@ async function makePptx(days) {
   const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-20000px;top:0'; document.body.appendChild(host);
   try { for (const d of days) { host.innerHTML = sheetHTML(d); fitText(host); await slideOf(pptx, host.firstElementChild); } }
   finally { host.remove(); }
-  return await embedFonts(await pptx.write({ outputType: 'arraybuffer' }));
+  return await pptx.write({ outputType: 'blob' });
 }
 async function downloadPptx(days, name) {
   const m = $('#pdfMsg'); m.textContent = tr('Création du PowerPoint…', 'جارٍ إنشاء ملف PowerPoint…');
