@@ -29,7 +29,7 @@ Sans code d'accès ou sans Internet, la fiche PDF, la saisie manuelle et l'expor
 
 Prépare les fiches journalières (A4 paysage, une page par jour) à partir des modules officiels de français (.pptx, une séance par fichier) :
 1. Pour chaque jour, saisissez la **date**, la période, la semaine et le jour (J).
-2. Pour chaque niveau de la fiche, renseignez les **horaires**, les **classes** et le **niveau**, puis chargez le **module de la séance**. Claude remplit le thème, le sous-thème, les activités, leurs contenus et leurs durées (lues sur les chronomètres du plan de la séance).
+2. Les modules s'importent pour toute la semaine (voir ci-dessous). Claude remplit le thème, le sous-thème, les activités, leurs contenus et leurs durées (lues sur les chronomètres du plan de la séance).
 3. Tout reste modifiable. « Créer le jour suivant » recopie les horaires, les classes et les thèmes en avançant la date.
 4. Téléchargez une fiche ou toute la semaine en PDF.
 

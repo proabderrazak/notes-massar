@@ -109,7 +109,7 @@ select{min-height:40px;border-radius:8px;border:1px solid var(--line);background
   <section class="card">
     <div class="acts" style="justify-content:space-between">
       <div><h1 data-i18n="title">Fiches de la semaine</h1>
-      <p class="mute" data-i18n="help">Une fiche par jour. Pour chaque niveau, chargez le module de la séance (.pptx) : les activités, leurs contenus et leurs durées sont remplis automatiquement. Tout reste modifiable.</p></div>
+      <p class="mute" data-i18n="help">Une fiche par jour, créée avec la section « Préparer toute la semaine en une fois ». Chaque fiche reste modifiable ci-dessous.</p></div>
       <div class="acts"><button class="pri" id="pdfAll" data-i18n="pdfAll">Télécharger toutes les fiches (PDF)</button></div>
     </div>
     <div class="tabs" id="dayTabs"></div>
@@ -134,7 +134,7 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const LS = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
 let lang = LS.get('massar-notes:lang') === 'ar' ? 'ar' : 'fr';
 const tr = (fr, ar) => lang === 'ar' ? ar : fr;
-const AR = { brand: 'جذاذات الدروس', tagline: 'إعداد الجذاذات اليومية انطلاقا من الوحدات (‎.pptx‎)', back: '→ النقط إلى مسار', carte: '← الخطاطة الذهنية', codeTitle: 'رمز الولوج الخاص بي', codeHelp: 'ضروري لتحليل الوحدات تلقائيا بواسطة Claude. بدون رمز، يمكنك ملء الجذاذات يدويا.', codeLabel: 'رمز الولوج الخاص بي', checkCode: 'التحقق من الرمز', title: 'جذاذات الأسبوع', help: 'جذاذة لكل يوم. لكل مستوى، حمّل وحدة الحصة (‎.pptx‎): تُملأ الأنشطة ومحتوياتها ومدتها تلقائيا. يبقى كل شيء قابلا للتعديل.', pdfAll: 'تحميل كل الجذاذات (PDF)', preview: 'معاينة الجذاذة', pdfOne: 'تحميل هذه الجذاذة (PDF)' };
+const AR = { brand: 'جذاذات الدروس', tagline: 'إعداد الجذاذات اليومية انطلاقا من الوحدات (‎.pptx‎)', back: '→ النقط إلى مسار', carte: '← الخطاطة الذهنية', codeTitle: 'رمز الولوج الخاص بي', codeHelp: 'ضروري لتحليل الوحدات تلقائيا بواسطة Claude. بدون رمز، يمكنك ملء الجذاذات يدويا.', codeLabel: 'رمز الولوج الخاص بي', checkCode: 'التحقق من الرمز', title: 'جذاذات الأسبوع', help: 'جذاذة لكل يوم، تُنشأ بواسطة قسم «إعداد جذاذات الأسبوع دفعة واحدة». تبقى كل جذاذة قابلة للتعديل أسفله.', pdfAll: 'تحميل كل الجذاذات (PDF)', preview: 'معاينة الجذاذة', pdfOne: 'تحميل هذه الجذاذة (PDF)' };
 function applyStatic() {
   document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   document.title = tr('Fiches de cours à partir des modules', 'جذاذات الدروس انطلاقا من الوحدات');
@@ -373,9 +373,6 @@ function renderDay() {
   const blk = (b, k) => `<div class="blk">
     <div class="acts" style="justify-content:space-between"><h3>${tr('Niveau', 'المستوى')} ${k + 1}${b.source ? ` <span class="mute" style="font-weight:400">· ${esc(b.source)}</span>` : ''}</h3>
       <button class="sm" data-rmblk="${k}">${tr('Retirer ce niveau', 'حذف هذا المستوى')}</button></div>
-    <label class="drop" data-drop="${k}"><span><b>${tr('Charger le module de la séance (.pptx)', 'تحميل وحدة الحصة (‎.pptx‎)')}</b> ${tr('ou le déposer ici', 'أو أفلته هنا')}</span><span class="mute">${tr('Les activités, contenus, durées, thème et sous-thème seront remplis.', 'ستُملأ الأنشطة والمحتويات والمدد والموضوع والموضوع الفرعي.')}</span><input type="file" accept=".pptx" data-mod="${k}" hidden></label>
-    <div data-prog="${k}" hidden><p class="mute" data-progtxt="${k}"></p><div class="bar"><div style="width:30%"></div></div></div>
-    <div class="err" data-err="${k}" hidden></div><div class="note" data-info="${k}" hidden></div>
     <div class="grid g4">
       ${fld(tr('Niveau (affiché sur l\'onglet)', 'المستوى (يظهر على الشريط)'), `b.${k}.niveau`, b.niveau, 'text', 'placeholder="CE2"')}
       ${fld(tr('Niveau dans le thème', 'المستوى في الموضوع'), `b.${k}.ordinal`, b.ordinal, 'text', 'placeholder="3ième"')}
@@ -498,27 +495,6 @@ async function downloadPdf(days, name) {
 }
 const fileName = d => `Fiche_${(d.date || 'jour' + (d.jour || '')).replace(/[^\w-]+/g, '_')}.pdf`;
 
-/* ---------- module → niveau ---------- */
-async function onModule(k, file) {
-  if (!file) return;
-  const q = s => document.querySelector(`[data-${s}="${k}"]`);
-  q('err').hidden = true; q('info').hidden = true; q('prog').hidden = false;
-  try {
-    if (!/\.pptx$/i.test(file.name)) throw fail('bad', tr('choisissez un fichier PowerPoint (.pptx)', 'اختر ملف PowerPoint (‎.pptx‎)'));
-    const { data, usage } = await analyzeModule(file, t => { const e = q('progtxt'); if (e) e.textContent = t; });
-    const d = day(), b = d.blocks[k];
-    fillBlock(b, data, file.name);
-    if (!d.periode && data.periode) d.periode = data.periode;
-    if (!d.semaine && data.semaine) d.semaine = data.semaine;
-    if (data.seance && (!d.jour || d.jour === '1')) d.jour = data.seance;
-    save(); renderTabs(); renderDay(); renderPreview();
-    const info = document.querySelector(`[data-info="${k}"]`);
-    info.textContent = tr('Module analysé : vérifiez et complétez les champs. ', 'تم تحليل الوحدة: راجع الحقول وأكملها. ') + (data.remarques ? data.remarques + ' ' : '') + useTxt(usage);
-    info.hidden = false;
-  } catch (e) {
-    const el = q('err'); if (el) { el.textContent = tr('Analyse impossible : ', 'تعذر التحليل: ') + (e.message || e) + (e.code === 'config' || e.code === 'auth' ? '' : tr('. Vous pouvez remplir la fiche à la main.', '. يمكنك ملء الجذاذة يدويا.')); el.hidden = false; }
-  } finally { const p = q('prog'); if (p) p.hidden = true; }
-}
 
 /* ---------- toute la semaine : emploi du temps + modules de la semaine ---------- */
 const DAYS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
@@ -747,7 +723,6 @@ WC.addEventListener('drop', e => {
 /* ---------- événements ---------- */
 function rerender() { save(); renderTabs(); renderDay(); renderPreview(); }
 $('#dayCard').addEventListener('input', e => { const p = e.target.dataset.p ?? (e.target.matches('input[data-p],textarea[data-p]') ? e.target.dataset.p : null); if (p == null) return; setPath(p, e.target.value); save(); prevSoon(); if (p === 'date' || p === 'jour') renderTabs(); });
-$('#dayCard').addEventListener('change', e => { const k = e.target.dataset.mod; if (k != null) { onModule(+k, e.target.files[0]); e.target.value = ''; } });
 $('#dayCard').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   const d = day(), ds = t.dataset;
@@ -766,9 +741,6 @@ $('#dayCard').addEventListener('click', e => {
   else return;
   rerender();
 });
-for (const ev of ['dragover', 'dragenter']) $('#dayCard').addEventListener(ev, e => { const z = e.target.closest('[data-drop]'); if (z) { e.preventDefault(); z.classList.add('over'); } });
-for (const ev of ['dragleave', 'drop']) $('#dayCard').addEventListener(ev, e => { const z = e.target.closest('[data-drop]'); if (z) z.classList.remove('over'); });
-$('#dayCard').addEventListener('drop', e => { const z = e.target.closest('[data-drop]'); if (!z) return; e.preventDefault(); onModule(+z.dataset.drop, e.dataTransfer.files[0]); });
 $('#dayTabs').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.id === 'addDay') { S.days.push(newDay()); S.cur = S.days.length - 1; }
