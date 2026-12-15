@@ -33,6 +33,11 @@ Prépare les fiches journalières (A4 paysage, une page par jour) à partir des 
 3. Tout reste modifiable. « Créer le jour suivant » recopie les horaires, les classes et les thèmes en avançant la date.
 4. Téléchargez une fiche ou toute la semaine en PDF.
 
+**Toute la semaine en une fois** (section « Préparer toute la semaine en une fois ») :
+1. Importez une fois l'**emploi du temps** (.xlsx : une ligne « Lundi, Mardi… », une colonne d'horaires « 8H00 - 9H05 », les classes « CE2/A » dans les cases). Choisissez la feuille et cochez les jours travaillés. Sans emploi du temps, les horaires et classes de la fiche affichée sont repris du lundi au vendredi.
+2. Chaque semaine, saisissez le **lundi**, la période et la semaine, puis ajoutez **tous les modules de la semaine** d'un coup. Le niveau (N3 → CE2, N4 → CM1) et la séance (S1 → jour J1, S2 → J2…) sont lus dans le nom du fichier et restent modifiables.
+3. « Générer toutes les fiches de la semaine » analyse les modules (deux à la fois) et crée une fiche par jour : date, horaires et classes de l'emploi du temps (répartis entre les niveaux dans l'ordre de la journée), ligne « Récréation » calculée d'après la pause, et contenus des modules.
+
 L'analyse d'un module compte comme une photo dans la limite quotidienne du code d'accès. Les fiches sont enregistrées dans le navigateur.
 
 ## Carte mentale en arabe (page « Carte mentale »)

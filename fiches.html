@@ -46,6 +46,13 @@ textarea{resize:vertical;min-height:64px;line-height:1.4}
 #prevWrap{overflow:auto;background:#d9d9d4;border-radius:12px;padding:16px}
 #prevScale{transform-origin:0 0}
 @media(max-width:720px){.line,.actl{grid-template-columns:1fr 1fr}}
+select{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:15px Inter,"Noto Sans Arabic",sans-serif;padding:6px 10px}
+.edt{display:flex;flex-direction:column;gap:6px}.edtd{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:14px}
+.modl{display:flex;flex-direction:column;gap:8px}
+.modr{display:grid;grid-template-columns:minmax(0,1fr) 110px 190px minmax(110px,auto) auto;gap:8px;align-items:end;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.modr .mn{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:center}
+.modr>span:not(.mn){font-size:14px;align-self:center}
+@media(max-width:720px){.modr{grid-template-columns:1fr 1fr}.modr .mn{grid-column:1/-1}}
 [hidden]{display:none!important}
 
 /* ---------- fiche (A4 paysage, 1123 × 794 px) — reprend le modèle de l'enseignant ---------- */
@@ -95,6 +102,8 @@ textarea{resize:vertical;min-height:64px;line-height:1.4}
     </div>
     <p class="mute" id="apiMsg" aria-live="polite"></p>
   </details>
+
+  <section class="card" id="weekCard"></section>
 
   <section class="card">
     <div class="acts" style="justify-content:space-between">
@@ -494,11 +503,7 @@ async function onModule(k, file) {
     if (!/\.pptx$/i.test(file.name)) throw fail('bad', tr('choisissez un fichier PowerPoint (.pptx)', 'اختر ملف PowerPoint (‎.pptx‎)'));
     const { data, usage } = await analyzeModule(file, t => { const e = q('progtxt'); if (e) e.textContent = t; });
     const d = day(), b = d.blocks[k];
-    b.source = file.name;
-    if (data.niveau) { b.ordinal = b.ordinal || `${data.niveau}ième`; b.niveau = b.niveau || levelName(data.niveau); }
-    b.theme = data.theme || b.theme; b.sousTheme = data.sous_theme || b.sousTheme;
-    b.acts = (data.activites || []).slice(0, 4).map(a => ({ titre: a.titre || '', contenu: a.contenu || '', duree: a.duree_min == null ? '' : String(a.duree_min) }));
-    if (!b.acts.length) b.acts = [{ titre: '', contenu: '', duree: '' }];
+    fillBlock(b, data, file.name);
     if (!d.periode && data.periode) d.periode = data.periode;
     if (!d.semaine && data.semaine) d.semaine = data.semaine;
     if (data.seance && (!d.jour || d.jour === '1')) d.jour = data.seance;
@@ -510,6 +515,215 @@ async function onModule(k, file) {
     const el = q('err'); if (el) { el.textContent = tr('Analyse impossible : ', 'تعذر التحليل: ') + (e.message || e) + (e.code === 'config' || e.code === 'auth' ? '' : tr('. Vous pouvez remplir la fiche à la main.', '. يمكنك ملء الجذاذة يدويا.')); el.hidden = false; }
   } finally { const p = q('prog'); if (p) p.hidden = true; }
 }
+
+/* ---------- toute la semaine : emploi du temps + modules de la semaine ---------- */
+const DAYS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+const DAY_FR = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'], DAY_AR = ['الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const dayLabel = i => tr(DAY_FR[i], DAY_AR[i]);
+const WKEY = 'massar-fiches:week';
+let W = (() => { try { const w = JSON.parse(LS.get(WKEY) || 'null'); if (w && Array.isArray(w.mods)) return w; } catch {} return { edt: null, monday: '', periode: '', semaine: '', mods: [] }; })();
+const saveW = () => LS.set(WKEY, JSON.stringify(W));
+const FILES = new Map(); // fichiers des modules (non enregistrés)
+const LEVELS = ['CP', 'CE1', 'CE2', 'CM1', 'CM2', '6E'];
+const normLv = s => String(s || '').toUpperCase().replace(/\s+/g, '').replace(/\/.*$/, '');
+const lvRank = l => { const i = LEVELS.indexOf(l); return i < 0 ? 99 : i; };
+
+// lecture d'un classeur .xlsx : une table de cellules par feuille
+async function readXlsx(file) {
+  const zip = await JSZip.loadAsync(file);
+  const wb = await xml(zip, 'xl/workbook.xml'); if (!wb) throw fail('bad', tr('ce fichier n\'est pas un classeur Excel', 'هذا الملف ليس مصنف Excel'));
+  const rels = await xml(zip, 'xl/_rels/workbook.xml.rels');
+  const rm = Object.fromEntries([...rels.getElementsByTagName('Relationship')].map(r => [r.getAttribute('Id'), r.getAttribute('Target')]));
+  const ss = await xml(zip, 'xl/sharedStrings.xml');
+  const strs = ss ? [...ss.getElementsByTagName('si')].map(si => [...si.getElementsByTagName('t')].map(t => t.textContent).join('')) : [];
+  const out = [];
+  for (const s of wb.getElementsByTagName('sheet')) {
+    const t = rm[s.getAttribute('r:id') || s.getAttributeNS(NS.r, 'id')]; if (!t) continue;
+    const doc = await xml(zip, t.startsWith('/') ? t.slice(1) : resolve('xl/', t)); if (!doc) continue;
+    const cells = {};
+    for (const c of doc.getElementsByTagName('c')) {
+      const ty = c.getAttribute('t'), v = c.getElementsByTagName('v')[0];
+      const val = ty === 's' ? strs[+(v && v.textContent)] : ty === 'inlineStr' ? [...c.getElementsByTagName('t')].map(x => x.textContent).join('') : v ? v.textContent : '';
+      if (val != null && String(val).trim()) cells[c.getAttribute('r')] = String(val).trim();
+    }
+    out.push({ name: s.getAttribute('name'), cells });
+  }
+  return out;
+}
+const hm = (h, m) => `${+h}h:${String(m).padStart(2, '0')}`;
+const toMin = s => { const m = String(s).match(/(\d{1,2})\s*h\s*:?\s*(\d{2})/i); return m ? +m[1] * 60 + +m[2] : null; };
+function parseTime(v) {
+  const m = String(v).match(/(\d{1,2})\s*[hH:]\s*(\d{2})\s*(?:-|–|à|a)\s*(\d{1,2})\s*[hH:]\s*(\d{2})/);
+  return m ? { de: hm(m[1], m[2]), a: hm(m[3], m[4]) } : null;
+}
+// feuille d'emploi du temps → créneaux de chaque jour (ligne d'en-tête « Lundi … », colonne des horaires)
+function parseEdt(sheet) {
+  const cells = Object.entries(sheet.cells).map(([ref, v]) => { const m = ref.match(/^([A-Z]+)(\d+)$/); return m && { col: m[1], row: +m[2], v }; }).filter(Boolean);
+  const head = cells.find(c => /^lundi$/i.test(c.v)); if (!head) return null;
+  const cols = {}; for (const c of cells) if (c.row === head.row) { const i = DAYS.indexOf(c.v.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')); if (i >= 0) cols[c.col] = i; }
+  const hc = (cells.find(c => c.row === head.row && /horaire|heure/i.test(c.v)) || { col: 'A' }).col;
+  const days = DAYS.map(() => []);
+  const rows = [...new Set(cells.filter(c => c.row > head.row).map(c => c.row))].sort((a, b) => a - b);
+  for (const r of rows) {
+    const t = parseTime(sheet.cells[hc + r] || ''); if (!t) continue;
+    for (const [col, i] of Object.entries(cols)) { const v = sheet.cells[col + r]; if (v) days[i].push({ ...t, classe: v }); }
+  }
+  return days.some(d => d.length) ? days : null;
+}
+async function onEdt(file) {
+  const m = $('#edtMsg'); m.hidden = true;
+  try {
+    if (!/\.xlsx$/i.test(file.name)) throw fail('bad', tr('choisissez un fichier Excel (.xlsx)', 'اختر ملف Excel (‎.xlsx‎)'));
+    const sheets = (await readXlsx(file)).map(s => ({ name: s.name, days: parseEdt(s) })).filter(s => s.days);
+    if (!sheets.length) throw fail('bad', tr('aucun emploi du temps reconnu (ligne « Lundi, Mardi… » et horaires « 8H00 - 9H05 »)', 'لم يتم التعرف على أي استعمال زمن (سطر «Lundi, Mardi…» وتوقيت «8H00 - 9H05»)'));
+    const sheet = sheets.length - 1;
+    W.edt = { file: file.name, sheets, sheet, on: sheets[sheet].days.map(d => d.length > 0) };
+    saveW(); renderWeek();
+  } catch (e) { m.textContent = tr('Emploi du temps illisible : ', 'تعذرت قراءة استعمال الزمن: ') + (e.message || e); m.hidden = false; }
+}
+// jours de la semaine à préparer : ceux de l'emploi du temps, sinon lundi à vendredi avec les horaires de la fiche actuelle
+function weekPlan() {
+  if (W.edt) {
+    const days = W.edt.sheets[W.edt.sheet].days;
+    return days.map((slots, i) => ({ i, slots })).filter(x => x.slots.length && W.edt.on[x.i]).map(x => {
+      const lvs = [...new Set(x.slots.map(s => normLv(s.classe)))].sort((a, b) => lvRank(a) - lvRank(b));
+      const n = lvs.length, per = Math.ceil(x.slots.length / n);
+      const blocks = lvs.map((l, k) => ({ niveau: l, slots: x.slots.slice(k * per, (k + 1) * per).map(s => ({ ...s })) })).filter(b => b.slots.length);
+      return { i: x.i, blocks };
+    });
+  }
+  const t = day();
+  return [0, 1, 2, 3, 4].map(i => ({ i, recre: t.recre, blocks: t.blocks.map(b => ({ niveau: b.niveau, ordinal: b.ordinal, slots: b.slots.map(s => ({ ...s })) })) }));
+}
+const guessMod = name => ({ niveau: +((name.match(/_N(\d)/i) || [])[1]) || null, seance: +((name.match(/_S(\d+)(?:\D|$)/i) || [])[1]) || null, periode: (name.match(/_P(\d+)/i) || [])[1] || '', semaine: (name.match(/_SEM(\d+)/i) || [])[1] || '' });
+function addMods(files) {
+  const plan = weekPlan();
+  for (const f of files) {
+    if (!/\.pptx$/i.test(f.name)) continue;
+    let m = W.mods.find(x => x.name === f.name && x.size === f.size);
+    if (!m) { const g = guessMod(f.name); m = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: f.name, size: f.size, niveau: g.niveau, day: g.seance && g.seance <= plan.length ? g.seance : '', data: null, err: '' }; W.mods.push(m);
+      if (!W.periode && g.periode) W.periode = g.periode; if (!W.semaine && g.semaine) W.semaine = g.semaine; }
+    FILES.set(m.id, f);
+  }
+  W.mods.sort((a, b) => (a.niveau || 9) - (b.niveau || 9) || (a.day || 9) - (b.day || 9) || a.name.localeCompare(b.name));
+  saveW(); renderWeek();
+}
+const isoAdd = (iso, n) => { const [y, m, d] = iso.split('-').map(Number); const t = new Date(y, m - 1, d + n); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
+const mondayOf = iso => { if (!iso) return ''; const [y, m, d] = iso.split('-').map(Number); const wd = new Date(y, m - 1, d).getDay(); return isoAdd(iso, wd === 0 ? 1 : 1 - wd); };
+function modStatus(m) {
+  if (m.busy) return `<span class="mute">${esc(m.busy)}</span>`;
+  if (m.data) return `<span style="color:var(--acc-ink);font-weight:600">${tr('Analysé', 'تم التحليل')} ✓</span>`;
+  if (m.err) return `<span style="color:var(--bad-ink)">${esc(m.err)}</span>`;
+  return FILES.has(m.id) ? `<span class="mute">${tr('À analyser', 'في انتظار التحليل')}</span>` : `<span style="color:var(--bad-ink)">${tr('Fichier à recharger', 'أعد تحميل الملف')}</span>`;
+}
+function renderWeek() {
+  const plan = weekPlan(), e = W.edt;
+  const edtHtml = e ? `<div class="acts"><label class="f">${tr('Feuille', 'الورقة')}<select id="edtSheet">${e.sheets.map((s, i) => `<option value="${i}" ${i === e.sheet ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
+      <span class="mute">${esc(e.file)}</span><button class="sm" id="edtRm">${tr('Retirer l\'emploi du temps', 'حذف استعمال الزمن')}</button></div>
+      <div class="edt">${e.sheets[e.sheet].days.map((sl, i) => sl.length ? `<label class="edtd"><input type="checkbox" data-edton="${i}" ${e.on[i] ? 'checked' : ''}> <b>${dayLabel(i)}</b> <span class="mute">${sl.map(s => `${esc(s.de)}–${esc(s.a)} ${esc(s.classe)}`).join(' · ')}</span></label>` : '').join('')}</div>`
+    : `<p class="mute">${tr('Sans emploi du temps, les horaires et classes de la fiche affichée ci-dessous sont repris pour chaque jour, du lundi au vendredi.', 'بدون استعمال الزمن، يُعتمد توقيت وأقسام الجذاذة المعروضة أسفله لكل يوم من الإثنين إلى الجمعة.')}</p>`;
+  const opts = sel => `<option value="">—</option>` + plan.map((p, k) => `<option value="${k + 1}" ${String(sel) === String(k + 1) ? 'selected' : ''}>J${k + 1} · ${dayLabel(p.i)}</option>`).join('');
+  const lvOpts = sel => `<option value="">—</option>` + [1, 2, 3, 4, 5, 6].map(n => `<option value="${n}" ${sel === n ? 'selected' : ''}>${levelName(n)}</option>`).join('');
+  const busy = W.mods.some(m => m.busy);
+  $('#weekCard').innerHTML = `
+    <details ${W.open === false ? '' : 'open'} id="weekDet"><summary style="cursor:pointer"><h2 style="display:inline">${tr('Préparer toute la semaine en une fois', 'إعداد جذاذات الأسبوع دفعة واحدة')}</h2></summary>
+    <div style="display:flex;flex-direction:column;gap:14px;margin-top:12px">
+    <p class="mute">${tr('Importez une fois votre emploi du temps, puis chaque semaine les modules de la semaine : toutes les fiches sont créées d\'un coup, un module par niveau et par jour (la séance S1 va au jour J1, S2 au jour J2…).', 'استورد استعمال الزمن مرة واحدة، ثم كل أسبوع وحدات الأسبوع: تُنشأ كل الجذاذات دفعة واحدة، وحدة لكل مستوى ولكل يوم (الحصة S1 لليوم J1، وS2 لليوم J2…).')}</p>
+    <div class="blk"><h3>1. ${tr('Emploi du temps (.xlsx)', 'استعمال الزمن (‎.xlsx‎)')}</h3>
+      <label class="drop" data-edtdrop><span><b>${tr(e ? 'Remplacer l\'emploi du temps' : 'Importer l\'emploi du temps', e ? 'تغيير استعمال الزمن' : 'استيراد استعمال الزمن')}</b> ${tr('ou le déposer ici', 'أو أفلته هنا')}</span><input type="file" accept=".xlsx" id="edtFile" hidden></label>
+      <div class="err" id="edtMsg" hidden></div>${edtHtml}</div>
+    <div class="blk"><h3>2. ${tr('La semaine', 'الأسبوع')}</h3>
+      <div class="grid g4">
+        <label class="f">${tr('Lundi de la semaine', 'إثنين الأسبوع')}<input type="date" data-w="monday" value="${esc(W.monday)}"></label>
+        <label class="f">${tr('Période', 'الفترة')}<input type="text" data-w="periode" value="${esc(W.periode)}" placeholder="2"></label>
+        <label class="f">${tr('Semaine', 'الأسبوع')}<input type="text" data-w="semaine" value="${esc(W.semaine)}" placeholder="1"></label>
+      </div>
+      <p class="mute">${plan.length ? tr(`${plan.length} fiche(s) : `, `${plan.length} جذاذة: `) + plan.map((p, k) => `J${k + 1} ${dayLabel(p.i)}${W.monday ? ' ' + esc(isoAdd(mondayOf(W.monday), p.i).slice(8)) : ''} (${p.blocks.map(b => esc(b.niveau || '?')).join(' + ')})`).join(' · ') : tr('Aucun jour retenu.', 'لم يتم اختيار أي يوم.')}</p></div>
+    <div class="blk"><h3>3. ${tr('Modules de la semaine (.pptx)', 'وحدات الأسبوع (‎.pptx‎)')}</h3>
+      <label class="drop" data-moddrop><span><b>${tr('Ajouter les modules', 'إضافة الوحدات')}</b> ${tr('(plusieurs fichiers à la fois) ou les déposer ici', '(عدة ملفات دفعة واحدة) أو أفلتها هنا')}</span><span class="mute">${tr('Le niveau et la séance sont lus dans le nom du fichier (…_N3_…_S2) ; vérifiez-les dans la liste.', 'يُقرأ المستوى والحصة من اسم الملف (…_N3_…_S2)؛ تحقق منهما في اللائحة.')}</span><input type="file" accept=".pptx" id="modFiles" multiple hidden></label>
+      ${W.mods.length ? `<div class="modl">${W.mods.map(m => `<div class="modr"><span class="mn" title="${esc(m.name)}">${esc(m.name)}</span>
+        <label class="f">${tr('Niveau', 'المستوى')}<select data-mlv="${m.id}">${lvOpts(m.niveau)}</select></label>
+        <label class="f">${tr('Jour', 'اليوم')}<select data-mday="${m.id}">${opts(m.day)}</select></label>
+        <span>${modStatus(m)}</span><button class="sm" data-mrm="${m.id}" aria-label="${tr('Retirer', 'حذف')}" ${m.busy ? 'disabled' : ''}>✕</button></div>`).join('')}</div>
+        <div><button class="sm" id="modClear" ${busy ? 'disabled' : ''}>${tr('Vider la liste', 'إفراغ اللائحة')}</button></div>` : ''}</div>
+    <div class="acts"><button class="pri" id="genWeek" ${busy || !plan.length ? 'disabled' : ''}>${tr('Générer toutes les fiches de la semaine', 'إنشاء كل جذاذات الأسبوع')}</button><span class="mute" id="genMsg" aria-live="polite">${esc(W.msg || '')}</span></div>
+    </div></details>`;
+}
+function fillBlock(b, data, source) {
+  b.source = source;
+  if (data.niveau) { b.ordinal = b.ordinal || `${data.niveau}ième`; b.niveau = b.niveau || levelName(data.niveau); }
+  b.theme = data.theme || b.theme; b.sousTheme = data.sous_theme || b.sousTheme;
+  b.acts = (data.activites || []).slice(0, 4).map(a => ({ titre: a.titre || '', contenu: a.contenu || '', duree: a.duree_min == null ? '' : String(a.duree_min) }));
+  if (!b.acts.length) b.acts = [{ titre: '', contenu: '', duree: '' }];
+}
+async function genWeek() {
+  const plan = weekPlan(); if (!plan.length) return;
+  const hasWork = S.days.some(d => d.blocks.some(b => b.acts.some(a => a.titre || a.contenu)));
+  if (hasWork && !confirm(tr('Remplacer les fiches actuelles par celles de la semaine ?', 'استبدال الجذاذات الحالية بجذاذات الأسبوع؟'))) return;
+  const todo = W.mods.filter(m => !m.data && FILES.has(m.id) && m.day);
+  let done = 0, usage = { input: 0, output: 0, cost: 0 }, failed = 0;
+  const msg = t => { W.msg = t; const el = $('#genMsg'); if (el) el.textContent = t; };
+  const run = async m => {
+    m.err = ''; m.busy = tr('Analyse…', 'تحليل…'); renderWeek();
+    try {
+      const r = await analyzeModule(FILES.get(m.id), t => { m.busy = t; const row = document.querySelector(`[data-mrm="${m.id}"]`); if (row) row.previousElementSibling.innerHTML = modStatus(m); });
+      m.data = r.data; if (r.data.niveau) m.niveau = r.data.niveau;
+      if (r.usage) { usage.input += r.usage.input || 0; usage.output += r.usage.output || 0; usage.cost += r.usage.cost || 0; }
+    } catch (e) { m.err = e.message || String(e); failed++; if (e.code === 'auth' || e.code === 'config' || e.code === 'rate_limited') throw e; }
+    finally { m.busy = ''; done++; msg(tr(`Modules analysés : ${done} sur ${todo.length}…`, `الوحدات المحللة: ${done} من ${todo.length}…`)); saveW(); renderWeek(); }
+  };
+  try {
+    if (todo.length) msg(tr(`Analyse de ${todo.length} module(s)…`, `تحليل ${todo.length} وحدة…`));
+    const queue = [...todo]; // deux analyses à la fois
+    await Promise.all([0, 1].map(async () => { while (queue.length) await run(queue.shift()); }));
+  } catch (e) { msg(tr('Arrêt : ', 'توقف: ') + e.message); renderWeek(); return; }
+  const mon = mondayOf(W.monday), used = new Set();
+  S.days = plan.map((p, k) => {
+    const d = newDay(); d.date = mon ? isoAdd(mon, p.i) : ''; d.periode = W.periode; d.semaine = W.semaine; d.jour = String(k + 1);
+    d.blocks = p.blocks.map(pb => {
+      const b = newBlock(); b.niveau = pb.niveau || ''; b.ordinal = pb.ordinal || ''; b.slots = pb.slots.map(s => ({ ...s }));
+      const m = W.mods.find(x => x.data && String(x.day) === String(k + 1) && normLv(levelName(x.niveau)) === normLv(pb.niveau));
+      if (m) { fillBlock(b, m.data, m.name); used.add(m.id); if (!d.periode && m.data.periode) d.periode = m.data.periode; if (!d.semaine && m.data.semaine) d.semaine = m.data.semaine; }
+      return b;
+    });
+    if (p.recre != null) d.recre = p.recre;
+    else if (d.blocks.length > 1) { const a = toMin(d.blocks[0].slots.at(-1).a), b2 = toMin(d.blocks[1].slots[0].de); if (a != null && b2 != null && b2 - a >= 5 && b2 - a <= 40) d.recre = `Récréation ${b2 - a}min`; }
+    return d;
+  });
+  S.cur = 0; rerender();
+  const unused = W.mods.filter(m => m.data && !used.has(m.id)).length;
+  msg(tr(`${S.days.length} fiche(s) créée(s).`, `تم إنشاء ${S.days.length} جذاذة.`) + (failed ? tr(` ${failed} module(s) en erreur.`, ` ${failed} وحدة تعذر تحليلها.`) : '') + (unused ? tr(` ${unused} module(s) sans jour ou niveau correspondant.`, ` ${unused} وحدة دون يوم أو مستوى مطابق.`) : '') + (usage.cost ? ' ' + useTxt(usage) : ''));
+  renderWeek();
+}
+const WC = $('#weekCard');
+WC.addEventListener('change', e => {
+  const t = e.target, ds = t.dataset;
+  if (t.id === 'edtFile') { if (t.files[0]) onEdt(t.files[0]); t.value = ''; return; }
+  if (t.id === 'modFiles') { addMods([...t.files]); t.value = ''; return; }
+  if (t.id === 'edtSheet') { W.edt.sheet = +t.value; W.edt.on = W.edt.sheets[W.edt.sheet].days.map(d => d.length > 0); }
+  else if (ds.edton != null) W.edt.on[+ds.edton] = t.checked;
+  else if (ds.mlv != null) W.mods.find(m => m.id === ds.mlv).niveau = +t.value || null;
+  else if (ds.mday != null) W.mods.find(m => m.id === ds.mday).day = +t.value || '';
+  else if (ds.w != null) { W[ds.w] = ds.w === 'monday' ? mondayOf(t.value) : t.value; }
+  else return;
+  saveW(); renderWeek();
+});
+WC.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.id === 'edtRm') { if (!confirm(tr('Retirer l\'emploi du temps ?', 'حذف استعمال الزمن؟'))) return; W.edt = null; }
+  else if (t.dataset.mrm) { W.mods = W.mods.filter(m => m.id !== t.dataset.mrm); FILES.delete(t.dataset.mrm); }
+  else if (t.id === 'modClear') { W.mods = []; FILES.clear(); W.msg = ''; }
+  else if (t.id === 'genWeek') { genWeek(); return; }
+  else return;
+  saveW(); renderWeek();
+});
+WC.addEventListener('toggle', e => { if (e.target.id === 'weekDet') { W.open = e.target.open; saveW(); } }, true);
+for (const ev of ['dragover', 'dragenter']) WC.addEventListener(ev, e => { const z = e.target.closest('[data-edtdrop],[data-moddrop]'); if (z) { e.preventDefault(); z.classList.add('over'); } });
+for (const ev of ['dragleave', 'drop']) WC.addEventListener(ev, e => { const z = e.target.closest('[data-edtdrop],[data-moddrop]'); if (z) z.classList.remove('over'); });
+WC.addEventListener('drop', e => {
+  const z = e.target.closest('[data-edtdrop],[data-moddrop]'); if (!z) return; e.preventDefault();
+  if (z.matches('[data-edtdrop]')) { if (e.dataTransfer.files[0]) onEdt(e.dataTransfer.files[0]); } else addMods([...e.dataTransfer.files]);
+});
 
 /* ---------- événements ---------- */
 function rerender() { save(); renderTabs(); renderDay(); renderPreview(); }
@@ -544,7 +758,7 @@ $('#dayTabs').addEventListener('click', e => {
 });
 $('#pdfOne').addEventListener('click', () => downloadPdf([day()], fileName(day())));
 $('#pdfAll').addEventListener('click', () => downloadPdf(S.days, `Fiches_semaine${(S.days[0].semaine || '').replace(/\W+/g, '')}.pdf`));
-$('#langBtn').addEventListener('click', () => { lang = lang === 'ar' ? 'fr' : 'ar'; LS.set('massar-notes:lang', lang); applyStatic(); apiState(); rerender(); });
+$('#langBtn').addEventListener('click', () => { lang = lang === 'ar' ? 'fr' : 'ar'; LS.set('massar-notes:lang', lang); applyStatic(); apiState(); renderWeek(); rerender(); });
 function apiState() { $('#apiState').textContent = apiKey() ? tr('· code renseigné', '· تم إدخال الرمز') : tr('· aucun code', '· لا يوجد رمز'); }
 $('#apiKey').addEventListener('input', () => { apiState(); if (LS.get('massar-notes:remember') !== '0') LS.set('massar-notes:code', apiKey() || null); });
 $('#apiTest').addEventListener('click', async () => {
@@ -556,7 +770,7 @@ window.addEventListener('resize', () => renderPreview());
 
 applyStatic();
 $('#apiKey').value = LS.get('massar-notes:code') || ''; apiState(); if (!apiKey()) $('#apiCard').open = true;
-renderTabs(); renderDay(); renderPreview();
+renderWeek(); renderTabs(); renderDay(); renderPreview();
 if (document.fonts) document.fonts.ready.then(renderPreview);
 }
 </script>
