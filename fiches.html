@@ -541,35 +541,42 @@ async function downloadPptx(days, name) {
 // « go[mm]e » → morceaux noirs et rouges
 const vParts = w => String(w).split(/(\[[^\]]*\])/).filter(Boolean).map(t => t[0] === '[' ? { t: t.slice(1, -1), red: true } : { t, red: false });
 const vHtml = w => vParts(w).map(p => p.red ? `<b>${esc(p.t)}</b>` : esc(p.t)).join('');
-const vClean = s => String(s || '').split(/\n|,|;/).map(x => x.trim()).filter(Boolean);
 const vSeance = m => String((m.data && m.data.seance) || (guessMod(m.name).seance || '')).replace(/\D+/g, '') || '?';
-function vocGroups() { // par niveau, puis par séance
-  const g = new Map();
-  for (const m of W.mods) if (m.data && Array.isArray(m.data.vocabulaire) && m.data.vocabulaire.length) {
-    const lv = levelName(m.niveau) || '?'; if (!g.has(lv)) g.set(lv, []); g.get(lv).push(m);
+// une seule liste pour toute la semaine : tous niveaux confondus, sans doublon, rangée par séance
+const vKey = w => String(w).replace(/[\[\]]/g, '').trim().toLowerCase();
+function vocAuto() {
+  const ms = W.mods.filter(m => m.data && Array.isArray(m.data.vocabulaire)).sort((x, y) => (+vSeance(x) || 99) - (+vSeance(y) || 99) || (x.niveau || 9) - (y.niveau || 9));
+  const out = [], at = new Map();
+  for (const m of ms) for (const w of m.data.vocabulaire) {
+    const k = vKey(w); if (!k) continue;
+    if (!at.has(k)) { at.set(k, out.length); out.push({ w, s: vSeance(m) }); }
+    else if (!/\[/.test(out[at.get(k)].w) && /\[/.test(w)) out[at.get(k)].w = w; // garde la version avec les lettres en rouge
   }
-  for (const a of g.values()) a.sort((x, y) => (+vSeance(x) || 99) - (+vSeance(y) || 99));
-  return [...g.entries()].sort((a, b) => a[0].localeCompare(b[0], 'fr', { numeric: true }));
+  return out;
+}
+const vocList = () => Array.isArray(W.voc) ? W.voc : vocAuto();
+const vocText = l => { let cur = null, t = []; for (const x of l) { if (x.s !== cur) { cur = x.s; t.push(`Séance ${x.s}`); } t.push(x.w); } return t.join('\n'); };
+function vocParse(txt) { // « Séance 2 » ouvre un groupe, puis un mot par ligne ; doublons retirés
+  let cur = '1'; const out = [], seen = new Set();
+  for (const raw of String(txt).split('\n')) { const l = raw.trim(); if (!l) continue; const m = l.match(/^s[ée]ance\s*(\d+)\s*:?$/i); if (m) { cur = m[1]; continue; }
+    for (const w of l.split(/[,;]/).map(x => x.trim()).filter(Boolean)) { const k = vKey(w); if (!seen.has(k)) { seen.add(k); out.push({ w, s: cur }); } } }
+  return out;
 }
 function renderVoc() {
-  const gs = vocGroups(), old = W.mods.filter(m => m.data && !Array.isArray(m.data.vocabulaire)).length;
-  W.vocOff = W.vocOff || {};
-  const body = gs.length ? gs.map(([lv, ms]) => `<div class="voc-lv"><h3><label><input type="checkbox" data-voclv="${esc(lv)}" ${W.vocOff[lv] ? '' : 'checked'}> ${esc(lv)}</label>
-      <span class="mute" style="font-size:14px;font-weight:400">${ms.reduce((n, m) => n + m.data.vocabulaire.length, 0)} ${tr('mot(s)', 'كلمة')}</span></h3>
-      ${ms.map(m => `<div class="voc-s"><span class="sn">${tr('Séance', 'الحصة')} ${esc(vSeance(m))}</span>${m.data.vocabulaire.map(w => `<span class="voc-w">${vHtml(w)}</span>`).join('')}</div>`).join('')}
+  const l = vocList(), old = W.mods.filter(m => m.data && !Array.isArray(m.data.vocabulaire)).length, ss = [...new Set(l.map(x => x.s))];
+  const body = l.length ? `<div class="voc-lv"><h3>${tr('Toute la semaine', 'كل الأسبوع')} <span class="mute" style="font-size:14px;font-weight:400">${l.length} ${tr('mot(s), sans doublon', 'كلمة، دون تكرار')}</span></h3>
+      ${ss.map(sn => `<div class="voc-s"><span class="sn">${tr('Séance', 'الحصة')} ${esc(sn)}</span>${l.filter(x => x.s === sn).map(x => `<span class="voc-w">${vHtml(x.w)}</span>`).join('')}</div>`).join('')}
       <details><summary class="mute" style="cursor:pointer">${tr('Corriger les mots', 'تصحيح الكلمات')}</summary>
-      ${ms.map(m => `<label class="f">${tr('Séance', 'الحصة')} ${esc(vSeance(m))} — ${tr('un mot par ligne ; les lettres en rouge entre crochets, ex. go[mm]e', 'كلمة في كل سطر؛ الحروف الحمراء بين معقوفين، مثل go[mm]e')}<textarea class="voc-ed" data-vocm="${m.id}" dir="ltr">${esc(m.data.vocabulaire.join('\n'))}</textarea></label>`).join('')}</details></div>`).join('')
+      <label class="f">${tr('Un mot par ligne, sous « Séance 1 », « Séance 2 »… ; les lettres en rouge entre crochets, ex. go[mm]e', 'كلمة في كل سطر تحت «Séance 1»، «Séance 2»…؛ الحروف الحمراء بين معقوفين، مثل go[mm]e')}<textarea class="voc-ed" id="vocEd" dir="ltr" style="min-height:200px">${esc(vocText(l))}</textarea></label>
+      ${Array.isArray(W.voc) ? `<div><button class="sm" id="vocReset">${tr('Revenir aux mots des modules', 'الرجوع إلى كلمات الوحدات')}</button></div>` : ''}</details></div>`
     : `<p class="note">${tr('Les mots apparaîtront ici après la génération des fiches de la semaine (section « Préparer toute la semaine en une fois »).', 'ستظهر الكلمات هنا بعد إنشاء جذاذات الأسبوع (قسم «إعداد جذاذات الأسبوع دفعة واحدة»).')}</p>`;
   $('#vocCard').innerHTML = `<div class="acts" style="justify-content:space-between"><div><h2>${tr('Vocabulaire de la semaine', 'مفردات الأسبوع')}</h2>
-      <p class="mute">${tr('Les mots des modules de la semaine, en étiquettes à afficher en classe (A4 paysage, 3 étiquettes par page). Les lettres du son étudié sont en rouge.', 'كلمات وحدات الأسبوع على شكل بطاقات للتعليق في القسم (A4 أفقي، 3 بطاقات في كل صفحة). حروف الصوت المدروس باللون الأحمر.')}</p></div>
-    <div class="acts"><button class="pri" id="vocPdf" ${gs.length ? '' : 'disabled'}>${tr('Étiquettes (PDF)', 'البطاقات (PDF)')}</button><button class="pri" id="vocPpt" ${gs.length ? '' : 'disabled'}>${tr('Étiquettes (PowerPoint)', 'البطاقات (PowerPoint)')}</button></div></div>
+      <p class="mute">${tr('Une seule série d\'étiquettes pour toute la semaine : les mots de tous les modules, sans doublon (A4 paysage, 3 étiquettes par page). Les lettres du son étudié sont en rouge.', 'سلسلة واحدة من البطاقات لكل الأسبوع: كلمات كل الوحدات دون تكرار (A4 أفقي، 3 بطاقات في كل صفحة). حروف الصوت المدروس باللون الأحمر.')}</p></div>
+    <div class="acts"><button class="pri" id="vocPdf" ${l.length ? '' : 'disabled'}>${tr('Étiquettes (PDF)', 'البطاقات (PDF)')}</button><button class="pri" id="vocPpt" ${l.length ? '' : 'disabled'}>${tr('Étiquettes (PowerPoint)', 'البطاقات (PowerPoint)')}</button></div></div>
     ${old ? `<p class="note">${tr(`${old} module(s) analysé(s) avant l'ajout du vocabulaire : retirez-les puis ajoutez-les de nouveau pour relever leurs mots.`, `${old} وحدة حُللت قبل إضافة المفردات: احذفها ثم أضفها من جديد لاستخراج كلماتها.`)}</p>` : ''}
     ${body}<p class="mute" id="vocMsg" aria-live="polite"></p>`;
 }
-function vocLabels() { // [{ w, s }] dans l'ordre : niveau, séance, module
-  const gs = vocGroups().filter(([lv]) => !(W.vocOff || {})[lv]), many = gs.length > 1;
-  return gs.flatMap(([lv, ms]) => ms.flatMap(m => m.data.vocabulaire.map(w => ({ w, s: (many ? lv + ' · ' : '') + tr('Séance ', 'Séance ') + vSeance(m) }))));
-}
+const vocLabels = () => vocList().map(x => ({ w: x.w, s: 'Séance ' + x.s }));
 const LAB_TOP = [6, 268, 530];
 function labPageHTML(items) {
   return `<div class="labp">${items.map((it, i) => `<div class="lab" style="top:${LAB_TOP[i]}px"><span class="lw">${vHtml(it.w)}</span><span class="ls">${esc(it.s)}</span></div>`).join('')}</div>`;
@@ -614,12 +621,8 @@ async function vocDownload(kind) {
   } catch (e) { m.textContent = tr('Échec : ', 'تعذر: ') + (e.message || e); }
 }
 const VC = $('#vocCard');
-VC.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; if (t.id === 'vocPdf') vocDownload('pdf'); else if (t.id === 'vocPpt') vocDownload('pptx'); });
-VC.addEventListener('change', e => {
-  const t = e.target;
-  if (t.dataset.voclv != null) { W.vocOff = W.vocOff || {}; W.vocOff[t.dataset.voclv] = !t.checked; saveW(); }
-  else if (t.dataset.vocm) { const m = W.mods.find(x => x.id === t.dataset.vocm); if (m && m.data) { m.data.vocabulaire = vClean(t.value); saveW(); renderVoc(); } }
-});
+VC.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; if (t.id === 'vocPdf') vocDownload('pdf'); else if (t.id === 'vocPpt') vocDownload('pptx'); else if (t.id === 'vocReset') { delete W.voc; saveW(); renderVoc(); } });
+VC.addEventListener('change', e => { if (e.target.id === 'vocEd') { W.voc = vocParse(e.target.value); saveW(); renderVoc(); const d = $('#vocCard details'); if (d) d.open = true; } });
 
 /* ---------- toute la semaine : emploi du temps + modules de la semaine ---------- */
 const DAYS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
@@ -810,7 +813,7 @@ async function genWeek() {
     else if (d.blocks.length > 1) { const a = toMin(d.blocks[0].slots.at(-1).a), b2 = toMin(d.blocks[1].slots[0].de); if (a != null && b2 != null && b2 - a >= 5 && b2 - a <= 40) d.recre = `Récréation ${b2 - a}min`; }
     return d;
   });
-  S.cur = 0; rerender();
+  delete W.voc; S.cur = 0; rerender();
   const unused = W.mods.filter(m => m.data && !used.has(m.id)).length;
   msg(tr(`${S.days.length} fiche(s) créée(s).`, `تم إنشاء ${S.days.length} جذاذة.`) + (failed ? tr(` ${failed} module(s) en erreur.`, ` ${failed} وحدة تعذر تحليلها.`) : '') + (unused ? tr(` ${unused} module(s) sans jour ou niveau correspondant.`, ` ${unused} وحدة دون يوم أو مستوى مطابق.`) : '') + (usage.cost ? ' ' + useTxt(usage) : ''));
   renderWeek();
