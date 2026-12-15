@@ -65,14 +65,14 @@ select{min-height:40px;border-radius:8px;border:1px solid var(--line);background
 .fs .datep{left:295px;top:12px;width:423px;height:68px;border:4px solid var(--pk);border-radius:34px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;white-space:nowrap;overflow:hidden}
 .fs .per{right:24px;top:40px;font-size:23px}
 .fs .thl{left:14px;font-size:22px;line-height:1}
-.fs .thv{left:228px;right:20px;font-size:22px;line-height:1.1}
-.fs .arc{display:flex;justify-content:center;font-family:"Luckiest Guy",Caprasimo,sans-serif;font-size:21px;color:var(--gn);text-shadow:-1.5px -1.5px 0 var(--gd),1.5px -1.5px 0 var(--gd),-1.5px 1.5px 0 var(--gd),1.5px 1.5px 0 var(--gd)}
+.fs .thv{font-size:22px;line-height:1.1}.fs .tv{white-space:nowrap}.fs .tv2{white-space:normal}
+.fs .arc{display:flex;justify-content:center;font-family:"Luckiest Guy",Caprasimo,sans-serif;font-size:19px;color:var(--gn);text-shadow:-1.5px -1.5px 0 var(--gd),1.5px -1.5px 0 var(--gd),-1.5px 1.5px 0 var(--gd),1.5px 1.5px 0 var(--gd)}
 .fs .arc .w{display:flex;align-items:flex-end;height:26px}
 .fs .arc .w span{display:inline-block;transform-origin:50% 100%}
 .fs .pill{border:4px solid var(--pk);border-radius:40px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:12px 2px 10px;font-size:18.5px;line-height:1.3;text-align:center}
 .fs .pill .sl{display:flex;flex-direction:column}
 .fs .tab{background:var(--gn);border:2px solid #f08bd0;border-radius:46px 0 0 46px / 30px 0 0 30px;display:flex;align-items:center;justify-content:flex-start;padding-left:4px}
-.fs .tab{position:absolute}.fs .tab span{position:absolute;left:21px;top:50%;transform:translate(-50%,-50%) rotate(-90deg);font-size:19px;white-space:nowrap}
+.fs .tab{position:absolute}.fs .tab span{position:absolute;left:19px;top:50%;transform:translate(-50%,-50%) rotate(-90deg);font-size:19px;white-space:nowrap}
 .fs .box{border:4px solid var(--pk);border-radius:40px;background:#fff;display:flex;align-items:center;justify-content:center;padding:10px 18px 18px;overflow:visible}
 .fs .box .ac{text-align:center;white-space:pre-line;font-weight:700;font-size:15.5px;line-height:1.42;max-height:100%;overflow:hidden}
 .fs .at{display:flex;align-items:flex-end;justify-content:center;text-align:center;font-size:19.5px;line-height:1.05;white-space:nowrap}
@@ -370,8 +370,10 @@ const timerSvg = m => { const n = parseInt(m, 10); if (!(n > 0)) return '';
 function sheetHTML(d) {
   const bl = d.blocks.filter(b => b.niveau || b.acts.some(a => a.titre || a.contenu)).slice(0, 3);
   const lv = b => b.ordinal ? `${esc(b.ordinal)} : ` : '';
-  const themes = bl.filter(b => b.theme).map(b => lv(b) + esc(b.theme)).join(' / ');
-  const subs = bl.filter(b => b.sousTheme).map((b, i) => (i ? '/ ' : '') + lv(b) + esc(b.sousTheme)).join('<br>');
+  // une colonne par niveau : le sous-thème sous le thème du même niveau
+  const tb = bl.filter(b => b.theme || b.sousTheme), tx0 = 228, tx1 = 1103, tg = 18, tw = tb.length ? (tx1 - tx0 - tg * (tb.length - 1)) / tb.length : 0;
+  const themes = tb.map((b, i) => `<div class="cp abs thv tv" style="left:${tx0 + i * (tw + tg)}px;width:${tw}px;top:91px;height:27px">${b.theme ? lv(b) + esc(b.theme) : ''}</div>`
+    + `<div class="cp abs thv tv2" style="left:${tx0 + i * (tw + tg)}px;width:${tw}px;top:118px;height:62px">${b.sousTheme ? lv(b) + esc(b.sousTheme) : ''}</div>`).join('');
   // zone des niveaux : de y=190 à y=600 (comme le modèle pour 2 niveaux)
   const top0 = 190, zone = 410, gap = bl.length > 1 ? 18 : 0, recreH = d.recre && bl.length > 1 ? 24 : 0;
   const bh = bl.length ? (zone - recreH - gap * (bl.length - 1)) / bl.length : zone;
@@ -380,10 +382,10 @@ function sheetHTML(d) {
     const acts = b.acts.length ? b.acts : [{ titre: '', contenu: '', duree: '' }];
     const n = acts.length, x0 = 247, x1 = 1100, cg = n > 1 ? (n > 3 ? 18 : 32) : 0, cw = (x1 - x0 - cg * (n - 1)) / n;
     const head = 28, boxT = y + head, boxH = bh - head;
-    html += `<div class="arc abs" style="left:20px;width:112px;top:${y - 8}px">${arcWord('HORAIRE', 24)}</div><div class="arc abs" style="left:126px;width:90px;top:${y - 8}px">${arcWord('NIVEAU', 22)}</div>`;
+    html += `<div class="arc abs" style="left:20px;width:112px;top:${y - 8}px">${arcWord('HORAIRE', 24)}</div><div class="arc abs" style="left:122px;width:90px;top:${y - 8}px">${arcWord('NIVEAU', 22)}</div>`;
     html += `<div class="pill sc abs" style="left:38px;top:${boxT + 4}px;width:76px;height:${boxH - 2}px">${b.slots.map(s => `<div class="sl"><span>${esc(s.de)}</span><span>${esc(s.a)}</span></div>`).join('')}</div>`;
-    html += `<div class="pill sc abs" style="left:132px;top:${boxT + 4}px;width:76px;height:${boxH - 2}px">${b.slots.map(s => `<div class="sl"><span>${esc(s.classe)}</span></div>`).join('')}</div>`;
-    html += `<div class="tab abs" style="left:205px;top:${boxT + 3}px;width:80px;height:${boxH - 3}px"><span class="sc">${esc(b.niveau)}</span></div>`;
+    html += `<div class="pill sc abs" style="left:126px;top:${boxT + 4}px;width:74px;height:${boxH - 2}px">${b.slots.map(s => `<div class="sl"><span>${esc(s.classe)}</span></div>`).join('')}</div>`;
+    html += `<div class="tab abs" style="left:210px;top:${boxT + 3}px;width:80px;height:${boxH - 3}px"><span class="sc">${esc(b.niveau)}</span></div>`;
     acts.forEach((a, j) => {
       const x = x0 + j * (cw + cg);
       html += `<div class="at sc abs" style="left:${x - 4}px;top:${y - 2}px;width:${cw + 8}px;height:${head}px"><span>${esc(a.titre)}</span></div>`;
@@ -399,8 +401,7 @@ function sheetHTML(d) {
     <div class="datep sc abs"><span>${esc(frDate(d.date)) || '&nbsp;'}</span></div>
     <span class="cp abs per">période: ${esc(d.periode)}&nbsp; Sem:${esc(d.semaine)}&nbsp;&nbsp; J: ${esc(d.jour)}</span>
     <span class="cp abs thl" style="top:94px">Thème:</span><span class="cp abs thl" style="top:118px">sous thème:</span>
-    <div class="cp abs thv tv" style="top:91px;height:27px">${themes}</div>
-    <div class="cp abs thv tv2" style="top:116px;height:60px">${subs}</div>
+    ${themes}
     ${html}
     <div class="obs abs"></div><span class="cp abs obsl">Observations:</span><div class="ot abs">${esc(d.obs)}</div>
   </div>`;
@@ -412,7 +413,9 @@ function fitText(root) {
   for (const pl of root.querySelectorAll('.pill')) { let fs = 18.5; pl.style.fontSize = fs + 'px'; pl.style.padding = ''; while (fs > 9 && pl.scrollHeight > pl.clientHeight + 1) { fs -= 0.5; pl.style.fontSize = fs + 'px'; if (fs <= 16) pl.style.padding = '6px 2px 5px'; } }
   for (const ac of root.querySelectorAll('.ac')) { let fs = 15.5; ac.style.fontSize = fs + 'px'; const box = ac.parentElement; while (fs > 8 && ac.scrollHeight > box.clientHeight - 30) { fs -= 0.5; ac.style.fontSize = fs + 'px'; } }
   for (const at of root.querySelectorAll('.at')) { let fs = 19.5; at.style.fontSize = fs + 'px'; while (fs > 10 && at.firstElementChild && at.firstElementChild.offsetWidth > at.clientWidth) { fs -= 0.5; at.style.fontSize = fs + 'px'; } }
-  for (const [sel, max] of [['.tv', 22], ['.tv2', 22]]) for (const tv of root.querySelectorAll(sel)) { let fs = max; tv.style.fontSize = fs + 'px'; while (fs > 10 && (tv.scrollHeight > tv.clientHeight + 1 || tv.scrollWidth > tv.clientWidth + 1)) { fs -= 0.5; tv.style.fontSize = fs + 'px'; } }
+  for (const [sel, max] of [['.tv', 22], ['.tv2', 22]]) { const all = [...root.querySelectorAll(sel)]; let lo = max;
+    for (const tv of all) { let fs = max; tv.style.fontSize = fs + 'px'; while (fs > 10 && (tv.scrollHeight > tv.clientHeight + 1 || tv.scrollWidth > tv.clientWidth + 1)) { fs -= 0.5; tv.style.fontSize = fs + 'px'; } lo = Math.min(lo, fs); }
+    for (const tv of all) tv.style.fontSize = lo + 'px'; }
 }
 function renderPreview() {
   $('#prev').innerHTML = sheetHTML(day());
@@ -448,9 +451,10 @@ async function downloadPdf(days, name) {
 }
 const fileName = d => `Fiche_${(d.date || 'jour' + (d.jour || '')).replace(/[^\w-]+/g, '_')}.pdf`;
 
-/* ---------- PowerPoint : chaque fiche refaite en formes et zones de texte modifiables ---------- */
-const PX = v => +(v / 96).toFixed(3), PT = el => +(parseFloat(getComputedStyle(el).fontSize) * 0.75).toFixed(1);
-const PF = { cp: 'Cooper Black', sc: 'Segoe Script', arc: 'Cooper Black', txt: 'Century Gothic' };
+/* ---------- PowerPoint : chaque fiche refaite en formes et zones de texte modifiables, avec les polices de la fiche intégrées ---------- */
+const PX = v => +(v / 96).toFixed(4), FSZ = el => parseFloat(getComputedStyle(el).fontSize), PT = el => +(FSZ(el) * 0.75).toFixed(1);
+const PF = { cp: 'Caprasimo', sc: 'Petit Formal Script', arc: 'Luckiest Guy', txt: 'Comfortaa' };
+const PFONTS = [['Caprasimo', 'caprasimo', null], ['Petit Formal Script', 'petitformal', null], ['Luckiest Guy', 'luckiestguy', null], ['Comfortaa', 'comfortaa', 'comfortaa-bold']];
 function svgPng(svg, px) {
   return new Promise((ok, ko) => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = c.height = px; c.getContext('2d').drawImage(im, 0, 0, px, px); ok(c.toDataURL('image/png')); }; im.onerror = ko;
     im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg)); });
@@ -459,36 +463,66 @@ async function slideOf(pptx, fs) {
   const sl = pptx.addSlide(), o = fs.getBoundingClientRect();
   const R = el => { const r = el.getBoundingClientRect(); return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height }; };
   const box = (r, ex = {}) => ({ x: PX(r.x), y: PX(r.y), w: PX(r.w), h: PX(r.h), margin: 0, ...ex });
+  // bordure CSS à l'intérieur du cadre, trait PowerPoint centré sur le bord : on rentre le cadre d'une demi-épaisseur
+  const ins = (r, b) => ({ x: r.x + b / 2, y: r.y + b / 2, w: r.w - b, h: r.h - b });
   const rr = (r, rad) => Math.min(PX(rad), PX(Math.min(r.w, r.h) / 2));
-  const pink = () => ({ color: 'FF66C4', width: 3 }), shSc = () => ({ type: 'outer', blur: 1.5, offset: 1.4, angle: 55, color: '9A9A9A', opacity: 0.7 });
-  const cp = el => ({ fontFace: PF.cp, fontSize: PT(el), color: 'FF66C4', outline: { size: 1.25, color: '0D6B3A' } });
+  const pink = () => ({ color: 'FF66C4', width: 3 }), shSc = () => ({ type: 'outer', blur: 1.5, offset: 1.4, angle: 56, color: '9A9A9A', opacity: 0.75 });
+  const cp = el => ({ fontFace: PF.cp, fontSize: PT(el), color: 'FF66C4', outline: { size: 1.5, color: '0D6B3A' } });
   const sc = el => ({ fontFace: PF.sc, fontSize: PT(el), color: '111111', shadow: shSc() });
+  const lh = (el, k) => +(FSZ(el) * 0.75 * k).toFixed(1);
   const txt = (t, r, ex) => sl.addText(t, box(r, { valign: 'middle', ...ex }));
+  const wide = (r, k = 12) => ({ x: r.x - k, y: r.y, w: r.w + 2 * k, h: r.h });
   for (const el of fs.querySelectorAll('.abs')) {
     const c = el.classList, r = R(el);
     if (c.contains('datep')) {
-      sl.addShape('roundRect', box(r, { line: pink(), rectRadius: rr(r, 34) }));
-      txt(el.innerText.trim(), r, { ...sc(el), align: 'center', wrap: false, fit: 'shrink' });
-    } else if (c.contains('obs')) sl.addShape('roundRect', box(r, { line: pink(), rectRadius: rr(r, 44) }));
+      sl.addShape('roundRect', box(ins(r, 4), { line: pink(), rectRadius: rr(r, 34) }));
+      txt(el.innerText.trim(), r, { ...sc(el), align: 'center', wrap: false });
+    } else if (c.contains('obs')) sl.addShape('roundRect', box(ins(r, 4), { line: pink(), rectRadius: rr(r, 44) }));
     else if (c.contains('pill')) {
-      sl.addShape('roundRect', box(r, { line: pink(), rectRadius: rr(r, 40) }));
-      for (const s of el.querySelectorAll('.sl')) txt([...s.children].map(x => x.textContent).join('\n'), R(s), { ...sc(el), align: 'center', lineSpacingMultiple: 0.95, wrap: false });
+      sl.addShape('roundRect', box(ins(r, 4), { line: pink(), rectRadius: rr(r, 40) }));
+      for (const s of el.querySelectorAll('.sl')) txt([...s.children].map(x => x.textContent).join('\n'), wide(R(s), 6), { ...sc(el), align: 'center', lineSpacing: lh(el, 1.3), wrap: false });
     } else if (c.contains('tab')) {
-      sl.addShape('roundRect', box(r, { fill: { color: '10BF60' }, line: { color: 'F08BD0', width: 1.5 }, rectRadius: rr(r, 30) }));
-      const s = el.firstElementChild, q = R(s), w = s.offsetWidth + 16, h = s.offsetHeight, cx = q.x + q.w / 2, cy = q.y + q.h / 2;
-      txt(s.textContent, { x: cx - w / 2, y: cy - h / 2, w, h }, { ...sc(el), align: 'center', rotate: 270, wrap: false });
+      // onglet arrondi à gauche seulement : rectangle à deux coins arrondis, tourné
+      const q = ins(r, 2), cx = q.x + q.w / 2, cy = q.y + q.h / 2;
+      sl.addShape('round2SameRect', box({ x: cx - q.h / 2, y: cy - q.w / 2, w: q.h, h: q.w }, { fill: { color: '10BF60' }, line: { color: 'F08BD0', width: 1.5 }, rotate: 270, rectRadius: PX(Math.min(q.w * 0.45, q.h / 2)), objectName: 'onglet' }));
+      const s = el.firstElementChild, p = R(s), w = s.offsetWidth + 24, h = s.offsetHeight, sx = p.x + p.w / 2, sy = p.y + p.h / 2;
+      txt(s.textContent, { x: sx - w / 2, y: sy - h / 2, w, h }, { ...sc(el), align: 'center', rotate: 270, wrap: false });
     } else if (c.contains('box')) {
-      sl.addShape('roundRect', box(r, { fill: { color: 'FFFFFF' }, line: pink(), rectRadius: rr(r, 40) }));
-      const ac = el.querySelector('.ac'); if (ac && ac.textContent.trim())
-        txt(ac.textContent, { x: r.x + 16, y: r.y + 8, w: r.w - 32, h: r.h - 24 }, { fontFace: PF.txt, fontSize: PT(ac), bold: true, color: '111111', align: 'center', lineSpacingMultiple: 1.12 });
-    } else if (c.contains('arc')) txt(el.textContent, r, { fontFace: PF.arc, fontSize: PT(el), color: '10BF60', outline: { size: 1, color: '0D6B3A' }, align: 'center', wrap: false });
-    else if (c.contains('at')) { if (el.textContent.trim()) txt(el.textContent, r, { ...sc(el), align: 'center', valign: 'bottom', wrap: false, fit: 'shrink' }); }
-    else if (c.contains('recre')) { const sp = el.querySelectorAll('span'); for (const x of (sp.length ? sp : [el])) if (x.textContent.trim()) txt(x.textContent, R(x), { ...cp(el), align: 'center', wrap: false }); }
-    else if (c.contains('tv') || c.contains('tv2')) { if (el.innerText.trim()) txt(el.innerText.trim(), r, { ...cp(el), valign: 'top', fit: 'shrink' }); }
-    else if (c.contains('cp')) txt(el.textContent.replace(/ /g, ' '), r, { ...cp(el), wrap: false });
-    else if (c.contains('ot')) { if (el.textContent.trim()) txt(el.textContent, { x: r.x, y: r.y, w: r.w, h: 80 }, { fontFace: PF.txt, fontSize: PT(el), bold: true, color: '111111', valign: 'top', fit: 'shrink' }); }
+      sl.addShape('roundRect', box(ins(r, 4), { fill: { color: 'FFFFFF' }, line: pink(), rectRadius: rr(r, 40) }));
+      const ac = el.querySelector('.ac'); if (ac && ac.textContent.trim()) { const q = R(ac);
+        txt(ac.textContent, { x: r.x + 14, y: q.y, w: r.w - 28, h: q.h }, { fontFace: PF.txt, fontSize: PT(ac), bold: true, color: '111111', align: 'center', lineSpacing: lh(ac, 1.42) }); }
+    } else if (c.contains('arc')) {
+      // lettres posées une à une sur l'arc, comme sur la fiche
+      for (const sp of el.querySelectorAll('.w>span')) { const q = R(sp), w = sp.offsetWidth + 10, h = sp.offsetHeight, cx = q.x + q.w / 2, cy = q.y + q.h / 2;
+        const deg = parseFloat((sp.style.transform.match(/rotate\((-?[\d.]+)deg/) || [0, 0])[1]);
+        txt(sp.textContent, { x: cx - w / 2, y: cy - h / 2, w, h }, { fontFace: PF.arc, fontSize: PT(el), color: '10BF60', outline: { size: 1.1, color: '0D6B3A' }, align: 'center', wrap: false, rotate: Math.round((deg + 360) % 360) }); }
+    } else if (c.contains('at')) { if (el.textContent.trim()) txt(el.textContent, wide(r), { ...sc(el), align: 'center', valign: 'bottom', wrap: false }); }
+    else if (c.contains('recre')) { const sp = el.querySelectorAll('span'); for (const x of (sp.length ? sp : [el])) if (x.textContent.trim()) txt(x.textContent, wide(R(x)), { ...cp(el), align: 'center', wrap: false }); }
+    else if (c.contains('tv')) { if (el.textContent.trim()) txt(el.textContent, { ...r, w: r.w + 10 }, { ...cp(el), valign: 'top', wrap: false }); }
+    else if (c.contains('tv2')) { if (el.textContent.trim()) txt(el.textContent, { ...r, w: r.w + 6 }, { ...cp(el), valign: 'top', lineSpacing: lh(el, 1.1) }); }
+    else if (c.contains('cp')) txt(el.textContent.replace(/ /g, ' '), { ...r, w: r.w + 10 }, { ...cp(el), wrap: false });
+    else if (c.contains('ot')) { if (el.textContent.trim()) txt(el.textContent, { x: r.x, y: r.y, w: r.w, h: 80 }, { fontFace: PF.txt, fontSize: PT(el), bold: true, color: '111111', valign: 'top' }); }
     else { const svg = el.querySelector('svg.tm'); if (svg) { const q = R(svg); sl.addImage({ data: await svgPng(svg, 168), x: PX(q.x), y: PX(q.y), w: PX(q.w), h: PX(q.h) }); } }
   }
+}
+// intègre les polices (Caprasimo, Petit Formal Script, Luckiest Guy, Comfortaa) dans le fichier, pour que PowerPoint affiche la même écriture
+async function embedFonts(buf) {
+  if (!window.JSZip) await loadScript('lib/jszip.min.js');
+  const z = await JSZip.loadAsync(buf), get = f => z.file(f).async('string');
+  let rels = await get('ppt/_rels/presentation.xml.rels'), pres = await get('ppt/presentation.xml'), ct = await get('[Content_Types].xml'), lst = '', k = 0;
+  const add = async name => { const b = await (await fetch('fonts/' + name + '.fntdata')).arrayBuffer(); k++; z.file(`ppt/fonts/font${k}.fntdata`, b);
+    rels = rels.replace('</Relationships>', `<Relationship Id="rIdFont${k}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/font" Target="fonts/font${k}.fntdata"/></Relationships>`); return `rIdFont${k}`; };
+  for (const [face, reg, bold] of PFONTS) {
+    const r1 = await add(reg), r2 = bold ? await add(bold) : null;
+    lst += `<p:embeddedFont><p:font typeface="${face}" pitchFamily="2" charset="0"/><p:regular r:id="${r1}"/>${r2 ? `<p:bold r:id="${r2}"/>` : ''}</p:embeddedFont>`;
+  }
+  if (!ct.includes('Extension="fntdata"')) ct = ct.replace('<Default ', '<Default Extension="fntdata" ContentType="application/x-fontdata"/><Default ');
+  pres = pres.replace('<p:presentation ', '<p:presentation embedTrueTypeFonts="1" ').replace(/(<p:notesSz[^>]*\/>)/, `$1<p:embeddedFontLst>${lst}</p:embeddedFontLst>`);
+  z.file('ppt/_rels/presentation.xml.rels', rels); z.file('ppt/presentation.xml', pres); z.file('[Content_Types].xml', ct);
+  // coins de l'onglet vert : le réglage s'appelle adj1 pour cette forme
+  for (const f of Object.keys(z.files).filter(f => /^ppt\/slides\/slide\d+\.xml$/.test(f)))
+    z.file(f, (await get(f)).replace(/prst="round2SameRect"><a:avLst><a:gd name="adj"/g, 'prst="round2SameRect"><a:avLst><a:gd name="adj1"'));
+  return await z.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', compression: 'DEFLATE' });
 }
 async function makePptx(days) {
   if (!window.PptxGenJS) await loadScript('lib/pptxgen.bundle.js');
@@ -497,7 +531,7 @@ async function makePptx(days) {
   const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-20000px;top:0'; document.body.appendChild(host);
   try { for (const d of days) { host.innerHTML = sheetHTML(d); fitText(host); await slideOf(pptx, host.firstElementChild); } }
   finally { host.remove(); }
-  return await pptx.write({ outputType: 'blob' });
+  return await embedFonts(await pptx.write({ outputType: 'arraybuffer' }));
 }
 async function downloadPptx(days, name) {
   const m = $('#pdfMsg'); m.textContent = tr('Création du PowerPoint…', 'جارٍ إنشاء ملف PowerPoint…');
