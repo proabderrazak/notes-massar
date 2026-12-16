@@ -30,7 +30,7 @@ Après la vérification des notes, l'étape 3 propose une fiche par élève dest
 - numéro, nom (facultatif), moyenne de l'élève, moyenne de la classe, rang et appréciation générale ;
 - pour chaque compétence : note, moyenne de la classe, écart, appréciation (faible sous 5, moyen de 5 à 7,5, bien à partir de 7,5) et un conseil à la famille ;
 - profil des compétences et comparaison avec la moyenne de la classe (graphiques) ;
-- les trois compétences à accompagner en priorité et les points forts (8 et plus).
+- les trois compétences à accompagner en priorité, les points forts (8 et plus) et un message aux parents adapté au niveau de l'élève.
 
 Téléchargez la fiche de l'élève choisi ou toutes les fiches de la classe en un seul PDF. Tout est calculé dans le navigateur, sans appel à Claude.
 
