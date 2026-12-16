@@ -997,7 +997,7 @@ function cfHTML(k, D = cfData()) {
   const ok = rows.filter(r => r.v != null), lvCls = ['w', 'm', 'g'];
   const best = ok.slice().sort((a, b) => b.v - a.v)[0], worst = ok.slice().sort((a, b) => a.v - b.v)[0];
   const prio = ok.filter(r => r.l < 2).sort((a, b) => a.v - b.v || a.d - b.d).slice(0, 3), forts = ok.filter(r => r.v >= 8).sort((a, b) => b.v - a.v).slice(0, 3);
-  const gl = x.avg == null ? null : cfLv(x.avg), who = CF.showName ? x.s.name : L.numW(k + 1);
+  const gl = x.avg == null ? null : cfLv(x.avg);
   const niv = String(i.niveau || '').replace(/^المستوى\s*/, '');
   const meta = [[L.etab, i.etab], [L.annee, i.annee], [L.prof, CF.prof], [L.niveau, i.niveau], [L.classe, i.classe], [L.matiere, i.matiere], ['', i.etape]].filter(([, v]) => v).map(([a, v]) => `<span>${a ? esc(a) + ': ' : ''}<bdi>${esc(v)}</bdi></span>`).join('<i>|</i>');
   const badge = l => l == null ? '<td></td>' : `<td class="ap ${lvCls[l]}">${esc(L.lv[l])}</td>`;
@@ -1021,9 +1021,6 @@ function cfHTML(k, D = cfData()) {
   <table class="cf-l"><colgroup><col style="width:5%"><col style="width:20%"><col style="width:9%"><col style="width:10%"><col></colgroup>${prio.length ? prio.map((r, n) => `<tr><td>${n + 1}</td><td class="b">${esc(dn(r.c))} (<span class="ltr">${esc(r.c)}</span>)</td><td class="b">${cfV(r.v)}</td>${badge(r.l)}<td class="rec">${esc(rec(r.c, r.l))}</td></tr>`).join('') : `<tr><td colspan="5">${esc(L.none)}</td></tr>`}</table>
   <div class="cf-bh g">${esc(L.forts)}</div>
   <table class="cf-l"><colgroup><col style="width:5%"><col style="width:20%"><col style="width:9%"><col style="width:10%"><col></colgroup>${forts.length ? forts.map((r, n) => `<tr><td>${n + 1}</td><td class="b">${esc(dn(r.c))} (<span class="ltr">${esc(r.c)}</span>)</td><td class="b">${cfV(r.v)}</td><td>${esc(L.lv[2])}</td><td class="rec">${esc(L.strong)}</td></tr>`).join('') : `<tr><td colspan="5">${esc(L.none)}</td></tr>`}</table>
-  <div class="cf-bh">${esc(L.msgT)}</div>
-  <div class="cf-msg"><p>${esc(L.hello('\u0001')).replace('\u0001', `<bdi>${esc(who)}</bdi>`)}</p><p>${gl == null ? '' : esc(L.msg[gl])}</p><p>${esc(L.bye)}</p></div>
-  <div class="cf-sig"><span>${esc(L.sigP)} ……………………………</span><span>${esc(L.sigF)} ……………………………</span></div>
 </div>`;
 }
 function renderCF() {
@@ -1032,7 +1029,7 @@ function renderCF() {
   if (!withG.length) { box.innerHTML = `<h2>${tr("Fiches des compétences des élèves", 'بطاقات كفايات المتعلمين')}</h2><p class="mute">${tr('Aucune note pour le moment.', 'لا توجد نقط بعد.')}</p>`; return; }
   if (!withG.some(x => x.i === CF.cur)) CF.cur = withG[0].i;
   box.innerHTML = `<h2>${tr("Fiches des compétences des élèves", 'بطاقات كفايات المتعلمين')}</h2>
-    <p class="mute">${tr("Une fiche par élève pour la famille, d'après les notes vérifiées : notes et moyenne de la classe, appréciation, conseils, graphiques et message aux parents (A4 portrait). Faible sous 5, moyen de 5 à 7,5, bien à partir de 7,5.", 'بطاقة لكل تلميذ(ة) موجهة إلى الأسرة انطلاقا من النقط المراجَعة: النقط ومتوسط القسم والتقدير والتوصيات والمبيانات ورسالة إلى ولي الأمر (A4 عمودي). ضعيف أقل من 5، متوسط من 5 إلى 7,5، جيد ابتداء من 7,5.')}</p>
+    <p class="mute">${tr("Une fiche par élève pour la famille, d'après les notes vérifiées : notes et moyenne de la classe, appréciation, conseils, graphiques (A4 portrait). Faible sous 5, moyen de 5 à 7,5, bien à partir de 7,5.", 'بطاقة لكل تلميذ(ة) موجهة إلى الأسرة انطلاقا من النقط المراجَعة: النقط ومتوسط القسم والتقدير والتوصيات والمبيانات (A4 عمودي). ضعيف أقل من 5، متوسط من 5 إلى 7,5، جيد ابتداء من 7,5.')}</p>
     <div class="cf-ctl">
       <label>${tr('Élève', 'التلميذ(ة)')}<select id="cfStu">${withG.map(x => `<option value="${x.i}" ${x.i === CF.cur ? 'selected' : ''}>${x.i + 1}. ${esc(x.s.name)}</option>`).join('')}</select></label>
       <label>${tr('Langue de la fiche', 'لغة البطاقة')}<select id="cfLang"><option value="ar" ${CF.lang === 'ar' ? 'selected' : ''}>العربية</option><option value="fr" ${CF.lang === 'fr' ? 'selected' : ''}>Français</option></select></label>
