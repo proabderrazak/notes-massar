@@ -84,6 +84,27 @@ ul{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px
 #sheet .ft{display:flex;justify-content:space-between;font-size:10.5px;color:#444;margin-top:6px;font-family:Inter,sans-serif}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.cf-ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end}.cf-ctl label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.cf-ctl label.ck{flex-direction:row;align-items:center;min-height:40px;color:var(--ink)}
+.cf-ctl select,.cf-ctl input:not([type]){min-height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:15px Inter,"Noto Sans Arabic",sans-serif;background:var(--card);color:var(--ink);min-width:170px}
+.cf-prev{overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#fff}#cfScale{transform-origin:top left;width:794px}[dir=rtl] #cfScale{transform-origin:top right;margin-inline-start:auto}
+.cf{width:794px;background:#fff;color:#111;font:11px/1.35 "Noto Sans Arabic",Inter,Arial,sans-serif;padding:18px 20px 16px;box-sizing:border-box;color-scheme:light}
+.cf[lang=fr]{font-family:Inter,"Noto Sans Arabic",Arial,sans-serif}
+.cf table{width:100%;border-collapse:collapse;border-spacing:0;font-size:11px;margin:0}
+.cf th,.cf td{position:static;padding:3px 6px;border:1px solid #c9ced6;text-align:center;background:none;color:#111;font-weight:400;vertical-align:middle;white-space:normal}
+.cf-h{background:#1f3557;color:#fff;font-weight:700;font-size:16px;text-align:center;padding:8px}
+.cf-meta{text-align:center;color:#555;font-size:9.5px;margin:4px 0 10px;display:flex;justify-content:center;flex-wrap:wrap;gap:4px 8px}.cf-meta i{font-style:normal;color:#999}
+.cf-sum th{background:#dde6f2;font-weight:700;text-align:start;font-size:10.5px}.cf-sum td.nm{font-weight:700}.cf-sum td.side{text-align:start;font-size:10px;line-height:1.5}
+.cf .b{font-weight:700}.cf .big{font-size:15px}.cf .ltr{direction:ltr;unicode-bidi:isolate}
+.cf-t{margin-top:10px!important}.cf-t thead th{background:#1f3557;color:#fff;font-weight:700;font-size:10.5px;padding:5px}
+.cf-t td{height:30px}.cf td.rec{text-align:start;font-size:9.6px;line-height:1.35}
+.cf td.ap{font-weight:700}.cf td.ap.w{background:#f8d0d5;color:#c0182b}.cf td.ap.m{background:#fbe7a6;color:#8a5a00}.cf td.ap.g{background:#cdeccf;color:#1d7a2f}
+.cf td.neg{color:#c0182b}.cf td.pos{color:#1d7a2f}
+.cf-ch{display:flex;gap:12px;margin:10px 0}.cf-ch>div{flex:1;border:1px solid #c9ced6;display:flex;flex-direction:column;align-items:center;padding:4px 0 2px}.cf-ch b{font-size:13px}
+.cf .lg{display:flex;gap:14px;font-size:9.5px;margin:0}.cf .lg i{display:inline-block;width:14px;height:4px;margin-inline-end:4px;vertical-align:middle}
+.cf-bh{background:#1f3557;color:#fff;font-weight:700;text-align:center;padding:5px;margin-top:10px;font-size:11.5px}.cf-bh.g{background:#2f7d47}
+.cf-l td{height:26px}
+.cf-msg{border:1px solid #c9ced6;border-top:0;padding:6px 10px;font-size:10.5px;line-height:1.55;min-height:70px}.cf-msg p{margin:0 0 3px}
+.cf-sig{display:flex;justify-content:space-between;margin-top:12px;font-weight:700;font-size:10.5px}
 </style>
 </head>
 <body>
@@ -202,6 +223,7 @@ ul{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px
     <p class="mute" id="dlMsg"></p>
     <p class="mute" data-i18n="importHint">Importez ensuite ce fichier dans Massar, rubrique livret de compétences.</p>
   </div>
+  <div class="card" id="cfCard" style="max-width:1000px;margin:18px auto 0"></div>
 </section>
 </main>
 
@@ -852,6 +874,211 @@ async function sheetPdf() {
   } finally { btn.disabled = false; }
 }
 
+/* ---------- fiche des compétences de l'élève (bilan pour la famille) ---------- */
+const CF_DOM = { // préfixe du code → domaine (nom court comme sur la fiche)
+  PO: { ar: 'التحدث', fr: 'Production orale' }, V: { ar: 'المعجم', fr: 'Vocabulaire' }, CO: { ar: 'فهم المسموع', fr: 'Compréhension orale' },
+  LF: { ar: 'الطلاقة', fr: 'Lecture fluide' }, LC: { ar: 'فهم المقروء', fr: "Compréhension de l'écrit" }, PE: { ar: 'الإنتاج الكتابي', fr: 'Production écrite' }, OL: { ar: 'الظواهر اللغوية', fr: 'Outils de la langue' } };
+const CF_ORDER = ['PO', 'V', 'CO', 'LF', 'LC', 'PE', 'OL'];
+// recommandations à la famille : domaine × niveau (0 faible, 1 moyen, 2 bien)
+const CF_REC = {
+  ar: {
+    PO: ['شجعوا طفلكم على الحديث يوميا: اطلبوا منه أن يحكي لكم ما فعله في المدرسة في ثلاث جمل، وأنصتوا إليه دون مقاطعة أو تصحيح فوري، وامدحوا كل محاولة.',
+      'اطلبوا منه أن يحكي لكم كل يوم حدثا من يومه أو حكاية قصيرة، وساعدوه على ترتيب أفكاره بأسئلة بسيطة (ماذا وقع؟ ثم ماذا؟ وكيف انتهى؟).',
+      'حافظوا على هذا المستوى بإشراكه في حوارات الأسرة، وشجعوه على سرد حكاية قصيرة لإخوته أو أقاربه.'],
+    V: ['تصفحوا معه صورا أو قصصا مصورة وسمّوا الأشياء معه، ثم اطلبوا منه كل يوم استعمال كلمتين جديدتين في جملتين.',
+      'اطلبوا منه كل أسبوع تصنيف كلمات في حقل واحد (الأسرة، الفواكه، الأدوات...) وتوظيف كل كلمة في جملة.',
+      'شجعوه على استعمال كلمات جديدة في حديثه اليومي، وعلى السؤال عن معنى الكلمات التي لا يعرفها في القصص.'],
+    CO: ['اقرؤوا له حكاية قصيرة كل يوم ثم اطرحوا عليه سؤالين بسيطين عنها، وتأكدوا من انتباهه قبل البدء (دون تلفاز أو هاتف).',
+      'اطلبوا منه إعادة سرد ما سمعه (حكاية، تعليمات، نشرة قصيرة) بكلماته، مع تقليل المشتتات (إغلاق التلفاز) أثناء الاستماع.',
+      'نوّعوا المسموعات (حكايات، أناشيد، برامج للأطفال) واطلبوا منه تلخيصها في جملتين.'],
+    LF: ['خصصوا 10 دقائق يوميا لقراءة جهرية لنص قصير: اقرؤوه أولا ثم اقرؤوه معه، وصححوا الخطأ بلطف وأعيدوا الجملة.',
+      'اطلبوا منه قراءة جهرية لنص قصير ثلاث مرات في الأسبوع، مع احترام علامات الترقيم وتحسين السرعة شيئا فشيئا.',
+      'وسّعوا قراءاته بقصص مناسبة لسنّه، وشجعوه على القراءة بصوت معبّر أمام الأسرة.'],
+    LC: ['بعد كل قراءة، اطرحوا عليه سؤالا مباشرا عن النص (من؟ أين؟ ماذا؟) وساعدوه على إيجاد الجواب في النص نفسه.',
+      'اطلبوا منه تلخيص ما قرأ في جملتين وطرح سؤال عن النص، مع الانتقال تدريجيا من الأسئلة المباشرة إلى أسئلة (لماذا؟).',
+      'اختاروا له نصوصا أطول قليلا، وناقشوا معه الشخصيات والأحداث، واطلبوا منه رأيه في ما قرأ.'],
+    PE: ['اطلبوا منه ثلاث مرات في الأسبوع على الأقل كتابة جملة أو جملتين عن صورة أو عن يومه، وامدحوا محاولته، ثم صححوا خطأ واحدا فقط في كل مرة.',
+      'اطلبوا منه كتابة فقرة قصيرة (3 إلى 4 جمل) مرة أو مرتين في الأسبوع، وراجعوها معه مع التركيز على ترتيب الجمل.',
+      'شجعوه على كتابة يومياته أو رسائل قصيرة لأفراد الأسرة، وثمّنوا كتاباته بقراءتها أمامه.'],
+    OL: ['راجعوا معه قاعدة واحدة في الأسبوع بأمثلة من حياته اليومية، واطلبوا منه تطبيقها في جملتين.',
+      'مارسوا معه تمارين قصيرة (إكمال، تمييز، تحويل) 10 دقائق مرتين في الأسبوع، وصححوها معه شفهيا.',
+      'اطلبوا منه أن يشرح لكم القاعدة التي تعلمها بأمثلته الخاصة، فشرح القاعدة يثبّتها.'],
+    _: ['خصصوا وقتا قصيرا يوميا لمراجعة هذه الكفاية معه، وامدحوا كل محاولة.', 'واصلوا مواكبته بأنشطة قصيرة ومنتظمة في هذه الكفاية.', 'حافظوا على هذا المستوى وشجعوه على المزيد.'] },
+  fr: {
+    PO: ["Encouragez votre enfant à parler chaque jour : demandez-lui de raconter sa journée à l'école en trois phrases, écoutez-le sans l'interrompre ni le corriger tout de suite, et félicitez chaque essai.",
+      "Demandez-lui chaque jour de raconter un moment de sa journée ou une petite histoire, et aidez-le à ordonner ses idées par des questions simples (Que s'est-il passé ? Et ensuite ?).",
+      "Maintenez ce niveau en l'associant aux discussions familiales et encouragez-le à raconter une courte histoire à ses frères et sœurs."],
+    V: ["Regardez avec lui des images ou des albums et nommez les objets ensemble, puis demandez-lui d'employer chaque jour deux mots nouveaux dans deux phrases.",
+      "Demandez-lui chaque semaine de classer des mots d'un même thème (la famille, les fruits, les outils…) et d'employer chaque mot dans une phrase.",
+      "Encouragez-le à utiliser des mots nouveaux quand il parle et à demander le sens des mots inconnus dans ses lectures."],
+    CO: ["Lisez-lui chaque jour une courte histoire puis posez-lui deux questions simples, en vous assurant de son attention avant de commencer (sans télévision ni téléphone).",
+      "Demandez-lui de redire avec ses mots ce qu'il a entendu (histoire, consignes, court reportage), en limitant les distractions pendant l'écoute.",
+      "Variez ce qu'il écoute (contes, chansons, émissions pour enfants) et demandez-lui de le résumer en deux phrases."],
+    LF: ["Prévoyez 10 minutes par jour de lecture à voix haute d'un texte court : lisez-le d'abord, puis lisez-le avec lui ; corrigez l'erreur avec douceur et faites relire la phrase.",
+      "Faites-lui lire à voix haute un texte court trois fois par semaine, en respectant la ponctuation et en gagnant peu à peu en rapidité.",
+      "Élargissez ses lectures avec des histoires adaptées à son âge et encouragez-le à lire de façon expressive devant la famille."],
+    LC: ["Après chaque lecture, posez-lui une question directe sur le texte (Qui ? Où ? Quoi ?) et aidez-le à trouver la réponse dans le texte.",
+      "Demandez-lui de résumer sa lecture en deux phrases et de poser une question sur le texte, en passant peu à peu des questions directes aux questions « Pourquoi ? ».",
+      "Proposez-lui des textes un peu plus longs, discutez des personnages et des événements, et demandez-lui son avis."],
+    PE: ["Demandez-lui au moins trois fois par semaine d'écrire une ou deux phrases sur une image ou sur sa journée, félicitez l'effort, puis corrigez une seule erreur à la fois.",
+      "Demandez-lui d'écrire un court paragraphe (3 à 4 phrases) une ou deux fois par semaine et relisez-le avec lui en veillant à l'ordre des phrases.",
+      "Encouragez-le à tenir un petit journal ou à écrire de courts messages à la famille, et valorisez ses écrits en les lisant devant lui."],
+    OL: ["Révisez avec lui une seule règle par semaine avec des exemples de la vie quotidienne, et demandez-lui de l'appliquer dans deux phrases.",
+      "Faites avec lui de courts exercices (compléter, distinguer, transformer) 10 minutes deux fois par semaine, et corrigez-les ensemble à l'oral.",
+      "Demandez-lui d'expliquer la règle apprise avec ses propres exemples : expliquer une règle aide à la retenir."],
+    _: ["Prévoyez chaque jour un court moment pour revoir cette compétence avec lui, et félicitez chaque essai.", "Continuez à l'accompagner par des activités courtes et régulières.", "Maintenez ce niveau et encouragez-le à progresser encore."] } };
+const CF_T = {
+  ar: { title: 'بطاقة كفايات المتعلم(ة)', lv: ['ضعيف', 'متوسط', 'جيد'], etab: 'المؤسسة', annee: 'السنة الدراسية', prof: 'الأستاذ(ة)', niveau: 'المستوى', classe: 'الفوج / القسم', matiere: 'المادة', etape: '',
+    num: 'رقم المتعلم(ة)', nom: 'اسم المتعلم(ة)', moy: 'معدل المتعلم(ة) (من 10)', moyc: 'معدل القسم (من 10)', rang: 'الرتبة في القسم', app: 'التقدير العام',
+    fort: 'أقوى كفاية', faible: 'أضعف كفاية', sous: (n, t) => `عدد الكفايات دون عتبة النجاح: ${n} من ${t}`,
+    th: ['الرمز', 'الكفاية', 'نقطة المتعلم(ة)', 'متوسط القسم', 'الفارق', 'التقدير', 'توصية موجهة إلى الأسرة'],
+    radar: 'بروفيل الكفايات (من 10)', bars: 'نقط المتعلم(ة) مقارنة بمتوسط القسم', lgS: 'نقطة المتعلم(ة)', lgC: 'متوسط القسم',
+    prio: 'الكفايات الأولى بالمواكبة وما يُقترح على الأسرة', forts: 'نقاط القوة', none: 'لا توجد كفاية في هذه الخانة.',
+    strong: 'أثنوا على ابنكم (ابنتكم) لتميّزه في هذه الكفاية، واجعلوها مدخلا لتحفيزه على باقي الكفايات بتذكيره بأن نجاحه ثمرة مجهوده.',
+    msgT: 'رسالة إلى ولي الأمر', hello: w => `ولي أمر المتعلم(ة) ${w} المحترم(ة)،`, numW: n => `رقم ${n}`,
+    msg: ['نشكركم على تتبعكم. يحتاج ابنكم (ابنتكم) إلى مواكبة منتظمة لتحسين نتائجه. نقترح عليكم: 15 إلى 20 دقيقة يوميا لنشاط قصير يخص الكفايات الأولى بالمواكبة؛ والقراءة معه كل يوم؛ وتثمين كل تقدم مهما كان صغيرا؛ والتواصل مع الأستاذ(ة) مرة كل أسبوعين.',
+      'نشكركم على تتبعكم. نتائج ابنكم (ابنتكم) مقبولة وقابلة للتحسن بقليل من المواكبة المنتظمة. نقترح عليكم: 10 إلى 15 دقيقة يوميا لنشاط قصير يخص الكفايات الأولى بالمواكبة؛ وتشجيع القراءة اليومية لنص قصير يختاره بنفسه؛ وتثمين مجهوده؛ والتواصل مع الأستاذ(ة) مرة كل شهر.',
+      'نشكركم على تتبعكم. نتائج ابنكم (ابنتكم) جيدة، وهي ثمرة مجهوده ومواكبتكم. نقترح عليكم: الحفاظ على عادة القراءة اليومية؛ وتنويع الأنشطة (قصص، ألعاب لغوية، حوارات)؛ وتثمين مجهوده؛ والتواصل مع الأستاذ(ة) مرة كل شهر.'],
+    bye: 'مع فائق التقدير والاحترام.', sigP: 'توقيع الأستاذ(ة):', sigF: 'توقيع ولي الأمر:' },
+  fr: { title: "Fiche des compétences de l'élève", lv: ['Faible', 'Moyen', 'Bien'], etab: 'Établissement', annee: 'Année scolaire', prof: 'Enseignant(e)', niveau: 'Niveau', classe: 'Classe', matiere: 'Matière', etape: '',
+    num: "N° de l'élève", nom: "Nom de l'élève", moy: "Moyenne de l'élève (/10)", moyc: 'Moyenne de la classe (/10)', rang: 'Rang dans la classe', app: 'Appréciation générale',
+    fort: 'Point le plus fort', faible: 'Point le plus faible', sous: (n, t) => `Compétences sous le seuil de réussite : ${n} sur ${t}`,
+    th: ['Code', 'Compétence', "Note de l'élève", 'Moyenne classe', 'Écart', 'Appréciation', 'Conseil à la famille'],
+    radar: 'Profil des compétences (/10)', bars: "Notes de l'élève et moyenne de la classe", lgS: "Note de l'élève", lgC: 'Moyenne de la classe',
+    prio: 'Compétences à accompagner en priorité et conseils à la famille', forts: 'Points forts', none: 'Aucune compétence dans cette rubrique.',
+    strong: "Félicitez votre enfant pour sa réussite dans cette compétence et appuyez-vous sur elle pour l'encourager dans les autres, en lui rappelant que sa réussite vient de ses efforts.",
+    msgT: 'Message aux parents', hello: w => `Madame, Monsieur, parents de l'élève ${w},`, numW: n => `n° ${n}`,
+    msg: ["Merci pour votre suivi. Votre enfant a besoin d'un accompagnement régulier pour progresser. Nous vous proposons : 15 à 20 minutes par jour d'une courte activité sur les compétences prioritaires ; une lecture quotidienne avec lui ; de valoriser chaque progrès, même petit ; et un contact avec l'enseignant(e) toutes les deux semaines.",
+      "Merci pour votre suivi. Les résultats de votre enfant sont satisfaisants et peuvent progresser avec un peu d'accompagnement régulier. Nous vous proposons : 10 à 15 minutes par jour d'une courte activité sur les compétences prioritaires ; d'encourager la lecture quotidienne d'un texte court qu'il choisit lui-même ; de valoriser ses efforts ; et un contact avec l'enseignant(e) une fois par mois.",
+      "Merci pour votre suivi. Les résultats de votre enfant sont bons : ils sont le fruit de ses efforts et de votre accompagnement. Nous vous proposons : de garder l'habitude de la lecture quotidienne ; de varier les activités (histoires, jeux de mots, discussions) ; de valoriser ses efforts ; et un contact avec l'enseignant(e) une fois par mois."],
+    bye: "Veuillez agréer l'expression de nos salutations distinguées.", sigP: "Signature de l'enseignant(e) :", sigF: 'Signature des parents :' } };
+const cfLv = v => v < 5 ? 0 : v < 7.5 ? 1 : 2; // ضعيف < 5 ≤ متوسط < 7,5 ≤ جيد
+const cfDom = code => { const p = (String(code).match(/^[A-Z]+/) || [''])[0]; return CF_DOM[p] ? p : (CF_DOM[p.replace(/C$/, '')] ? p.replace(/C$/, '') : ''); };
+const cfN = v => (Math.round(v * 100) / 100).toFixed(2);
+const cfV = v => String(Math.round(v * 100) / 100);
+let CF = (() => { try { return JSON.parse(LS.get('massar-notes:fiche') || 'null') || {}; } catch { return {}; } })();
+CF = { lang: 'ar', prof: '', showName: true, cur: 0, ...CF };
+const cfSave = () => LS.set('massar-notes:fiche', JSON.stringify({ lang: CF.lang, prof: CF.prof, showName: CF.showName }));
+function cfData() { // notes, moyennes de classe, moyennes et rangs
+  const dom = c => CF_ORDER.indexOf(cfDom(c)), codes = inCodes().slice().sort((a, b) => (dom(a) < 0 ? 99 : dom(a)) - (dom(b) < 0 ? 99 : dom(b)) || a.localeCompare(b, 'fr', { numeric: true }));
+  const val = (i, c) => { const n = num(G[i]?.[c]?.v); return n == null || Number.isNaN(n) || n < 0 || n > 10 ? null : n; };
+  const cls = {}; for (const c of codes) { const a = tpl.students.map((s, i) => val(i, c)).filter(v => v != null); cls[c] = a.length ? a.reduce((x, y) => x + y, 0) / a.length : null; }
+  const st = tpl.students.map((s, i) => { const v = Object.fromEntries(codes.map(c => [c, val(i, c)])), a = codes.map(c => v[c]).filter(x => x != null); return { i, s, v, n: a.length, avg: a.length ? a.reduce((x, y) => x + y, 0) / a.length : null }; });
+  const ranked = st.filter(x => x.avg != null), clsAvg = ranked.length ? ranked.reduce((x, y) => x + y.avg, 0) / ranked.length : null;
+  for (const x of ranked) x.rank = 1 + ranked.filter(y => y.avg > x.avg + 1e-9).length;
+  return { codes, cls, st, clsAvg, total: ranked.length };
+}
+function cfRadar(codes, a, b, L) {
+  const W = 330, H = 230, cx = W / 2, cy = 118, R = 88, n = codes.length, ang = k => -Math.PI / 2 + 2 * Math.PI * k / n;
+  const pt = (k, v) => [cx + Math.cos(ang(k)) * R * v / 10, cy + Math.sin(ang(k)) * R * v / 10];
+  const poly = (vals, col, w) => `<polygon points="${vals.map((v, k) => pt(k, v ?? 0).map(x => x.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round"/>`;
+  let g = '';
+  for (const r of [2, 4, 6, 8, 10]) g += `<polygon points="${codes.map((c, k) => pt(k, r).map(x => x.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#d4d4d4" stroke-width="0.8"/>`;
+  codes.forEach((c, k) => { const [x, y] = pt(k, 10), [tx, ty] = pt(k, 11.9); g += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#d4d4d4" stroke-width="0.8"/><text x="${tx.toFixed(1)}" y="${(ty + 3.5).toFixed(1)}" text-anchor="middle" font-size="9.5" font-family="Arial,sans-serif" fill="#222">${esc(c)}</text>`; });
+  for (const r of [0, 5, 10]) g += `<text x="${cx + 3}" y="${(cy - R * r / 10 + 3).toFixed(1)}" font-size="8" font-family="Arial,sans-serif" fill="#555">${r.toFixed(2)}</text>`;
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${g}${poly(b, '#a8a8a8', 2.2)}${poly(a, '#2e6db4', 2.2)}</svg>`;
+}
+function cfBars(codes, a, b) {
+  const W = 360, H = 230, x0 = 38, x1 = W - 6, y0 = 10, y1 = H - 22, n = codes.length, cw = (x1 - x0) / n, bw = Math.min(11, cw * 0.32);
+  const Y = v => y1 - (y1 - y0) * v / 10;
+  let g = '';
+  for (let v = 0; v <= 10; v++) g += `<line x1="${x0}" y1="${Y(v).toFixed(1)}" x2="${x1}" y2="${Y(v).toFixed(1)}" stroke="#e2e2e2" stroke-width="0.8"/><text x="${x0 - 4}" y="${(Y(v) + 3).toFixed(1)}" text-anchor="end" font-size="8" font-family="Arial,sans-serif" fill="#333">${v.toFixed(2)}</text>`;
+  codes.forEach((c, k) => { const cx = x0 + cw * (k + 0.5);
+    if (a[k] != null) g += `<rect x="${(cx - bw - 1).toFixed(1)}" y="${Y(a[k]).toFixed(1)}" width="${bw}" height="${(y1 - Y(a[k])).toFixed(1)}" fill="#2e6db4"/>`;
+    if (b[k] != null) g += `<rect x="${(cx + 1).toFixed(1)}" y="${Y(b[k]).toFixed(1)}" width="${bw}" height="${(y1 - Y(b[k])).toFixed(1)}" fill="#c4c4c4"/>`;
+    g += `<text x="${cx.toFixed(1)}" y="${y1 + 13}" text-anchor="middle" font-size="8.5" font-family="Arial,sans-serif" fill="#222">${esc(c)}</text>`; });
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${g}<line x1="${x0}" y1="${y1}" x2="${x1}" y2="${y1}" stroke="#888"/></svg>`;
+}
+function cfHTML(k, D = cfData()) {
+  const L = CF_T[CF.lang], ar = CF.lang === 'ar', R = CF_REC[CF.lang], x = D.st[k], i = tpl.info, codes = D.codes;
+  const dn = c => (CF_DOM[cfDom(c)] || {})[CF.lang] || c, rec = (c, l) => (R[cfDom(c)] || R._)[l];
+  const rows = codes.map(c => { const v = x.v[c], m = D.cls[c]; if (v == null) return { c, v: null };
+    const l = cfLv(v), d = m == null ? null : v - m; return { c, v, m, d, l }; });
+  const ok = rows.filter(r => r.v != null), lvCls = ['w', 'm', 'g'];
+  const best = ok.slice().sort((a, b) => b.v - a.v)[0], worst = ok.slice().sort((a, b) => a.v - b.v)[0];
+  const prio = ok.filter(r => r.l < 2).sort((a, b) => a.v - b.v || a.d - b.d).slice(0, 3), forts = ok.filter(r => r.v >= 8).sort((a, b) => b.v - a.v).slice(0, 3);
+  const gl = x.avg == null ? null : cfLv(x.avg), who = CF.showName ? x.s.name : L.numW(k + 1);
+  const niv = String(i.niveau || '').replace(/^المستوى\s*/, '');
+  const meta = [[L.etab, i.etab], [L.annee, i.annee], [L.prof, CF.prof], [L.niveau, i.niveau], [L.classe, i.classe], [L.matiere, i.matiere], ['', i.etape]].filter(([, v]) => v).map(([a, v]) => `<span>${a ? esc(a) + ': ' : ''}<bdi>${esc(v)}</bdi></span>`).join('<i>|</i>');
+  const badge = l => l == null ? '<td></td>' : `<td class="ap ${lvCls[l]}">${esc(L.lv[l])}</td>`;
+  return `<div class="cf" dir="${ar ? 'rtl' : 'ltr'}" lang="${CF.lang}">
+  <div class="cf-h">${esc(L.title)} — <bdi>${esc(ar ? 'المستوى ' + niv : niv)}</bdi></div>
+  <div class="cf-meta">${meta}</div>
+  <table class="cf-sum"><colgroup><col style="width:20%"><col style="width:10%"><col></colgroup>
+    <tr><th>${esc(L.num)}</th><td class="b big">${k + 1}</td><td rowspan="1"></td></tr>
+    <tr><th>${esc(L.nom)}</th><td colspan="2" class="nm">${CF.showName ? esc(x.s.name) : '…………………………………………'}</td></tr>
+    <tr><th>${esc(L.moy)}</th><td class="b">${x.avg == null ? '—' : cfN(x.avg)}</td><td rowspan="3" class="side">${best ? `<div>${esc(L.fort)}: ${esc(dn(best.c))} (${cfV(best.v)})</div><div>${esc(L.faible)}: ${esc(dn(worst.c))} (${cfV(worst.v)})</div>` : ''}<div>${esc(L.sous(ok.filter(r => r.v < 5).length, ok.length))}</div></td></tr>
+    <tr><th>${esc(L.moyc)}</th><td class="b">${D.clsAvg == null ? '—' : cfN(D.clsAvg)}</td></tr>
+    <tr><th>${esc(L.rang)}</th><td class="b">${x.rank ? `${x.rank} / ${D.total}` : '—'}</td></tr>
+    <tr><th>${esc(L.app)}</th>${gl == null ? '<td></td>' : `<td class="ap ${lvCls[gl]}">${esc(L.lv[gl])}</td>`}<td></td></tr></table>
+  <table class="cf-t"><colgroup><col style="width:7%"><col style="width:13%"><col style="width:9%"><col style="width:9%"><col style="width:8%"><col style="width:9%"><col></colgroup>
+    <thead><tr>${L.th.map(t => `<th>${esc(t)}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(r => `<tr><td class="b ltr">${esc(r.c)}</td><td class="b">${esc(dn(r.c))}</td><td class="b">${r.v == null ? '—' : cfV(r.v)}</td><td>${r.m == null ? '—' : cfN(r.m)}</td>
+      <td class="ltr ${r.d == null ? '' : r.d < 0 ? 'neg' : 'pos'}">${r.d == null ? '' : (r.d > 0 ? '+' : '') + cfN(r.d)}</td>${badge(r.l)}<td class="rec">${r.v == null ? '' : esc(rec(r.c, r.l))}</td></tr>`).join('')}</tbody></table>
+  <div class="cf-ch"><div><b>${esc(L.radar)}</b>${cfRadar(codes, codes.map(c => x.v[c]), codes.map(c => D.cls[c]))}<p class="lg"><span><i style="background:#2e6db4"></i>${esc(L.lgS)}</span><span><i style="background:#a8a8a8"></i>${esc(L.lgC)}</span></p></div>
+    <div><b>${esc(L.bars)}</b>${cfBars(codes, codes.map(c => x.v[c]), codes.map(c => D.cls[c]))}<p class="lg"><span><i style="background:#2e6db4"></i>${esc(L.lgS)}</span><span><i style="background:#c4c4c4"></i>${esc(L.lgC)}</span></p></div></div>
+  <div class="cf-bh">${esc(L.prio)}</div>
+  <table class="cf-l"><colgroup><col style="width:5%"><col style="width:20%"><col style="width:9%"><col style="width:10%"><col></colgroup>${prio.length ? prio.map((r, n) => `<tr><td>${n + 1}</td><td class="b">${esc(dn(r.c))} (<span class="ltr">${esc(r.c)}</span>)</td><td class="b">${cfV(r.v)}</td>${badge(r.l)}<td class="rec">${esc(rec(r.c, r.l))}</td></tr>`).join('') : `<tr><td colspan="5">${esc(L.none)}</td></tr>`}</table>
+  <div class="cf-bh g">${esc(L.forts)}</div>
+  <table class="cf-l"><colgroup><col style="width:5%"><col style="width:20%"><col style="width:9%"><col style="width:10%"><col></colgroup>${forts.length ? forts.map((r, n) => `<tr><td>${n + 1}</td><td class="b">${esc(dn(r.c))} (<span class="ltr">${esc(r.c)}</span>)</td><td class="b">${cfV(r.v)}</td><td>${esc(L.lv[2])}</td><td class="rec">${esc(L.strong)}</td></tr>`).join('') : `<tr><td colspan="5">${esc(L.none)}</td></tr>`}</table>
+  <div class="cf-bh">${esc(L.msgT)}</div>
+  <div class="cf-msg"><p>${esc(L.hello('\u0001')).replace('\u0001', `<bdi>${esc(who)}</bdi>`)}</p><p>${gl == null ? '' : esc(L.msg[gl])}</p><p>${esc(L.bye)}</p></div>
+  <div class="cf-sig"><span>${esc(L.sigP)} ……………………………</span><span>${esc(L.sigF)} ……………………………</span></div>
+</div>`;
+}
+function renderCF() {
+  const box = $('#cfCard'); if (!box || !tpl) return;
+  const D = cfData(), withG = D.st.filter(x => x.n);
+  if (!withG.length) { box.innerHTML = `<h2>${tr("Fiches des compétences des élèves", 'بطاقات كفايات المتعلمين')}</h2><p class="mute">${tr('Aucune note pour le moment.', 'لا توجد نقط بعد.')}</p>`; return; }
+  if (!withG.some(x => x.i === CF.cur)) CF.cur = withG[0].i;
+  box.innerHTML = `<h2>${tr("Fiches des compétences des élèves", 'بطاقات كفايات المتعلمين')}</h2>
+    <p class="mute">${tr("Une fiche par élève pour la famille, d'après les notes vérifiées : notes et moyenne de la classe, appréciation, conseils, graphiques et message aux parents (A4 portrait). Faible sous 5, moyen de 5 à 7,5, bien à partir de 7,5.", 'بطاقة لكل تلميذ(ة) موجهة إلى الأسرة انطلاقا من النقط المراجَعة: النقط ومتوسط القسم والتقدير والتوصيات والمبيانات ورسالة إلى ولي الأمر (A4 عمودي). ضعيف أقل من 5، متوسط من 5 إلى 7,5، جيد ابتداء من 7,5.')}</p>
+    <div class="cf-ctl">
+      <label>${tr('Élève', 'التلميذ(ة)')}<select id="cfStu">${withG.map(x => `<option value="${x.i}" ${x.i === CF.cur ? 'selected' : ''}>${x.i + 1}. ${esc(x.s.name)}</option>`).join('')}</select></label>
+      <label>${tr('Langue de la fiche', 'لغة البطاقة')}<select id="cfLang"><option value="ar" ${CF.lang === 'ar' ? 'selected' : ''}>العربية</option><option value="fr" ${CF.lang === 'fr' ? 'selected' : ''}>Français</option></select></label>
+      <label>${tr('Enseignant(e)', 'الأستاذ(ة)')}<input id="cfProf" value="${esc(CF.prof)}" placeholder="${tr('Votre nom', 'اسمك')}"></label>
+      <label class="ck"><input type="checkbox" id="cfName" ${CF.showName ? 'checked' : ''}> ${tr("Écrire le nom de l'élève", 'كتابة اسم التلميذ(ة)')}</label>
+    </div>
+    <div class="acts"><button class="pri" id="cfOne">${tr('Télécharger cette fiche (PDF)', 'تحميل هذه البطاقة (PDF)')}</button><button class="pri" id="cfAll">${tr(`Toutes les fiches de la classe (${withG.length}, PDF)`, `كل بطاقات القسم (${withG.length}، PDF)`)}</button></div>
+    <p class="mute" id="cfMsg" aria-live="polite"></p>
+    <div class="cf-prev"><div id="cfScale">${cfHTML(CF.cur, D)}</div></div>`;
+  cfScale();
+}
+function cfScale() { const w = $('#cfCard .cf-prev'), s = $('#cfScale'); if (!w || !s) return; const k = Math.min(1, (w.clientWidth - 2) / 794); s.style.transform = `scale(${k})`; w.style.height = s.firstElementChild.offsetHeight * k + 'px'; }
+async function cfPdf(all) {
+  const msg = $('#cfMsg'), D = cfData(), list = all ? D.st.filter(x => x.n).map(x => x.i) : [CF.cur];
+  document.querySelectorAll('#cfOne,#cfAll').forEach(b => b.disabled = true);
+  try {
+    if (!window.html2canvas) await loadScript('lib/html2canvas.min.js');
+    if (!window.jspdf) await loadScript('lib/jspdf.umd.min.js');
+    try { await document.fonts.ready; } catch {}
+    const pdf = new jspdf.jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' }), host = document.createElement('div');
+    host.style.cssText = 'position:fixed;left:-20000px;top:0'; document.body.appendChild(host);
+    try {
+      for (let n = 0; n < list.length; n++) {
+        msg.textContent = tr(`Création des fiches… ${n + 1} / ${list.length}`, `جارٍ إنشاء البطاقات… ${n + 1} / ${list.length}`);
+        host.innerHTML = cfHTML(list[n], D);
+        const cv = await html2canvas(host.firstElementChild, { scale: 2, backgroundColor: '#ffffff' });
+        const W = 210, H = 297, m = 5; let w = W - 2 * m, h = w * cv.height / cv.width; if (h > H - 2 * m) { h = H - 2 * m; w = h * cv.width / cv.height; }
+        if (n) pdf.addPage('a4', 'p'); pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', (W - w) / 2, m, w, h);
+      }
+    } finally { host.remove(); }
+    const blob = pdf.output('blob'); window._lastCf = blob;
+    const safe = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]+/g, '_').replace(/^_+|_+$/g, '');
+    const name = (all ? `Fiches_competences_${safe(tpl.info.classe) || 'classe'}` : `Fiche_competences_eleve${list[0] + 1}${safe(tpl.students[list[0]].name) ? '_' + safe(tpl.students[list[0]].name) : ''}`) + '.pdf';
+    const d = await cap('downloads'); await d.save({ filename: name, data: blob });
+    msg.textContent = tr(`« ${name} » enregistré (${list.length} page(s), A4 portrait).`, `تم حفظ «${name}» (${list.length} صفحة، A4 عمودي).`);
+  } catch (e) { msg.textContent = tr('Échec : ', 'تعذر: ') + (e && e.message || e); }
+  finally { document.querySelectorAll('#cfOne,#cfAll').forEach(b => b.disabled = false); }
+}
+document.addEventListener('change', e => {
+  const t = e.target; if (!t.closest || !t.closest('#cfCard')) return;
+  if (t.id === 'cfStu') CF.cur = +t.value; else if (t.id === 'cfLang') CF.lang = t.value; else if (t.id === 'cfName') CF.showName = t.checked; else if (t.id === 'cfProf') CF.prof = t.value.trim(); else return;
+  cfSave(); renderCF();
+});
+document.addEventListener('click', e => { const t = e.target.closest('#cfOne,#cfAll'); if (t) cfPdf(t.id === 'cfAll'); });
+addEventListener('resize', cfScale);
+
 /* ---------- navigation ---------- */
 function go(n) {
   if (n > 1 && !tpl) return;
@@ -864,7 +1091,7 @@ function go(n) {
     b.disabled = k > 1 && !(tpl && G.length);
   });
   if (n === 2) { renderGrid(); showPhoto(cur); }
-  if (n === 3) renderS3();
+  if (n === 3) { renderS3(); renderCF(); }
   saveDraft();
   window.scrollTo(0, 0);
 }
@@ -898,7 +1125,7 @@ function setLang(l) {
   if (!$('#sheetPanel').hidden) renderSheet();
   $('#zoomBtn').textContent = $('#viewer').classList.contains('zoom') ? tr('Réduire', 'تصغير') : tr('Agrandir', 'تكبير');
   if (step === 2) { renderGrid(); showPhoto(cur); }
-  if (step === 3) renderS3();
+  if (step === 3) { renderS3(); renderCF(); }
   for (const id of ['#apiMsg', '#pdfMsg', '#dlMsg']) $(id).textContent = '';
   if (!relay()) $('#apiMsg').textContent = tr("Le service de lecture n'est pas encore configuré : seules la fiche PDF et la saisie manuelle sont disponibles.", 'خدمة القراءة غير مهيأة بعد: المتاح فقط هو ورقة PDF والإدخال اليدوي.');
 }
