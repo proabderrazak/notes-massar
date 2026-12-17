@@ -52,6 +52,7 @@ select{min-height:40px;border-radius:8px;border:1px solid var(--line);background
 .modr{display:grid;grid-template-columns:minmax(0,1fr) 110px 190px minmax(110px,auto) auto;gap:8px;align-items:end;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
 .modr .mn{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:center}
 .modr>span:not(.mn){font-size:14px;align-self:center}
+.modr [data-mrm]{min-width:40px;min-height:40px;padding:0;justify-self:end;align-self:center;margin-inline-start:8px}
 @media(max-width:720px){.modr{grid-template-columns:1fr 1fr}.modr .mn{grid-column:1/-1}}
 [hidden]{display:none!important}
 
@@ -567,15 +568,18 @@ function vocParse(txt) { // « Séance 2 » ouvre un groupe, puis un mot par lig
     for (const w of l.split(/[,;]/).map(x => x.trim()).filter(Boolean)) { const k = vKey(w); if (!seen.has(k)) { seen.add(k); out.push({ w, s: cur }); } } }
   return out;
 }
+const VOPEN = new Set(); let vInit = false; // niveaux dépliés dans la rubrique vocabulaire (le premier par défaut)
 function renderVoc() {
+  document.querySelectorAll('#vocCard [data-vocv]').forEach(d => { vInit = true; d.open ? VOPEN.add(d.dataset.vocv) : VOPEN.delete(d.dataset.vocv); });
   const gs = vocLevels(), old = W.mods.filter(m => m.data && !Array.isArray(m.data.vocabulaire)).length, ed = (W.voc && !Array.isArray(W.voc)) ? W.voc : {};
   W.vocOff = W.vocOff || {};
-  const body = gs.length ? gs.map(([lv, l]) => `<div class="voc-lv"><h3><label><input type="checkbox" data-voclv="${esc(lv)}" ${W.vocOff[lv] ? '' : 'checked'}> ${esc(lv)}</label>
+  const body = gs.length ? gs.map(([lv, l], gi) => `<div class="voc-lv"><h3><label><input type="checkbox" data-voclv="${esc(lv)}" ${W.vocOff[lv] ? '' : 'checked'}> ${esc(lv)}</label>
       <span class="mute" style="font-size:14px;font-weight:400">${l.length} ${tr('mot(s) pour la semaine, sans doublon', 'كلمة للأسبوع، دون تكرار')}</span></h3>
+      <details class="voc-d" data-vocv="${esc(lv)}" ${(VOPEN.has(lv) || (!vInit && gi === 0)) ? 'open' : ''}><summary class="mute" style="cursor:pointer">${tr('Voir les mots', 'عرض الكلمات')}</summary><div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
       ${[...new Set(l.map(x => x.s))].map(sn => `<div class="voc-s"><span class="sn">${tr('Séance', 'الحصة')} ${esc(sn)}</span>${l.filter(x => x.s === sn).map(x => `<span class="voc-w">${vHtml(x.w)}</span>`).join('')}</div>`).join('')}
       <details data-vocd="${esc(lv)}"><summary class="mute" style="cursor:pointer">${tr('Corriger les mots', 'تصحيح الكلمات')}</summary>
       <label class="f">${tr('Un mot par ligne, sous « Séance 1 », « Séance 2 »… ; les lettres en rouge entre crochets, ex. go[mm]e', 'كلمة في كل سطر تحت «Séance 1»، «Séance 2»…؛ الحروف الحمراء بين معقوفين، مثل go[mm]e')}<textarea class="voc-ed" data-voced="${esc(lv)}" dir="ltr" style="min-height:180px">${esc(vocText(l))}</textarea></label>
-      ${ed[lv] ? `<div><button class="sm" data-vocreset="${esc(lv)}">${tr('Revenir aux mots des modules', 'الرجوع إلى كلمات الوحدات')}</button></div>` : ''}</details></div>`).join('')
+      ${ed[lv] ? `<div><button class="sm" data-vocreset="${esc(lv)}">${tr('Revenir aux mots des modules', 'الرجوع إلى كلمات الوحدات')}</button></div>` : ''}</details></div></details></div>`).join('')
     : `<p class="note">${tr('Les mots apparaîtront ici après la génération des fiches de la semaine (section « Préparer toute la semaine en une fois »).', 'ستظهر الكلمات هنا بعد إنشاء جذاذات الأسبوع (قسم «إعداد جذاذات الأسبوع دفعة واحدة»).')}</p>`;
   $('#vocCard').innerHTML = `<div class="acts" style="justify-content:space-between"><div><h2>${tr('Vocabulaire de la semaine', 'مفردات الأسبوع')}</h2>
       <p class="mute">${tr('Pour chaque niveau, une seule série d\'étiquettes pour toute la semaine : les mots de ses modules, sans doublon (A4 paysage, 3 étiquettes par page). Les lettres du son étudié sont en rouge.', 'لكل مستوى سلسلة واحدة من البطاقات لكل الأسبوع: كلمات وحداته دون تكرار (A4 أفقي، 3 بطاقات في كل صفحة). حروف الصوت المدروس باللون الأحمر.')}</p></div>
@@ -880,7 +884,7 @@ function apiState() { $('#apiState').textContent = apiKey() ? tr('· code rensei
 $('#apiKey').addEventListener('input', () => { apiState(); if (LS.get('massar-notes:remember') !== '0') LS.set('massar-notes:code', apiKey() || null); });
 $('#apiTest').addEventListener('click', async () => {
   const m = $('#apiMsg'); m.textContent = tr('Vérification…', 'جارٍ التحقق…');
-  try { const j = await (await relayFetch('/check')).json(); m.textContent = tr('Code valide.', 'الرمز صحيح.') + (j.remaining != null ? tr(` Analyses restantes aujourd'hui : ${j.remaining} sur ${j.limit}.`, ` المتبقي اليوم: ${j.remaining} من ${j.limit}.`) : ''); }
+  try { const j = await (await relayFetch('/check')).json(); m.textContent = tr('Code valide.', 'الرمز صحيح.') + (j.remaining != null ? tr(` Analyses restantes aujourd'hui : ${j.remaining} sur ${j.limit}.`, ` المتبقي اليوم: ${j.remaining} من ${j.limit}.`) : '');  $('#apiState').textContent = tr('· code valide ✓', '· الرمز صحيح ✓'); setTimeout(() => { $('#apiCard').open = false; }, 1500); }
   catch (e) { m.textContent = tr('Échec : ', 'تعذر: ') + e.message + '.'; }
 });
 window.addEventListener('resize', () => renderPreview());
