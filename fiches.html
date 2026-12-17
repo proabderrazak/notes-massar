@@ -43,7 +43,7 @@ textarea{resize:vertical;min-height:64px;line-height:1.4}
 .drop{border:2px dashed light-dark(#B9B9B0,#4A504D);border-radius:12px;padding:16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;background:var(--card)}
 .drop.over{background:var(--acc-soft);border-color:var(--acc)}
 .bar{height:8px;border-radius:99px;background:var(--card);overflow:hidden}.bar div{height:100%;background:var(--acc);width:0;transition:width .3s}
-#prevWrap{overflow:auto;background:#d9d9d4;border-radius:12px;padding:16px}
+#prevWrap{overflow:auto;background:#d9d9d4;border-radius:12px;padding:16px;direction:ltr}
 #prevScale{transform-origin:0 0}
 @media(max-width:720px){.line,.actl{grid-template-columns:1fr 1fr}}
 select{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:15px Inter,"Noto Sans Arabic",sans-serif;padding:6px 10px}
@@ -93,6 +93,7 @@ select{min-height:40px;border-radius:8px;border:1px solid var(--line);background
 .lab .lw{white-space:nowrap;flex:none;margin-top:-18px}
 .lab .ls{position:absolute;right:14px;bottom:8px;font:400 14px Verdana,"DejaVu Sans",sans-serif;color:#9a9a9a}
 .fs .ot{left:250px;top:652px;right:60px;font-weight:700;font-size:14px;white-space:pre-line}
+.apps{display:flex;flex-wrap:nowrap;margin:0;max-width:none;gap:4px;padding:4px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}.apps a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;color:var(--ink);font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}.apps a:hover{color:var(--acc-ink)}.apps a[aria-current=page]{background:var(--card);color:var(--acc-ink);box-shadow:0 1px 2px #0002}@media (max-width:520px){.apps{width:100%}.apps a{flex:1;justify-content:center;padding:0 6px;font-size:12.5px;min-height:40px;text-align:center;white-space:normal;line-height:1.15}}
 </style>
 </head>
 <body>
@@ -101,7 +102,7 @@ select{min-height:40px;border-radius:8px;border:1px solid var(--line);background
     <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6M9 18h3"/></svg></div>
     <div><b data-i18n="brand">Fiches de cours</b><small data-i18n="tagline">Préparer les fiches journalières à partir des modules (.pptx)</small></div>
   </div>
-  <div class="htools"><a href="./" data-i18n="back">← Notes vers Massar</a><a href="carte.html" data-i18n="carte">Carte mentale →</a><button id="langBtn" type="button" lang="ar">العربية</button></div>
+  <div class="htools"><nav class="apps" aria-label="Outils"><a href="./" data-i18n="appNotes">Notes vers Massar</a><a href="fiches.html" data-i18n="appFiches" aria-current="page">Fiches de cours</a><a href="carte.html" data-i18n="appCarte">Carte mentale</a></nav><button id="langBtn" type="button" lang="ar">العربية</button></div>
 </header>
 
 <main>
@@ -120,8 +121,8 @@ select{min-height:40px;border-radius:8px;border:1px solid var(--line);background
   <section class="card">
     <div class="acts" style="justify-content:space-between">
       <div><h1 data-i18n="title">Fiches de la semaine</h1>
-      <p class="mute" data-i18n="help">Une fiche par jour, créée avec la section « Préparer toute la semaine en une fois ». Choisissez un jour pour voir sa fiche. Le PowerPoint reste modifiable (textes, cadres, horaires). Pour qu'il ait la même écriture que le PDF, installez une fois les polices de la fiche sur l'ordinateur.</p></div>
-      <div class="acts"><button class="pri" id="pdfAll" data-i18n="pdfAll">Télécharger toutes les fiches (PDF)</button><button class="pri" id="pptAll" data-i18n="pptAll">Télécharger toutes les fiches (PowerPoint)</button><a class="btn sm" href="fonts/polices-fiches.zip" download data-i18n="fontsZip">Polices pour PowerPoint (à installer une fois)</a></div>
+      <p class="mute" data-i18n="help">Une fiche par jour, créée avec la section « Préparer toute la semaine en une fois ». Choisissez un jour pour voir sa fiche. Le PowerPoint reste modifiable (textes, cadres, horaires). Pour qu'il ait la même écriture que le PDF, <a href="fonts/polices-fiches.zip" download>installez une fois les polices de la fiche</a> sur l'ordinateur.</p></div>
+      <div class="acts"><button class="pri" id="pdfAll" data-i18n="pdfAll">Télécharger toutes les fiches (PDF)</button><button id="pptAll" data-i18n="pptAll">Toutes les fiches (PowerPoint)</button></div>
     </div>
     <div class="tabs" id="dayTabs"></div>
     <p class="mute" id="pdfMsg" aria-live="polite"></p>
@@ -131,6 +132,7 @@ select{min-height:40px;border-radius:8px;border:1px solid var(--line);background
   <section class="card">
     <div class="acts" style="justify-content:space-between"><h2 data-i18n="preview">Aperçu de la fiche</h2>
       <div class="acts"><button id="pdfOne" data-i18n="pdfOne">Télécharger cette fiche (PDF)</button><button id="pptOne" data-i18n="pptOne">Télécharger cette fiche (PowerPoint)</button></div></div>
+    <p class="mute" id="prevMsg" aria-live="polite"></p>
     <div id="prevWrap"><div id="prevScale"><div id="prev"></div></div></div>
   </section>
 
@@ -146,7 +148,7 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const LS = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
 let lang = LS.get('massar-notes:lang') === 'ar' ? 'ar' : 'fr';
 const tr = (fr, ar) => lang === 'ar' ? ar : fr;
-const AR = { brand: 'جذاذات الدروس', tagline: 'إعداد الجذاذات اليومية انطلاقا من الوحدات (‎.pptx‎)', back: '→ النقط إلى مسار', carte: '← الخطاطة الذهنية', codeTitle: 'رمز الولوج الخاص بي', codeHelp: 'ضروري لتحليل الوحدات تلقائيا بواسطة Claude. بدون رمز، يمكنك ملء الجذاذات يدويا.', codeLabel: 'رمز الولوج الخاص بي', checkCode: 'التحقق من الرمز', title: 'جذاذات الأسبوع', help: 'جذاذة لكل يوم، تُنشأ بواسطة قسم «إعداد جذاذات الأسبوع دفعة واحدة». اختر يوما لمعاينة جذاذته. يبقى ملف PowerPoint قابلا للتعديل (النصوص، الإطارات، التوقيت). ليظهر بنفس خط ملف PDF، ثبّت خطوط الجذاذة على الحاسوب مرة واحدة.', pdfAll: 'تحميل كل الجذاذات (PDF)', preview: 'معاينة الجذاذة', pdfOne: 'تحميل هذه الجذاذة (PDF)', pptAll: 'تحميل كل الجذاذات (PowerPoint)', pptOne: 'تحميل هذه الجذاذة (PowerPoint)', fontsZip: 'خطوط PowerPoint (تُثبَّت مرة واحدة)' };
+const AR = { brand: 'جذاذات الدروس', tagline: 'إعداد الجذاذات اليومية انطلاقا من الوحدات (‎.pptx‎)', appNotes: 'النقط إلى مسار', appFiches: 'جذاذات الدروس', appCarte: 'الخطاطة الذهنية', codeTitle: 'رمز الولوج الخاص بي', codeHelp: 'ضروري لتحليل الوحدات تلقائيا بواسطة Claude. بدون رمز، يمكنك ملء الجذاذات يدويا.', codeLabel: 'رمز الولوج الخاص بي', checkCode: 'التحقق من الرمز', title: 'جذاذات الأسبوع', help: 'جذاذة لكل يوم، تُنشأ بواسطة قسم «إعداد جذاذات الأسبوع دفعة واحدة». اختر يوما لمعاينة جذاذته. يبقى ملف PowerPoint قابلا للتعديل (النصوص، الإطارات، التوقيت). ليظهر بنفس خط ملف PDF، <a href="fonts/polices-fiches.zip" download>ثبّت خطوط الجذاذة</a> على الحاسوب مرة واحدة.', pdfAll: 'تحميل كل الجذاذات (PDF)', preview: 'معاينة الجذاذة', pdfOne: 'تحميل هذه الجذاذة (PDF)', pptAll: 'كل الجذاذات (PowerPoint)', pptOne: 'تحميل هذه الجذاذة (PowerPoint)' };
 function applyStatic() {
   document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   document.title = tr('Fiches de cours à partir des modules', 'جذاذات الدروس انطلاقا من الوحدات');
@@ -436,7 +438,7 @@ function renderPreview() {
   $('#prev').innerHTML = sheetHTML(day());
   fitText($('#prev'));
   const w = $('#prevWrap').clientWidth - 32, k = Math.min(1, w / 1123);
-  $('#prevScale').style.transform = `scale(${k})`; $('#prevScale').style.height = 794 * k + 'px'; $('#prevScale').style.width = 1123 * k + 'px';
+  $('#prevScale').style.transform = `scale(${k})`; $('#prevScale').style.marginLeft = Math.max(0, (w - 1123 * k) / 2) + 'px'; $('#prevScale').style.height = 794 * k + 'px'; $('#prevScale').style.width = 1123 * k + 'px';
 }
 let tPrev = 0; const prevSoon = () => { clearTimeout(tPrev); tPrev = setTimeout(renderPreview, 150); };
 const loadScript = src => new Promise((ok, ko) => { const x = document.createElement('script'); x.src = src; x.onload = ok; x.onerror = () => ko(new Error('chargement impossible : ' + src)); document.head.appendChild(x); });
@@ -456,8 +458,8 @@ async function makePdf(days) {
   } finally { host.remove(); }
   return pdf.output('blob');
 }
-async function downloadPdf(days, name) {
-  const m = $('#pdfMsg'); m.textContent = tr('Création du PDF…', 'جارٍ إنشاء ملف PDF…');
+async function downloadPdf(days, name, msgSel = '#pdfMsg') {
+  const m = $(msgSel); m.textContent = tr('Création du PDF…', 'جارٍ إنشاء ملف PDF…');
   try {
     const blob = await makePdf(days); window._lastPdf = blob;
     const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
@@ -527,8 +529,8 @@ async function makePptx(days) {
   finally { host.remove(); }
   return await pptx.write({ outputType: 'blob' });
 }
-async function downloadPptx(days, name) {
-  const m = $('#pdfMsg'); m.textContent = tr('Création du PowerPoint…', 'جارٍ إنشاء ملف PowerPoint…');
+async function downloadPptx(days, name, msgSel = '#pdfMsg') {
+  const m = $(msgSel); m.textContent = tr('Création du PowerPoint…', 'جارٍ إنشاء ملف PowerPoint…');
   try {
     const blob = await makePptx(days); window._lastPptx = blob;
     const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
@@ -762,7 +764,7 @@ function renderWeek() {
   const lvOpts = sel => `<option value="">—</option>` + [1, 2, 3, 4, 5, 6].map(n => `<option value="${n}" ${sel === n ? 'selected' : ''}>${levelName(n)}</option>`).join('');
   const busy = W.mods.some(m => m.busy);
   $('#weekCard').innerHTML = `
-    <details ${W.open === false ? '' : 'open'} id="weekDet"><summary style="cursor:pointer"><h2 style="display:inline">${tr('Préparer toute la semaine en une fois', 'إعداد جذاذات الأسبوع دفعة واحدة')}</h2></summary>
+    <details ${W.open === false ? '' : 'open'} id="weekDet"><summary style="cursor:pointer"><h2 style="display:inline">${tr('Préparer toute la semaine en une fois', 'إعداد جذاذات الأسبوع دفعة واحدة')}</h2>${W.open === false && W.mods.some(m => m.data) ? ` <span class="mute" style="font-weight:500">· ${esc(W.msg || tr(`${S.days.length} fiche(s) · ${W.mods.filter(m => m.data).length} module(s) analysé(s)`, `${S.days.length} جذاذة · ${W.mods.filter(m => m.data).length} وحدة محللة`))} ${tr('— ouvrir pour modifier', '— افتح للتعديل')}</span>` : ''}</summary>
     <div style="display:flex;flex-direction:column;gap:14px;margin-top:12px">
     <p class="mute">${tr('Importez une fois votre emploi du temps, puis chaque semaine les modules de la semaine : toutes les fiches sont créées d\'un coup, un module par niveau et par jour (la séance S1 va au jour J1, S2 au jour J2…).', 'استورد استعمال الزمن مرة واحدة، ثم كل أسبوع وحدات الأسبوع: تُنشأ كل الجذاذات دفعة واحدة، وحدة لكل مستوى ولكل يوم (الحصة S1 لليوم J1، وS2 لليوم J2…).')}</p>
     <div class="blk"><h3>1. ${tr('Emploi du temps (.xlsx)', 'استعمال الزمن (‎.xlsx‎)')}</h3>
@@ -827,7 +829,7 @@ async function genWeek() {
     else if (d.blocks.length > 1) { const a = toMin(d.blocks[0].slots.at(-1).a), b2 = toMin(d.blocks[1].slots[0].de); if (a != null && b2 != null && b2 - a >= 5 && b2 - a <= 40) d.recre = `Récréation ${b2 - a}min`; }
     return d;
   });
-  delete W.voc; S.cur = 0; rerender();
+  delete W.voc; S.cur = 0; W.open = false; saveW(); rerender();
   const unused = W.mods.filter(m => m.data && !used.has(m.id)).length;
   msg(tr(`${S.days.length} fiche(s) créée(s).`, `تم إنشاء ${S.days.length} جذاذة.`) + (failed ? tr(` ${failed} module(s) en erreur.`, ` ${failed} وحدة تعذر تحليلها.`) : '') + (unused ? tr(` ${unused} module(s) sans jour ou niveau correspondant.`, ` ${unused} وحدة دون يوم أو مستوى مطابق.`) : '') + (usage.cost ? ' ' + useTxt(usage) : ''));
   renderWeek();
@@ -869,9 +871,9 @@ $('#dayTabs').addEventListener('click', e => {
   if (t.dataset.day != null) S.cur = +t.dataset.day;
   rerender();
 });
-$('#pdfOne').addEventListener('click', () => downloadPdf([day()], fileName(day())));
+$('#pdfOne').addEventListener('click', () => downloadPdf([day()], fileName(day()), '#prevMsg'));
 $('#pdfAll').addEventListener('click', () => downloadPdf(S.days, `Fiches_semaine${(S.days[0].semaine || '').replace(/\W+/g, '')}.pdf`));
-$('#pptOne').addEventListener('click', () => downloadPptx([day()], fileName(day()).replace(/\.pdf$/, '.pptx')));
+$('#pptOne').addEventListener('click', () => downloadPptx([day()], fileName(day()).replace(/\.pdf$/, '.pptx'), '#prevMsg'));
 $('#pptAll').addEventListener('click', () => downloadPptx(S.days, `Fiches_semaine${(S.days[0].semaine || '').replace(/\W+/g, '')}.pptx`));
 $('#langBtn').addEventListener('click', () => { lang = lang === 'ar' ? 'fr' : 'ar'; LS.set('massar-notes:lang', lang); applyStatic(); apiState(); renderWeek(); rerender(); });
 function apiState() { $('#apiState').textContent = apiKey() ? tr('· code renseigné', '· تم إدخال الرمز') : tr('· aucun code', '· لا يوجد رمز'); }

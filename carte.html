@@ -74,6 +74,7 @@ textarea{resize:vertical;min-height:64px;line-height:1.4}
 .mm .sub2{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
 .mm .arr{height:calc(var(--fs) * 1.2);position:relative;flex:none;z-index:3;display:flex;justify-content:center;align-items:flex-start}
 .mm .arr svg{flex:none;margin-top:-2px}
+.apps{display:flex;flex-wrap:nowrap;margin:0;max-width:none;gap:4px;padding:4px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}.apps a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;color:var(--ink);font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}.apps a:hover{color:var(--acc-ink)}.apps a[aria-current=page]{background:var(--card);color:var(--acc-ink);box-shadow:0 1px 2px #0002}@media (max-width:520px){.apps{width:100%}.apps a{flex:1;justify-content:center;padding:0 6px;font-size:12.5px;min-height:40px;text-align:center;white-space:normal;line-height:1.15}}
 </style>
 </head>
 <body>
@@ -82,7 +83,7 @@ textarea{resize:vertical;min-height:64px;line-height:1.4}
     <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="5" rx="1.5"/><rect x="8" y="10" width="8" height="5" rx="1.5"/><rect x="8" y="18" width="8" height="4" rx="1.5"/><path d="M12 7v3M12 15v3"/></svg></div>
     <div><b data-i18n="brand">Carte mentale (arabe)</b><small data-i18n="tagline">Transformer le module d'une séance (.pptx) en خطاطة ذهنية</small></div>
   </div>
-  <div class="htools"><a href="fiches.html" data-i18n="fiches">← Fiches de cours</a><a href="./" data-i18n="back">Notes vers Massar</a><button id="langBtn" type="button" lang="ar">العربية</button></div>
+  <div class="htools"><nav class="apps" aria-label="Outils"><a href="./" data-i18n="appNotes">Notes vers Massar</a><a href="fiches.html" data-i18n="appFiches">Fiches de cours</a><a href="carte.html" data-i18n="appCarte" aria-current="page">Carte mentale</a></nav><button id="langBtn" type="button" lang="ar">العربية</button></div>
 </header>
 
 <main>
@@ -119,7 +120,7 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const LS = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
 let lang = LS.get('massar-notes:lang') === 'ar' ? 'ar' : 'fr';
 const tr = (fr, ar) => lang === 'ar' ? ar : fr;
-const AR = { brand: 'الخطاطة الذهنية', tagline: 'تحويل وحدة الحصة (‎.pptx‎) إلى خطاطة ذهنية', fiches: '→ جذاذات الدروس', back: 'النقط إلى مسار', codeTitle: 'رمز الولوج الخاص بي', codeHelp: 'ضروري لتحليل الوحدات تلقائيا بواسطة Claude. بدون رمز، يمكنك ملء الخطاطة يدويا.', codeLabel: 'رمز الولوج الخاص بي', checkCode: 'التحقق من الرمز', title: 'الخطاطة الذهنية للحصة', help: 'حمّل وحدة الحصة: يلخصها Claude في محاور (الافتتاح، الأنشطة ومدتها، الاختتام) على صفحة A4 مثل نموذجك. يبقى كل شيء قابلا للتعديل قبل التصدير.', preview: 'معاينة الخطاطة', pdfOne: 'تحميل الخطاطة (PDF)' };
+const AR = { brand: 'الخطاطة الذهنية', tagline: 'تحويل وحدة الحصة (‎.pptx‎) إلى خطاطة ذهنية', appNotes: 'النقط إلى مسار', appFiches: 'جذاذات الدروس', appCarte: 'الخطاطة الذهنية', codeTitle: 'رمز الولوج الخاص بي', codeHelp: 'ضروري لتحليل الوحدات تلقائيا بواسطة Claude. بدون رمز، يمكنك ملء الخطاطة يدويا.', codeLabel: 'رمز الولوج الخاص بي', checkCode: 'التحقق من الرمز', title: 'الخطاطة الذهنية للحصة', help: 'حمّل وحدة الحصة: يلخصها Claude في محاور (الافتتاح، الأنشطة ومدتها، الاختتام) على صفحة A4 مثل نموذجك. يبقى كل شيء قابلا للتعديل قبل التصدير.', preview: 'معاينة الخطاطة', pdfOne: 'تحميل الخطاطة (PDF)' };
 function applyStatic() {
   document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   document.title = tr('Carte mentale à partir des modules', 'الخطاطة الذهنية انطلاقا من الوحدات');
