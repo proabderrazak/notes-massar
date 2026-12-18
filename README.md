@@ -72,6 +72,7 @@ La lecture des photos passe par un petit relais (Cloudflare Worker) qui garde la
 | `config.js` | adresse du relais |
 | `lib/` | lecture/écriture Excel (JSZip), création de PDF (html2canvas, jsPDF), création de PowerPoint (PptxGenJS) |
 | `fonts/` | polices de la fiche à installer pour PowerPoint (voir `fonts/LICENCES.md`) |
+| `img/` | logo de la plateforme (`logo.svg`, `icon-512.png`), icônes d'onglet et d'iPhone, icônes des trois outils (`notes.svg`, `fiches.svg`, `carte.svg`) |
 | `relais/worker.js` | relais à coller dans Cloudflare (version groupée) |
 | `relais/src/worker.js` | code source lisible du relais |
 | `.github/workflows/pages.yml` | publication automatique sur GitHub Pages |

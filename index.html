@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes par photo vers Massar</title>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="theme-color" content="#0F6E64">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#F6F6F3,#121413);--card:light-dark(#fff,#1B1E1D);--ink:light-dark(#1E1E1B,#ECECE7);--mute:light-dark(#5C5C55,#A6A69E);--line:light-dark(#E2E2DC,#2E3331);--soft:light-dark(#F1F1EC,#242827);--acc:light-dark(#0F6E64,#4CC2B2);--acc-ink:light-dark(#0A4F48,#8FE0D3);--acc-soft:light-dark(#E3F1EE,#16312D);--on-acc:light-dark(#fff,#0B1A18);--warn:light-dark(#FDECC8,#3D2B0A);--warn-ink:light-dark(#7A3E00,#F6C67A);--warn-line:#D97706;--bad:light-dark(#FBE0DD,#3B1714);--bad-ink:light-dark(#8A1C12,#F3A59C)}
@@ -12,7 +16,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans Arabic",system-ui,sans-serif;overflow-x:clip}
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:14px max(16px,calc((100% - 1376px)/2));background:var(--card);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:12px}
-.logo{width:38px;height:38px;border-radius:10px;background:var(--acc);display:grid;place-items:center;flex:none}
+.logo{width:40px;height:40px;display:block;flex:none}.apps .ai{width:22px;height:22px;flex:none;margin-inline-end:7px}@media (max-width:520px){.apps .ai{display:none}}
 .brand b{display:block;font-size:17px}.brand small{color:var(--mute);font-size:13px}
 :lang(ar) body,body:lang(ar){font-family:"Noto Sans Arabic",Inter,system-ui,sans-serif}
 .htools{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
@@ -112,10 +116,10 @@ ul{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px
 <body>
 <header>
   <div class="brand">
-    <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg></div>
+    <svg class="logo" width="40" height="40" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0F6E64"/><path d="M12 22h9l3-5h16l3 5h9v24H12z M32 41a7 7 0 1 0 0-14 7 7 0 0 0 0 14z" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M45 28h.01" stroke="#FF66C4" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <div><b data-i18n="brand">Notes par photo</b><small data-i18n="tagline">Remplir le livret de compétences Massar à partir d'une fiche photographiée</small></div>
   </div>
-  <div class="htools"><div class="chips" id="chips"></div><nav class="apps" aria-label="Outils"><a href="./" data-i18n="appNotes" aria-current="page">Notes vers Massar</a><a href="fiches.html" data-i18n="appFiches">Fiches de cours</a><a href="carte.html" data-i18n="appCarte">Carte mentale</a></nav><button id="langBtn" type="button" lang="ar">العربية</button></div>
+  <div class="htools"><div class="chips" id="chips"></div><nav class="apps" aria-label="Outils"><a href="./" aria-current="page"><svg class="ai" width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0F6E64"/><path d="M12 22h9l3-5h16l3 5h9v24H12z M32 41a7 7 0 1 0 0-14 7 7 0 0 0 0 14z" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M45 28h.01" stroke="#FF66C4" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="appNotes">Notes vers Massar</span></a><a href="fiches.html"><svg class="ai" width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#B4236F"/><path d="M19 11h18l9 9v33H19z M37 11v9h9 M25 31h15 M25 38h15 M25 45h9" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M37 45l3 3 5-6" stroke="#FF66C4" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="appFiches">Fiches de cours</span></a><a href="carte.html"><svg class="ai" width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#1F5FA8"/><path d="M15 19l11 9 M49 19l-11 9 M15 45l11-9 M49 45l-11-9 M15 23a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M49 23a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M15 49a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M49 49a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 38a6 6 0 1 0 0-12 6 6 0 0 0 0 12z" stroke="#FF66C4" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="appCarte">Carte mentale</span></a></nav><button id="langBtn" type="button" lang="ar">العربية</button></div>
 </header>
 
 <nav aria-label="Étapes" data-i18n-aria="steps">
