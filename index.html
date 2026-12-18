@@ -36,6 +36,7 @@ p{margin:0}.mute{color:var(--mute);font-size:14px}
 .drop{border:2px dashed light-dark(#B9B9B0,#4A504D);border-radius:12px;padding:28px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;transition:background .15s}
 .drop.over{background:var(--acc-soft);border-color:var(--acc)}
 button,.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid light-dark(#C9C9C0,#3E4441);background:var(--card);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button[data-ic]::before{content:"";width:18px;height:18px;flex:none;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}[data-ic=key]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M11 12h10 M17 12v3 M20 12v3'/%3E%3C/svg%3E")}[data-ic=lang]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18'/%3E%3C/svg%3E")}[data-ic=pdf]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 3h7l5 5v13H7z M14 3v5h5 M13 11v6 M10 14l3 3 3-3'/%3E%3C/svg%3E")}[data-ic=photo]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l2-3h6l2 3h3v11H4z M12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'/%3E%3C/svg%3E")}[data-ic=rules]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h10 M18 7h2 M4 17h2 M10 17h10 M16 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4z M8 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z'/%3E%3C/svg%3E")}[data-ic=xlsx]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v14H4z M4 10h16 M4 15h16 M10 5v14'/%3E%3C/svg%3E")}
 button.pri{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
 button:disabled{opacity:.5;cursor:not-allowed}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -119,7 +120,7 @@ ul{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px
     <svg class="logo" width="40" height="40" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0F6E64"/><path d="M12 22h9l3-5h16l3 5h9v24H12z M32 41a7 7 0 1 0 0-14 7 7 0 0 0 0 14z" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M45 28h.01" stroke="#FF66C4" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <div><b data-i18n="brand">Notes par photo</b><small data-i18n="tagline">Remplir le livret de compétences Massar à partir d'une fiche photographiée</small></div>
   </div>
-  <div class="htools"><div class="chips" id="chips"></div><nav class="apps" aria-label="Outils"><a href="./" aria-current="page"><svg class="ai" width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0F6E64"/><path d="M12 22h9l3-5h16l3 5h9v24H12z M32 41a7 7 0 1 0 0-14 7 7 0 0 0 0 14z" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M45 28h.01" stroke="#FF66C4" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="appNotes">Notes vers Massar</span></a><a href="fiches.html"><svg class="ai" width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#B4236F"/><path d="M19 11h18l9 9v33H19z M37 11v9h9 M25 31h15 M25 38h15 M25 45h9" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M37 45l3 3 5-6" stroke="#FF66C4" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="appFiches">Fiches de cours</span></a><a href="carte.html"><svg class="ai" width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#1F5FA8"/><path d="M15 19l11 9 M49 19l-11 9 M15 45l11-9 M49 45l-11-9 M15 23a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M49 23a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M15 49a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M49 49a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 38a6 6 0 1 0 0-12 6 6 0 0 0 0 12z" stroke="#FF66C4" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="appCarte">Carte mentale</span></a></nav><button id="langBtn" type="button" lang="ar">العربية</button></div>
+  <div class="htools"><div class="chips" id="chips"></div><nav class="apps" aria-label="Outils"><a href="./" aria-current="page"><svg class="ai" width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0F6E64"/><path d="M12 22h9l3-5h16l3 5h9v24H12z M32 41a7 7 0 1 0 0-14 7 7 0 0 0 0 14z" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M45 28h.01" stroke="#FF66C4" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="appNotes">Notes vers Massar</span></a><a href="fiches.html"><svg class="ai" width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#B4236F"/><path d="M19 11h18l9 9v33H19z M37 11v9h9 M25 31h15 M25 38h15 M25 45h9" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M37 45l3 3 5-6" stroke="#FF66C4" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="appFiches">Fiches de cours</span></a><a href="carte.html"><svg class="ai" width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#1F5FA8"/><path d="M15 19l11 9 M49 19l-11 9 M15 45l11-9 M49 45l-11-9 M15 23a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M49 23a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M15 49a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M49 49a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 38a6 6 0 1 0 0-12 6 6 0 0 0 0 12z" stroke="#FF66C4" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="appCarte">Carte mentale</span></a></nav><button id="langBtn" data-ic="lang" type="button" lang="ar">العربية</button></div>
 </header>
 
 <nav aria-label="Étapes" data-i18n-aria="steps">
@@ -138,7 +139,7 @@ ul{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px
       <label style="flex:3 1 260px;display:flex;flex-direction:column;gap:4px;font-size:14px"><span data-i18n="codeLabel">Mon code d'accès</span>
         <input id="apiKey" type="password" autocomplete="off" spellcheck="false" style="min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:16px Inter,sans-serif;padding:0 12px"></label>
       <label style="display:flex;gap:8px;align-items:center;font-size:14px;min-height:44px"><input type="checkbox" id="apiRemember" checked style="width:20px;height:20px"><span data-i18n="remember">Mémoriser sur cet appareil</span></label>
-      <button id="apiTest" data-i18n="checkCode">Vérifier le code</button>
+      <button id="apiTest" data-ic="key" data-i18n="checkCode">Vérifier le code</button>
     </div>
     <p class="mute" id="apiMsg" aria-live="polite"></p>
     <p class="mute" id="useLine" hidden></p>
@@ -168,8 +169,8 @@ ul{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px
       <div id="readErr" class="err" hidden></div>
       <div id="prog" hidden><p class="mute" id="progTxt"></p><div class="bar"><div id="progBar"></div></div></div>
       <div class="acts">
-        <button class="pri" id="readBtn" disabled data-i18n="readBtn">Lire les notes avec Claude</button>
-        <button id="manualBtn" disabled data-i18n="manualBtn">Saisir manuellement</button>
+        <button class="pri" id="readBtn" data-ic="photo" disabled data-i18n="readBtn">Lire les notes avec Claude</button>
+        <button id="manualBtn" data-ic="xlsx" disabled data-i18n="manualBtn">Saisir manuellement</button>
       </div>
       <p class="mute" id="readHint" data-i18n="readHint">Chargez d'abord le modèle et au moins une photo.</p>
     </div>
@@ -179,7 +180,7 @@ ul{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end">
       <div><h2 data-i18n="sheetTitle">Fiche à remplir à la main</h2>
       <p class="mute" data-i18n="sheetHelp">Générée à partir du modèle : mêmes élèves, même ordre, une colonne par code de compétence, selon la règle de calcul choisie. Imprimez-la, remplissez-la, puis photographiez-la ici.</p></div>
-      <div class="acts"><button class="pri" id="pdfBtn" data-i18n="pdfBtn">Télécharger la fiche (PDF)</button><button id="sheetClose" data-i18n="close">Fermer</button></div>
+      <div class="acts"><button class="pri" id="pdfBtn" data-ic="pdf" data-i18n="pdfBtn">Télécharger la fiche (PDF)</button><button id="sheetClose" data-i18n="close">Fermer</button></div>
     </div>
     <p class="mute" id="pdfMsg" aria-live="polite"></p>
     <div id="sheetWrap"><div id="sheet"></div></div>
@@ -223,7 +224,7 @@ ul{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px
       <li data-i18n="li4">Une case laissée vide sur la fiche reste vide dans le fichier.</li>
     </ul>
     <div class="acts">
-      <button class="pri" id="dlBtn" data-i18n="dlBtn">Télécharger le fichier Excel rempli</button>
+      <button class="pri" id="dlBtn" data-ic="xlsx" data-i18n="dlBtn">Télécharger le fichier Excel rempli</button>
       <button data-go="2" data-i18n="back2">Revenir à la vérification</button>
     </div>
     <p class="mute" id="dlMsg"></p>
@@ -476,7 +477,7 @@ function renderRules() {
   if (!rEdit && rules) {
     const items = rules.length ? `<ul>${rules.map(r => `<li><b>${esc(r.label)}</b>${r.label !== r.target ? ` (${tr('ligne', 'سطر')} ${esc(r.target)} ${tr('du modèle', 'في النموذج')})` : ''} = ${tr('moyenne de', 'معدل')} ${esc(r.sources.join(tr(' et ', ' و')))} · ${r.missing === 'available' ? tr('si une note manque : moyenne des notes présentes', 'إذا نقصت نقطة: معدل النقط الموجودة') : tr('si une note manque : case vide', 'إذا نقصت نقطة: الخانة فارغة')}</li>`).join('')}</ul>`
       : `<p>${tr('Aucune moyenne : chaque note de la fiche est envoyée telle quelle à Massar.', 'لا يوجد معدل: تُرسل كل نقطة من الورقة إلى مسار كما هي.')}</p>`;
-    box.innerHTML = title + items + `<div class="acts"><button id="rulesEdit">${tr('Modifier la règle', 'تعديل القاعدة')}</button></div>`;
+    box.innerHTML = title + items + `<div class="acts"><button id="rulesEdit" data-ic="rules">${tr('Modifier la règle', 'تعديل القاعدة')}</button></div>`;
     return;
   }
   const d = rDraft, codes = tplCodes();
@@ -1045,7 +1046,7 @@ function renderCF() {
       <label>${tr('Enseignant(e)', 'الأستاذ(ة)')}<input id="cfProf" value="${esc(CF.prof)}" placeholder="${tr('Votre nom', 'اسمك')}"></label>
       <label class="ck"><input type="checkbox" id="cfName" ${CF.showName ? 'checked' : ''}> ${tr("Écrire le nom de l'élève", 'كتابة اسم التلميذ(ة)')}</label>
     </div>
-    <div class="acts"><button class="pri" id="cfOne">${tr('Télécharger cette fiche (PDF)', 'تحميل هذه البطاقة (PDF)')}</button><button class="pri" id="cfAll">${tr(`Toutes les fiches de la classe (${withG.length}, PDF)`, `كل بطاقات القسم (${withG.length}، PDF)`)}</button></div>
+    <div class="acts"><button class="pri" id="cfOne" data-ic="pdf">${tr('Télécharger cette fiche (PDF)', 'تحميل هذه البطاقة (PDF)')}</button><button class="pri" id="cfAll" data-ic="pdf">${tr(`Toutes les fiches de la classe (${withG.length}, PDF)`, `كل بطاقات القسم (${withG.length}، PDF)`)}</button></div>
     <p class="mute" id="cfMsg" aria-live="polite"></p>
     <div class="cf-prev"><div id="cfScale">${cfHTML(CF.cur, D)}</div></div>`;
   cfScale();
@@ -1121,7 +1122,7 @@ function renderTplInfo() {
   const box = $('#tplInfo'), i = tpl.info, d = loadDraft();
   box.innerHTML = `<div class="ok"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none"><path d="M5 12l4 4 10-10"/></svg>${esc(tplFile)}</div>
     <dl><dt>${tr('Classe', 'القسم')}</dt><dd>${esc(i.classe)}</dd><dt>${tr('Matière', 'المادة')}</dt><dd><bdi>${esc(i.matiere)}</bdi></dd><dt>${tr('Étape', 'المرحلة')}</dt><dd><bdi>${esc(i.etape)}</bdi></dd><dt>${tr('Élèves', 'التلاميذ')}</dt><dd>${tpl.students.length}</dd><dt>${tr('Compétences', 'الكفايات')}</dt><dd>${tpl.comps.length} <span dir="ltr">(${esc(tpl.comps.map(c => c.code).join(', '))})</span></dd><dt>${tr('Établissement', 'المؤسسة')}</dt><dd><bdi>${esc(i.etab)}</bdi></dd><dt>${tr('Profil', 'الصنف')}</dt><dd><b>${esc(profName())}</b></dd></dl>
-    <div class="acts"><button id="sheetBtn">${tr('Créer une fiche à remplir', 'إنشاء ورقة للملء')}</button></div>` +
+    <div class="acts"><button id="sheetBtn" data-ic="xlsx">${tr('Créer une fiche à remplir', 'إنشاء ورقة للملء')}</button></div>` +
     (d ? `<div class="acts"><button id="resume">${tr('Reprendre la saisie enregistrée', 'استئناف الإدخال المحفوظ')} (${new Date(d.at).toLocaleString(lang === 'ar' ? 'ar-MA' : 'fr-FR')})</button></div>` : '');
   $('#chips').innerHTML = [[i.classe], [i.matiere], [i.etape, i.annee].filter(Boolean)].filter(p => p[0]).map(p => `<span class="chip">${p.map(t => `<bdi>${esc(t)}</bdi>`).join(' · ')}</span>`).join('');
 }
