@@ -290,7 +290,7 @@ function mapPrompt(name, pp) {
   }).filter(Boolean).join('\n').slice(0, 22000); // le relais limite la consigne à 30 000 caractères
   return `Tu prépares la « خطاطة ذهنية » (carte mentale d'une séance) d'un enseignant du primaire marocain, à partir du module officiel de la séance (diaporama PowerPoint). Nom du fichier : « ${name} » (souvent NE_AR_N<niveau>_P<période>_SEM<semaine>_S<séance>).
 
-L'image jointe est la couverture du module : matière, niveau (المستوى), unité (الوحدة), semaine (الأسبوع) et la séance en cours (الحصة, mise en évidence parmi les séances).
+L'image jointe montre en haut la couverture du module : matière, niveau (المستوى), unité (الوحدة), semaine (الأسبوع) et la séance en cours (الحصة, mise en évidence parmi les séances). En dessous figure parfois, redessinée, la diapositive « هيكلة حصة اليوم » (structure de la séance) : les durées y sont souvent dessinées dans des icônes de chronomètre (« 25 min ») placées à côté de chaque activité. Lis-les avec soin et relie chaque chronomètre à l'activité la plus proche : ce sont les durées à utiliser en priorité.
 
 Texte des diapositives (Dn = numéro ; les diapositives « هيكلة » donnent la structure de la semaine ou de la séance, avec les durées en minutes, ex. « 25د »). Sur les diapositives marquées « (structure) », chaque bloc est précédé de la position de son centre [x%,y%] sur la diapositive ; les lignes d'un même bloc sont séparées par « ; ». L'ordre du texte ne suit pas la mise en page : pour savoir à quel jour (« اليوم n ») appartient un bloc d'activités, prends l'étiquette de jour la plus proche (juste au-dessus ou à côté) ; la séance n (الحصة n, S<n> dans le nom du fichier) correspond en général au jour n :
 ${all}
@@ -307,23 +307,82 @@ Renvoie :
 - "remarques" : en français, ce qui est incertain (sinon chaîne vide).
 La carte doit rester lisible sur une page, avec un texte assez grand : vise 30 lignes au total (35 au maximum). Phrases courtes, sans voyelles (sans تشكيل), sans les répliques détaillées de l'enseignant ni les détails d'organisation : au plus 7 rubriques, 3 points par rubrique, 3 sous-points par point, 100 caractères par ligne. Regroupe les étapes proches en une seule ligne plutôt que de les lister une à une. Pour « افتتاح الحصة » et « اختتام الحصة », une ligne par point, sans sous-points. N'invente rien qui ne figure pas dans le module.`;
 }
+// slides de structure de la séance (« هيكلة حصة ») : leurs durées sont souvent dessinées dans des chronomètres
+const sessionSlides = pp => pp.slides.filter(sl => /هيكلة\s*حصة/.test(sl.items.filter(i => i.kind === 'text').map(i => clean(i.text)).join(' ')) && sl.items.some(i => i.kind === 'pic')).slice(0, 2);
+async function drawSlide(pp, sl, g, x0, y0, w) {
+  const k = w / pp.W, h = pp.H * k;
+  g.fillStyle = '#fff'; g.fillRect(x0, y0, w, h); g.strokeStyle = '#999'; g.lineWidth = 2; g.strokeRect(x0, y0, w, h);
+  for (const it of sl.items) {
+    if (!it.box) continue;
+    const bx = x0 + it.box.x * k, by = y0 + it.box.y * k, bw = it.box.w * k, bh = it.box.h * k;
+    if (it.kind === 'pic') { const im = await loadImg(pp.zip, it.media); if (im) try { g.drawImage(im, bx, by, bw, bh); } catch {} continue; }
+    const lines = it.text.split('\n').map(clean).filter(Boolean); if (!lines.length) continue;
+    const fs = Math.max(10, Math.min(26, bh / lines.length * 0.75));
+    g.fillStyle = '#000'; g.font = `${fs}px "Noto Sans Arabic", Arial, sans-serif`; g.direction = 'rtl'; g.textAlign = 'right'; g.textBaseline = 'top';
+    lines.forEach((l, j) => g.fillText(l, bx + bw, by + j * fs * 1.2, Math.max(bw, 60)));
+  }
+  return h;
+}
 async function coverImage(pp) {
   const s1 = pp.slides[0]; const big = it => it.box ? it.box.w * it.box.h : 0;
   const cover = s1 && s1.items.filter(i => i.kind === 'pic').sort((a, b) => big(b) - big(a))[0];
   const im = cover && await loadImg(pp.zip, cover.media);
-  const cv = document.createElement('canvas'); const k = im ? Math.min(1, 1100 / Math.max(im.width, im.height)) : 1;
-  cv.width = im ? Math.round(im.width * k) : 400; cv.height = im ? Math.round(im.height * k) : 300;
+  const W = 1400, extra = sessionSlides(pp), gap = 16;
+  const ch = im ? Math.round(im.height * W / im.width) : 200, sh = Math.round(pp.H * W / pp.W);
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = ch + extra.length * (sh + gap);
   const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
-  if (im) g.drawImage(im, 0, 0, cv.width, cv.height); else { g.fillStyle = '#000'; g.font = '24px sans-serif'; g.fillText('(pas de couverture)', 20, 150); }
+  if (im) g.drawImage(im, 0, 0, W, ch); else { g.fillStyle = '#000'; g.font = '24px sans-serif'; g.fillText('(pas de couverture)', 20, 100); }
+  let y = ch;
+  for (const sl of extra) { y += gap; y += await drawSlide(pp, sl, g, 0, y, W); }
   return await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.85));
 }
 async function analyzeModule(file, onStep) {
   onStep(tr('Ouverture du module…', 'فتح الوحدة…'));
-  const pp = await readPptx(file);
+  const pp = await readPptx(file); LASTPP = pp;
   onStep(tr('Préparation de l\'image…', 'تحضير الصورة…'));
   const img = await coverImage(pp);
   onStep(tr('Analyse par Claude…', 'التحليل بواسطة Claude…'));
   return await askClaude(mapPrompt(file.name, pp), img, mapSchema, s => onStep(tr(`Analyse par Claude… ${s} s`, `التحليل بواسطة Claude… ${s} ث`)));
+}
+
+/* ---------- durées lues directement dans la structure du module ---------- */
+let LASTPP = null;
+const DUR_RX = /([^\d;|]+?)\s*[:.]?\s*(\d{1,3})\s*د(?![\u0621-\u064A])/g;
+function structDurations(pp, seance) {
+  if (!pp) return [];
+  const n = +seance || 0, found = [];
+  for (const sl of pp.slides) {
+    const its = sl.items.filter(i => i.kind === 'text' && i.box).map(i => ({ t: clean(i.text.replace(/\n/g, ' ; ')), cx: (i.box.x + i.box.w / 2) / pp.W * 100, cy: (i.box.y + i.box.h / 2) / pp.H * 100 }));
+    const blocks = its.map(i => ({ ...i, pairs: [...i.t.matchAll(DUR_RX)].map(m => ({ label: clean(m[1]).replace(/^[-–:;.\s]+|[-–:;.\s]+$/g, ''), min: +m[2] })).filter(p => p.label && p.min > 0 && p.min <= 240) })).filter(b => b.pairs.length);
+    if (!blocks.length) continue;
+    const days = its.map(i => { const m = i.t.match(/اليوم\s*-?\s*0?(\d)/); return m ? { ...i, d: +m[1] } : null; }).filter(Boolean);
+    if (!days.length) { if (/هيكلة\s+حصة/.test(its.map(i => i.t).join(' '))) found.push({ prio: 1, pairs: blocks.flatMap(b => b.pairs) }); continue; }
+    if (!n) continue;
+    const mine = blocks.filter(b => { // chaque bloc va au jour le plus proche (de préférence juste au-dessus)
+      let best = null, bd = Infinity;
+      for (const d of days) { const dy = b.cy - d.cy, dist = Math.hypot(b.cx - d.cx, dy) + (dy < 0 ? 20 : 0); if (dist < bd) { bd = dist; best = d; } }
+      return best && best.d === n;
+    });
+    if (mine.length) found.push({ prio: 2, pairs: mine.flatMap(b => b.pairs) });
+  }
+  found.sort((a, b) => b.prio - a.prio);
+  return found.length ? found[0].pairs : [];
+}
+const firstWord = t => (clean(t).replace(/[():،,]/g, ' ').split(' ').find(w => w.length > 2) || '').replace(/^ال/, '');
+function fillDurations(m, pp, fileName) {
+  const seance = m.seance || ((fileName || '').match(/_S(\d+)/i) || [])[1];
+  const pairs = structDurations(pp, seance).map(p => ({ ...p, used: false }));
+  if (!pairs.length) return 0;
+  const acts = m.sections.filter(s => !/افتتاح|اختتام/.test(s.titre));
+  let filled = 0;
+  for (const s of acts) {
+    if (s.duree) continue;
+    const p = pairs.find(p => !p.used && firstWord(p.label) && clean(s.titre).includes(firstWord(p.label)));
+    if (p) { s.duree = String(p.min); p.used = true; filled++; }
+  }
+  const left = pairs.filter(p => !p.used), empty = acts.filter(s => !s.duree);
+  if (empty.length && empty.length === left.length) empty.forEach((s, i) => { s.duree = String(left[i].min); filled++; });
+  return filled;
 }
 
 /* ---------- données ---------- */
@@ -461,6 +520,7 @@ async function onModule(file) {
     if (!/\.pptx$/i.test(file.name)) throw fail('bad', tr('choisissez un fichier PowerPoint (.pptx)', 'اختر ملف PowerPoint (‎.pptx‎)'));
     const { data, usage } = await analyzeModule(file, t => { $('#progtxt').textContent = t; });
     S = fromData(data); S.source = file.name;
+    fillDurations(S, LASTPP, file.name);
     if (!S.sections.length) S.sections = newMap().sections;
     save(); renderForm(); renderPreview();
     const info = $('#info');
