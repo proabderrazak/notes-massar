@@ -279,17 +279,25 @@ function mapPrompt(name, pp) {
   const cnt = new Map();
   for (const s of pp.slides) for (const t of new Set(s.items.filter(i => i.kind === 'text').map(i => clean(i.text)))) cnt.set(t, (cnt.get(t) || 0) + 1);
   const nav = t => pp.slides.length > 8 && cnt.get(t) >= pp.slides.length * 0.25;
-  const all = pp.slides.map(s => { const t = s.items.filter(i => i.kind === 'text').map(i => clean(i.text)).filter(t => t && !nav(t)).join(' | '); return t ? `D${s.n} : ${t.slice(0, 450)}` : ''; }).filter(Boolean).join('\n').slice(0, 22000); // le relais limite la consigne à 30 000 caractères
+  // diapositives de structure (« هيكلة », durées « 25د ») : chaque bloc garde sa position [x%,y%] pour relier les durées à leur jour
+  const DUR = /\d+\s*د(?![\u0621-\u064A])/g;
+  const isStruct = s => { const t = s.items.filter(i => i.kind === 'text').map(i => clean(i.text)).join(' '); return /هيكلة/.test(t) || (t.match(DUR) || []).length >= 3; };
+  const pos = i => i.box ? `[${Math.round((i.box.x + i.box.w / 2) / pp.W * 100)},${Math.round((i.box.y + i.box.h / 2) / pp.H * 100)}] ` : '';
+  const all = pp.slides.map(s => {
+    const st = isStruct(s), its = s.items.filter(i => i.kind === 'text' && clean(i.text) && !nav(clean(i.text)));
+    const t = its.map(i => (st ? pos(i) : '') + (st ? i.text.split('\n').map(clean).filter(Boolean).join(' ; ') : clean(i.text))).join(' | ');
+    return t ? `D${s.n}${st ? ' (structure)' : ''} : ${t.slice(0, st ? 1500 : 450)}` : '';
+  }).filter(Boolean).join('\n').slice(0, 22000); // le relais limite la consigne à 30 000 caractères
   return `Tu prépares la « خطاطة ذهنية » (carte mentale d'une séance) d'un enseignant du primaire marocain, à partir du module officiel de la séance (diaporama PowerPoint). Nom du fichier : « ${name} » (souvent NE_AR_N<niveau>_P<période>_SEM<semaine>_S<séance>).
 
 L'image jointe est la couverture du module : matière, niveau (المستوى), unité (الوحدة), semaine (الأسبوع) et la séance en cours (الحصة, mise en évidence parmi les séances).
 
-Texte des diapositives (Dn = numéro ; les diapositives « هيكلة » donnent la structure de la semaine ou de la séance, avec les durées en minutes, ex. « 25د ») :
+Texte des diapositives (Dn = numéro ; les diapositives « هيكلة » donnent la structure de la semaine ou de la séance, avec les durées en minutes, ex. « 25د »). Sur les diapositives marquées « (structure) », chaque bloc est précédé de la position de son centre [x%,y%] sur la diapositive ; les lignes d'un même bloc sont séparées par « ; ». L'ordre du texte ne suit pas la mise en page : pour savoir à quel jour (« اليوم n ») appartient un bloc d'activités, prends l'étiquette de jour la plus proche (juste au-dessus ou à côté) ; la séance n (الحصة n, S<n> dans le nom du fichier) correspond en général au jour n :
 ${all}
 
 La carte tient sur UNE page A4 : elle résume la séance en rubriques successives, en arabe, comme ce modèle :
 - première rubrique « افتتاح الحصة » sans durée, avec des points du type « الترحيب: … », « تدبير السلوك: … », « تهيئة الأدوات: … » ;
-- puis une rubrique par activité de la séance, dans l'ordre, titre au format « نوع النشاط: موضوعه » (ex. « النشاط الاعتيادي: رائز التحقق », « قراءة: تحدي الطلاقة », « فهم المسموع: … », « تقويم الطلاقة والتحدث (PO / LF) »), avec sa durée en minutes lue dans la structure de la séance (null si absente). Ses points : d'abord « الهدف التعلمي: … » (l'objectif, déduit des diapositives « عند نهاية الحصة » ou de l'activité), puis « المراحل: » avec en sous-points les étapes principales (consignes, textes ou pages utilisés, exercices, correction), et si utile d'autres points (« الوضعية التدريبية: … », « التمرير الفردي: … ») ;
+- puis une rubrique par activité de la séance, dans l'ordre, titre au format « نوع النشاط: موضوعه » (ex. « النشاط الاعتيادي: رائز التحقق », « قراءة: تحدي الطلاقة », « فهم المسموع: … », « تقويم الطلاقة والتحدث (PO / LF) »), avec sa durée en minutes lue dans la structure de la semaine ou de la séance, pour le jour de cette séance (cherche-la bien : la plupart des modules la donnent ; null seulement si elle est vraiment absente). Ses points : d'abord « الهدف التعلمي: … » (l'objectif, déduit des diapositives « عند نهاية الحصة » ou de l'activité), puis « المراحل: » avec en sous-points les étapes principales (consignes, textes ou pages utilisés, exercices, correction), et si utile d'autres points (« الوضعية التدريبية: … », « التمرير الفردي: … ») ;
 - dernière rubrique « اختتام الحصة » sans durée : « ماذا تعلمنا اليوم: … », « الواجب المنزلي: … », et ce que le module prévoit d'autre (أبطال الحصة…).
 
 Renvoie :
